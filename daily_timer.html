@@ -2971,8 +2971,16 @@
     }
     .pix-q-name { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: inherit; }
     .pix-q-eta { flex: 0 0 auto; font-variant-numeric: tabular-nums; color: #f2c94c; font-weight: 900; }
-    .pix-q-clock { flex: 0 0 auto; font-variant-numeric: tabular-nums; font-size: 11px; color: #7e8494; }
-    .pix-q-empty { padding: 6px 6px 2px; font: 700 12px/1.3 var(--pix-font); color: #8d93a3; }
+    .pix-q-row.is-current {
+      color: #fff;
+      background: hsl(var(--brand-h), calc(45% * var(--brand-sat)), 26%);
+      box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.3), inset 2px 2px 0 rgba(255, 255, 255, 0.08), 0 0 0 2px var(--ln-colour-hi);
+    }
+    .pix-q-row.is-current .pix-q-eta { color: var(--ln-colour-hi); }
+    .pix-q-row.is-done { color: #6c7180; background: #1f2126; }
+    .pix-q-row.is-done .pix-q-lv { filter: saturate(0.3) brightness(0.7); }
+    .pix-q-row.is-done .pix-q-name { text-decoration: line-through; text-decoration-color: rgba(123, 214, 90, 0.6); }
+    .pix-q-row.is-done .pix-q-eta { color: #7bd65a; }
 
     /* ===================================================================
        Focus view (view: focus)
@@ -3695,8 +3703,8 @@
         <canvas id="pixCanvas" width="336" height="240" aria-hidden="true"></canvas>
       </div>
       <div class="pix-queue-head" id="pixQueueHead">
-        <span data-i18n="pixQueue">Warteschlange</span>
-        <span data-i18n="pixQueueWhen">Dran in</span>
+        <span data-i18n="pixQueue">Level-Liste</span>
+        <span data-i18n="pixQueueWhen">Status</span>
       </div>
       <ul class="pix-queue" id="pixQueue"></ul>
     </div>
@@ -4115,11 +4123,13 @@
         pixTreasure: 'Schatzkammer',
         pixGems: 'Kristalle',
         pixScore: 'Punkte',
-        pixQueue: 'Warteschlange',
-        pixQueueWhen: 'Dran in',
+        pixQueue: 'Level-Liste',
+        pixQueueWhen: 'Status',
+        pixCleared: '✓ geschafft',
+        pixRunning: '▶ läuft',
+        pixOvertime: '⚠ Überzeit',
         pixIn: 'in {t}',
         pixNow: 'gleich',
-        pixLastLevel: 'Letztes Level – danach wartet die Schatzkammer.',
         pixB_meadow: 'Wiese',
         pixB_cave: 'Höhle',
         pixB_desert: 'Wüste',
@@ -4201,7 +4211,7 @@
         helpTitle: 'So funktioniert es',
         helpIntro: 'Lege in Sekunden eine faire, zufällige Reihenfolge für die Wortbeiträge in deinem Daily fest – mit einem Timer, der die Zeit gleichmäßig auf alle verteilt.',
         helpUsageTitle: 'Auf einen Blick',
-        helpList: '<li><span class="help-ico">✅</span><div class="help-text"><b>Anwesenheit</b>Hake oben ab, wer heute dabei ist. Abgewählte Personen (Urlaub, krank) werden übersprungen.</div></li><li><span class="help-ico">🎲</span><div class="help-text"><b>Reihenfolge würfeln</b>Tippe auf „Würfeln": Die App erstellt eine zufällige Reihenfolge der aktiven Personen und startet den Timer.</div></li><li><span class="help-ico">⏱️</span><div class="help-text"><b>Timer</b>Die Gesamtdauer wird gleichmäßig aufgeteilt. Wird die Zeit knapp, färbt sich der Timer – erst gelb, dann rot.</div></li><li><span class="help-ico">👉</span><div class="help-text"><b>Weiter zur nächsten Person</b>Tippe auf „Nächster Teilnehmer" oder drücke die Leertaste.</div></li><li><span class="help-ico">↩️</span><div class="help-text"><b>Einen Schritt zurück</b>Strg oder Umschalt + Leertaste springt zur vorherigen Person.</div></li><li><span class="help-ico">🎰</span><div class="help-text"><b>Slotmaschinen-Ansicht</b>Lust auf Show? In den Einstellungen schaltest du auf die animierte Slotmaschine um.</div></li><li><span class="help-ico">🚗</span><div class="help-text"><b>Roadtrip-Ansicht</b>Ein E-Auto fährt die Daily-Strecke ab, die Batterie zeigt die Redezeit. Ist sie leer, kommt die Schildkröte.</div></li><li><span class="help-ico">🎡</span><div class="help-text"><b>Glücksrad-Ansicht</b>Ein buntes Rad mit allen Namen dreht sich und lost nacheinander aus, wer dran ist.</div></li><li><span class="help-ico">🃏</span><div class="help-text"><b>Kartenspiel-Ansicht</b>Für jeden Sprecher fliegt eine bunte Namenskarte auf den Stapel. Sonderkarten sorgen für Spaß – „Aussetzen" verschiebt jemanden ans Ende, der Rest ist nur Show.</div></li><li><span class="help-ico">🚉</span><div class="help-text"><b>Abfahrtstafel-Ansicht</b>Wie am Bahnhof: Pro Klick klappert eine Zeile durch und rastet auf dem nächsten Sprecher ein – die ganze Reihenfolge bleibt dabei sichtbar.</div></li><li><span class="help-ico">🚇</span><div class="help-text"><b>Linienplan-Ansicht</b>Die Reihenfolge als Strecke: Jede Person ist eine Haltestelle, der Zug fährt während der Redezeit zur nächsten. So sieht man immer, wie weit das Daily ist.</div></li><li><span class="help-ico">🤖</span><div class="help-text"><b>Saugroboter-Ansicht</b>Jede Person ist ein Raum im Büro – mal groß, mal klein, mit Schreibtischen, Sofas und Pflanzen. Der Roboter saugt den Raum in Bahnen ab und fährt dabei um die Möbel herum – so lange, wie die Person Redezeit hat – und rollt dann durch die Tür in den nächsten Raum. Oben zählen die gesaugten Quadratmeter mit; am Ende parkt er an der Ladestation.</div></li><li><span class="help-ico">👾</span><div class="help-text"><b>Pixel-Labyrinth-Ansicht</b>Jede Person ist ein Level in einer klötzchenhaften Pixelwelt – Wiese, Höhle, Wüste, Schneefeld … Der kleine Würfel-Mampfer hüpft durch die Gänge und futtert die Kristalle, so lange die Person Redezeit hat; am Ende springt er die Treppe hinunter ins nächste Level. Oben zeigt die Level-Kette, wo die Runde steht, unten die Warteschlange, wann du dran bist. Läuft die Zeit über, werden die Schleimlinge rot und nehmen die Verfolgung auf.</div></li><li><span class="help-ico">⏳</span><div class="help-text"><b>Fokus-Ansicht</b>Bewusst ruhig: ein großer Name und eine Sanduhr, die abläuft. Kein Bunt, keine Animation nebenbei.</div></li><li><span class="help-ico">🔊</span><div class="help-text"><b>Sounds</b>Jede Ansicht hat ihren eigenen Klang – Glücksrad-Klackern, Slotmaschine, Kartenwurf, Fallblatt-Tafel. In den Einstellungen einschaltbar, ab Werk aus.</div></li><li><span class="help-ico">🎨</span><div class="help-text"><b>Farbthema</b>In den Einstellungen wählst du einen Grundton – klassisch Blau, eine der Voreinstellungen oder eine eigene Farbe. Alle Flächen, Verläufe und Schatten werden daraus berechnet.</div></li><li><span class="help-ico">⚙️</span><div class="help-text"><b>Einstellungen</b>Namen, Dauer, Ansicht, Farbe und Sprache jederzeit anpassen. Mit <b>Esc</b> schließt du die Dialoge.</div></li>',
+        helpList: '<li><span class="help-ico">✅</span><div class="help-text"><b>Anwesenheit</b>Hake oben ab, wer heute dabei ist. Abgewählte Personen (Urlaub, krank) werden übersprungen.</div></li><li><span class="help-ico">🎲</span><div class="help-text"><b>Reihenfolge würfeln</b>Tippe auf „Würfeln": Die App erstellt eine zufällige Reihenfolge der aktiven Personen und startet den Timer.</div></li><li><span class="help-ico">⏱️</span><div class="help-text"><b>Timer</b>Die Gesamtdauer wird gleichmäßig aufgeteilt. Wird die Zeit knapp, färbt sich der Timer – erst gelb, dann rot.</div></li><li><span class="help-ico">👉</span><div class="help-text"><b>Weiter zur nächsten Person</b>Tippe auf „Nächster Teilnehmer" oder drücke die Leertaste.</div></li><li><span class="help-ico">↩️</span><div class="help-text"><b>Einen Schritt zurück</b>Strg oder Umschalt + Leertaste springt zur vorherigen Person.</div></li><li><span class="help-ico">🎰</span><div class="help-text"><b>Slotmaschinen-Ansicht</b>Lust auf Show? In den Einstellungen schaltest du auf die animierte Slotmaschine um.</div></li><li><span class="help-ico">🚗</span><div class="help-text"><b>Roadtrip-Ansicht</b>Ein E-Auto fährt die Daily-Strecke ab, die Batterie zeigt die Redezeit. Ist sie leer, kommt die Schildkröte.</div></li><li><span class="help-ico">🎡</span><div class="help-text"><b>Glücksrad-Ansicht</b>Ein buntes Rad mit allen Namen dreht sich und lost nacheinander aus, wer dran ist.</div></li><li><span class="help-ico">🃏</span><div class="help-text"><b>Kartenspiel-Ansicht</b>Für jeden Sprecher fliegt eine bunte Namenskarte auf den Stapel. Sonderkarten sorgen für Spaß – „Aussetzen" verschiebt jemanden ans Ende, der Rest ist nur Show.</div></li><li><span class="help-ico">🚉</span><div class="help-text"><b>Abfahrtstafel-Ansicht</b>Wie am Bahnhof: Pro Klick klappert eine Zeile durch und rastet auf dem nächsten Sprecher ein – die ganze Reihenfolge bleibt dabei sichtbar.</div></li><li><span class="help-ico">🚇</span><div class="help-text"><b>Linienplan-Ansicht</b>Die Reihenfolge als Strecke: Jede Person ist eine Haltestelle, der Zug fährt während der Redezeit zur nächsten. So sieht man immer, wie weit das Daily ist.</div></li><li><span class="help-ico">🤖</span><div class="help-text"><b>Saugroboter-Ansicht</b>Jede Person ist ein Raum im Büro – mal groß, mal klein, mit Schreibtischen, Sofas und Pflanzen. Der Roboter saugt den Raum in Bahnen ab und fährt dabei um die Möbel herum – so lange, wie die Person Redezeit hat – und rollt dann durch die Tür in den nächsten Raum. Oben zählen die gesaugten Quadratmeter mit; am Ende parkt er an der Ladestation.</div></li><li><span class="help-ico">👾</span><div class="help-text"><b>Pixel-Labyrinth-Ansicht</b>Jede Person ist ein Level in einer klötzchenhaften Pixelwelt – Wiese, Höhle, Wüste, Schneefeld … Der kleine Würfel-Mampfer hüpft durch die Gänge und futtert die Kristalle, so lange die Person Redezeit hat; am Ende springt er die Treppe hinunter ins nächste Level. Große Zauberkristalle machen die Schleimlinge kurz blau – dann frisst er sie für Extrapunkte. Oben zeigt die Level-Kette, wo die Runde steht, unten die Level-Liste mit allen Namen und dem Countdown, wann du dran bist. Läuft die Zeit über, werden die Schleimlinge rot und nehmen die Verfolgung auf.</div></li><li><span class="help-ico">⏳</span><div class="help-text"><b>Fokus-Ansicht</b>Bewusst ruhig: ein großer Name und eine Sanduhr, die abläuft. Kein Bunt, keine Animation nebenbei.</div></li><li><span class="help-ico">🔊</span><div class="help-text"><b>Sounds</b>Jede Ansicht hat ihren eigenen Klang – Glücksrad-Klackern, Slotmaschine, Kartenwurf, Fallblatt-Tafel. In den Einstellungen einschaltbar, ab Werk aus.</div></li><li><span class="help-ico">🎨</span><div class="help-text"><b>Farbthema</b>In den Einstellungen wählst du einen Grundton – klassisch Blau, eine der Voreinstellungen oder eine eigene Farbe. Alle Flächen, Verläufe und Schatten werden daraus berechnet.</div></li><li><span class="help-ico">⚙️</span><div class="help-text"><b>Einstellungen</b>Namen, Dauer, Ansicht, Farbe und Sprache jederzeit anpassen. Mit <b>Esc</b> schließt du die Dialoge.</div></li>',
         alertPickOne: 'Bitte wähle mindestens einen Teilnehmer aus!',
         alertError: 'Ein Fehler ist aufgetreten: {msg}\nBitte Seite neu laden oder Cache leeren.',
         errorNotice: 'Es ist ein Fehler aufgetreten ({msg}) – das Daily läuft weiter.',
@@ -4236,11 +4246,13 @@
         pixTreasure: 'Treasure room',
         pixGems: 'Crystals',
         pixScore: 'Score',
-        pixQueue: 'Queue',
-        pixQueueWhen: 'Up in',
+        pixQueue: 'Level list',
+        pixQueueWhen: 'Status',
+        pixCleared: '✓ cleared',
+        pixRunning: '▶ playing',
+        pixOvertime: '⚠ overtime',
         pixIn: 'in {t}',
         pixNow: 'next',
-        pixLastLevel: 'Final level – the treasure room is next.',
         pixB_meadow: 'Meadow',
         pixB_cave: 'Cave',
         pixB_desert: 'Desert',
@@ -4322,7 +4334,7 @@
         helpTitle: 'How it works',
         helpIntro: 'Set a fair, random speaking order for your daily in seconds – with a timer that splits the time evenly across everyone.',
         helpUsageTitle: 'At a glance',
-        helpList: '<li><span class="help-ico">✅</span><div class="help-text"><b>Attendance</b>Tick who is in today. Unticked people (vacation, sick) are skipped.</div></li><li><span class="help-ico">🎲</span><div class="help-text"><b>Roll the order</b>Tap “Roll” and the app builds a random order of the active people and starts the timer.</div></li><li><span class="help-ico">⏱️</span><div class="help-text"><b>Timer</b>The total time is split evenly. As it runs low the timer changes colour – yellow, then red.</div></li><li><span class="help-ico">👉</span><div class="help-text"><b>Next person</b>Tap “Next participant” or press the spacebar.</div></li><li><span class="help-ico">↩️</span><div class="help-text"><b>Step back</b>Ctrl or Shift + Space jumps to the previous person.</div></li><li><span class="help-ico">🎰</span><div class="help-text"><b>Slot machine view</b>Want a bit of show? Switch to the animated slot machine in the settings.</div></li><li><span class="help-ico">🚗</span><div class="help-text"><b>Roadtrip view</b>An EV drives the daily route while the battery shows the speaking time. When it is empty, the turtle appears.</div></li><li><span class="help-ico">🎡</span><div class="help-text"><b>Wheel of fortune view</b>A colourful wheel with every name spins and draws who is up next, one by one.</div></li><li><span class="help-ico">🃏</span><div class="help-text"><b>Card game view</b>A colourful name card is thrown onto the pile for each speaker. Special cards add fun – “Skip” moves someone to the end, the rest are just for show.</div></li><li><span class="help-ico">🚉</span><div class="help-text"><b>Departure board view</b>Like a railway station: each click sends a row clattering until it settles on the next speaker – with the whole running order staying on screen.</div></li><li><span class="help-ico">🚇</span><div class="help-text"><b>Line map view</b>The running order as a route: every person is a stop and the train travels to the next one while they speak, so you can always see how far along the daily is.</div></li><li><span class="help-ico">🤖</span><div class="help-text"><b>Robot vacuum view</b>Every person is a room in the office – big or small, with desks, sofas and plants. The robot vacuums the room in lanes and drives around the furniture for as long as that person has speaking time, then rolls through the door into the next room. The cleaned square metres count up at the top; in the end it parks at the charging dock.</div></li><li><span class="help-ico">👾</span><div class="help-text"><b>Pixel maze view</b>Every person is one level of a blocky pixel world – meadow, cave, desert, snowfield … The little cube muncher hops through the corridors and gobbles the crystals for as long as that person has speaking time, then jumps down the stairs into the next level. The level chain on top shows where the round stands, the queue below shows when it is your turn. In overtime the slimes turn red and give chase.</div></li><li><span class="help-ico">⏳</span><div class="help-text"><b>Focus view</b>Deliberately quiet: one large name and an hourglass running out. No colour, no side show.</div></li><li><span class="help-ico">🔊</span><div class="help-text"><b>Sounds</b>Every view has its own voice – the wheel’s clatter, the slot machine, cards landing, the departure board. Switch it on in the settings; it ships off.</div></li><li><span class="help-ico">🎨</span><div class="help-text"><b>Colour theme</b>Pick a base colour in the settings – classic blue, one of the presets, or your own. Every surface, gradient and shadow is derived from it.</div></li><li><span class="help-ico">⚙️</span><div class="help-text"><b>Settings</b>Adjust names, duration, view, colour and language anytime. Press <b>Esc</b> to close the dialogs.</div></li>',
+        helpList: '<li><span class="help-ico">✅</span><div class="help-text"><b>Attendance</b>Tick who is in today. Unticked people (vacation, sick) are skipped.</div></li><li><span class="help-ico">🎲</span><div class="help-text"><b>Roll the order</b>Tap “Roll” and the app builds a random order of the active people and starts the timer.</div></li><li><span class="help-ico">⏱️</span><div class="help-text"><b>Timer</b>The total time is split evenly. As it runs low the timer changes colour – yellow, then red.</div></li><li><span class="help-ico">👉</span><div class="help-text"><b>Next person</b>Tap “Next participant” or press the spacebar.</div></li><li><span class="help-ico">↩️</span><div class="help-text"><b>Step back</b>Ctrl or Shift + Space jumps to the previous person.</div></li><li><span class="help-ico">🎰</span><div class="help-text"><b>Slot machine view</b>Want a bit of show? Switch to the animated slot machine in the settings.</div></li><li><span class="help-ico">🚗</span><div class="help-text"><b>Roadtrip view</b>An EV drives the daily route while the battery shows the speaking time. When it is empty, the turtle appears.</div></li><li><span class="help-ico">🎡</span><div class="help-text"><b>Wheel of fortune view</b>A colourful wheel with every name spins and draws who is up next, one by one.</div></li><li><span class="help-ico">🃏</span><div class="help-text"><b>Card game view</b>A colourful name card is thrown onto the pile for each speaker. Special cards add fun – “Skip” moves someone to the end, the rest are just for show.</div></li><li><span class="help-ico">🚉</span><div class="help-text"><b>Departure board view</b>Like a railway station: each click sends a row clattering until it settles on the next speaker – with the whole running order staying on screen.</div></li><li><span class="help-ico">🚇</span><div class="help-text"><b>Line map view</b>The running order as a route: every person is a stop and the train travels to the next one while they speak, so you can always see how far along the daily is.</div></li><li><span class="help-ico">🤖</span><div class="help-text"><b>Robot vacuum view</b>Every person is a room in the office – big or small, with desks, sofas and plants. The robot vacuums the room in lanes and drives around the furniture for as long as that person has speaking time, then rolls through the door into the next room. The cleaned square metres count up at the top; in the end it parks at the charging dock.</div></li><li><span class="help-ico">👾</span><div class="help-text"><b>Pixel maze view</b>Every person is one level of a blocky pixel world – meadow, cave, desert, snowfield … The little cube muncher hops through the corridors and gobbles the crystals for as long as that person has speaking time, then jumps down the stairs into the next level. Big magic crystals turn the slimes blue for a moment – then he can gobble them for bonus points. The level chain on top shows where the round stands, the level list below keeps every name with a countdown to your turn. In overtime the slimes turn red and give chase.</div></li><li><span class="help-ico">⏳</span><div class="help-text"><b>Focus view</b>Deliberately quiet: one large name and an hourglass running out. No colour, no side show.</div></li><li><span class="help-ico">🔊</span><div class="help-text"><b>Sounds</b>Every view has its own voice – the wheel’s clatter, the slot machine, cards landing, the departure board. Switch it on in the settings; it ships off.</div></li><li><span class="help-ico">🎨</span><div class="help-text"><b>Colour theme</b>Pick a base colour in the settings – classic blue, one of the presets, or your own. Every surface, gradient and shadow is derived from it.</div></li><li><span class="help-ico">⚙️</span><div class="help-text"><b>Settings</b>Adjust names, duration, view, colour and language anytime. Press <b>Esc</b> to close the dialogs.</div></li>',
         alertPickOne: 'Please select at least one participant!',
         alertError: 'An error occurred: {msg}\nPlease reload the page or clear the cache.',
         errorNotice: 'Something went wrong ({msg}) – the daily keeps running.',
@@ -4787,6 +4799,11 @@
       pixLevel: () => {
         [523.25, 659.25, 783.99, 1046.5].forEach((f, i) =>
           tone({ freq: f, dur: 0.08, gain: 0.08, type: 'square', delay: i * 0.06 }));
+      },
+      /** A dazed slime gobbled up: a quick rising gulp. */
+      pixEat: () => {
+        tone({ freq: 220, to: 880, dur: 0.12, gain: 0.08, type: 'square' });
+        tone({ freq: 1318.5, dur: 0.07, gain: 0.06, type: 'square', delay: 0.12 });
       },
       /** A big gem eaten: two bright blips. */
       pixGem: () => {
@@ -8162,6 +8179,8 @@
     ];
     const PIX_PELLET_POINTS = 10;
     const PIX_GEM_POINTS = 50;
+    const PIX_SLIME_POINTS = 200;
+    const PIX_POWER_SECONDS = 8;
 
     let pixState = null;   // the running round: levels, muncher, slimes …
     let pixRaf = null;
@@ -8293,6 +8312,7 @@
         if (x + y < 12) continue;
         if (slimes.some(s => s.ax === x && s.ay === y)) continue;
         slimes.push({ ax: x, ay: y, bx: x, by: y, prevX: x, prevY: y, t: 1,
+                      homeX: x, homeY: y, gone: 0,
                       speed: 1.5 + rnd() * 0.7, ph: rnd() * 6 });
       }
 
@@ -8441,8 +8461,12 @@
       }
     }
 
-    function pixDrawSlime(ctx, cx, cy, squash, angry, season) {
-      const cols = angry
+    function pixDrawSlime(ctx, cx, cy, squash, angry, season, scared) {
+      const cols = scared === 'flash'
+        ? { L: '#ffffff', B: '#e8eef8', D: '#a9b6cc', E: '#5b8def', C: '#c9d6ea' }
+        : scared
+        ? { L: '#d6ecff', B: '#5b8def', D: '#2c4fa8', E: '#ffffff', C: '#9cc0ff' }
+        : angry
         ? { L: '#ff8a8a', B: '#e0242f', D: '#8e1218', E: '#1a0505', C: '#ffd1d1' }
         : season === 'halloween'
           ? { L: '#ffb15c', B: '#f07f1d', D: '#9c4a08', E: '#2a1200', C: '#ffe0b0' }
@@ -8489,14 +8513,16 @@
     /**
      * Slimes walk from tile to tile. Normally they shy away from the muncher
      * (most of the time they pick the step that keeps them furthest away); in
-     * overtime they turn red and take the shortest way to him.
+     * overtime they turn red and take the shortest way to him. After a magic
+     * gem they are dazed: slow, aimless – and edible.
      */
-    function pixMoveSlimes(lv, dt, hx, hy, chase) {
+    function pixMoveSlimes(lv, dt, hx, hy, chase, scared) {
       const { TW } = PIX;
       const dist = pixDistances(lv, hx, hy);
       lv.slimes.forEach(s => {
         s.ph += dt;
-        s.t += dt * s.speed * (chase ? 1.4 : 1);
+        if (s.gone > 0) return;
+        s.t += dt * s.speed * (scared ? 0.5 : chase ? 1.4 : 1);
         if (s.t < 1) return;
         s.prevX = s.ax; s.prevY = s.ay;
         s.ax = s.bx; s.ay = s.by;
@@ -8508,7 +8534,19 @@
         });
         let pick = null;
         const here = dist[s.ay * TW + s.ax];
-        if (chase) {
+        if (scared) {
+          // Dazed: they stagger, half the time drawn towards the glowing muncher.
+          const ahead = options.filter(o => !(o[0] === s.prevX && o[1] === s.prevY));
+          const pool = ahead.length ? ahead : options;
+          if (Math.random() < 0.6) {
+            pool.forEach(o => {
+              const d = dist[o[1] * TW + o[0]];
+              if (!pick || d < dist[pick[1] * TW + pick[0]]) pick = o;
+            });
+          } else {
+            pick = pool[Math.floor(Math.random() * pool.length)];
+          }
+        } else if (chase) {
           options.forEach(o => {
             const d = dist[o[1] * TW + o[0]];
             if (d >= 0 && d < here && (!pick || d < dist[pick[1] * TW + pick[0]])) pick = o;
@@ -8555,6 +8593,7 @@
       for (let k = 0; k < st.idx; k++) score += st.levels[k].maxScore;
       score += (eaten.n - eaten.g) * PIX_PELLET_POINTS + eaten.g * PIX_GEM_POINTS;
       if (st.finished) score = st.levels.reduce((a, l) => a + l.maxScore, 0);
+      score += st.bonus;
       const key = st.idx + ':' + eaten.n + ':' + score;
       if (key === st.statsKey) return;
       st.statsKey = key;
@@ -8598,7 +8637,7 @@
 
       // --- Which level is on screen ---------------------------------------
       if (st.finished && st.mode !== 'won') {
-        if (st.idx !== lastLevel) { st.idx = lastLevel; st.particles = []; }
+        if (st.idx !== lastLevel) { st.idx = lastLevel; st.particles = []; st.power = 0; st.popups = []; }
         st.mode = 'won';
         st.modeT = 0;
       }
@@ -8612,7 +8651,7 @@
         } else {
           st.idx = want;
           st.shown = 0;
-          st.particles = [];
+          st.particles = []; st.power = 0; st.popups = [];
         }
       }
       if (st.mode === 'exit' && want !== st.nextIdx) {
@@ -8620,7 +8659,7 @@
         st.mode = 'play';
         st.idx = want;
         st.shown = 0;
-        st.particles = [];
+        st.particles = []; st.power = 0; st.popups = [];
       }
 
       let lv = st.levels[st.idx];
@@ -8651,7 +8690,7 @@
           lv.pellets.forEach(p => {
             if (p.at > from && p.at <= to) {
               pixSpawnCrumbs(st, p.x * T + 8, p.y * T + 8, p.gem ? '#2bd4e8' : PIX_BIOMES[lv.biome].pellet, p.gem);
-              if (p.gem) playSound('pixGem');
+              if (p.gem) { playSound('pixGem'); st.power = PIX_POWER_SECONDS; }
             }
           });
         }
@@ -8666,7 +8705,7 @@
         st.swapped = true;
         st.idx = st.nextIdx;
         st.shown = 0;
-        st.particles = [];
+        st.particles = []; st.power = 0; st.popups = [];
         lv = st.levels[st.idx];
       }
       if (st.mode === 'wipe' && st.modeT >= 0.6) { st.mode = 'drop'; st.modeT = 0; }
@@ -8739,15 +8778,45 @@
 
       // Slimes.
       const heroTile = [Math.round(hx / T - 0.5), Math.round(hy / T - 0.5)];
+      if (st.mode === 'play' || st.mode === 'exit') st.power = Math.max(0, st.power - dt);
+      const scared = st.power > 0;
       if (!reduced && (st.mode === 'play' || st.mode === 'exit')) {
-        pixMoveSlimes(lv, dt, heroTile[0], heroTile[1], late);
+        pixMoveSlimes(lv, dt, heroTile[0], heroTile[1], late && !scared, scared);
       }
+      lv.slimes.forEach(s => {
+        if (s.gone > 0) {
+          s.gone -= dt;
+          if (s.gone <= 0) {
+            // Back home, reassembled.
+            s.gone = 0;
+            s.ax = s.bx = s.prevX = s.homeX;
+            s.ay = s.by = s.prevY = s.homeY;
+            s.t = 1;
+          }
+        }
+      });
       if (st.mode !== 'won') {
         lv.slimes.forEach(s => {
+          if (s.gone > 0) return;
           const k = Math.min(1, s.t);
           const sx = (s.ax + (s.bx - s.ax) * k) * T + 8;
           const sy = (s.ay + (s.by - s.ay) * k) * T + 8;
-          pixDrawSlime(ctx, sx, sy, !reduced && Math.sin(s.ph * 8) > 0, late, st.season);
+          // Dazed slimes that touch the muncher get gobbled up.
+          if (scared && st.mode === 'play' && Math.abs(sx - hx) < 11 && Math.abs(sy - hy) < 11) {
+            s.gone = 5;
+            st.bonus += PIX_SLIME_POINTS;
+            st.statsKey = '';
+            playSound('pixEat');
+            if (!reduced) {
+              pixSpawnCrumbs(st, sx, sy, '#5b8def', true);
+              pixSpawnCrumbs(st, sx, sy, '#d6ecff', true);
+            }
+            st.popups.push({ x: sx, y: sy - 6, life: 1, text: '+' + PIX_SLIME_POINTS });
+            return;
+          }
+          const flash = scared && st.power < 2 && Math.floor(st.clock * 6) % 2 === 0;
+          pixDrawSlime(ctx, sx, sy, !reduced && Math.sin(s.ph * 8) > 0, late && !scared, st.season,
+                       scared ? (flash ? 'flash' : true) : false);
         });
       }
 
@@ -8766,6 +8835,11 @@
       }
       const chomp = moving && Math.floor(st.shown * 2) % 2 === 0;
       const shake = late && !reduced ? (Math.floor(st.clock * 20) % 2 ? 1 : -1) : 0;
+      if (scale > 0 && st.power > 0 && st.mode === 'play' && !reduced) {
+        const r = 11 + Math.round(Math.sin(st.clock * 10)) * 2;
+        ctx.fillStyle = 'rgba(43, 212, 232, 0.28)';
+        ctx.fillRect(Math.round(drawX - r), Math.round(drawY - r + lift), r * 2, r * 2);
+      }
       if (scale > 0) {
         pixDrawHero(ctx, drawX + shake, drawY, {
           dir: st.mode === 'won' ? [lv.exit[0] - Math.round(drawX / T - 0.5), lv.exit[1] - Math.round(drawY / T - 0.5)] : st.dir,
@@ -8785,6 +8859,20 @@
         ctx.fillStyle = p.col;
         ctx.fillRect(Math.round(p.x / 2) * 2, Math.round(p.y / 2) * 2, 2, 2);
       });
+
+      // Points popping up where a slime was eaten.
+      st.popups = st.popups.filter(pp => (pp.life -= dt) > 0);
+      if (st.popups.length) {
+        ctx.font = 'bold 10px monospace';
+        ctx.textAlign = 'center';
+        st.popups.forEach(pp => {
+          const y = Math.round(pp.y - (1 - pp.life) * 14);
+          ctx.fillStyle = '#111216';
+          ctx.fillText(pp.text, Math.round(pp.x) + 1, y + 1);
+          ctx.fillStyle = '#f2c94c';
+          ctx.fillText(pp.text, Math.round(pp.x), y);
+        });
+      }
 
       // Winter: pixel snow.
       if (st.season === 'winter' && !reduced) {
@@ -8882,20 +8970,16 @@
       const stage = document.getElementById('pixStage');
       if (stage) stage.classList.toggle('is-late', late);
 
-      // Queue: everyone still waiting, with "in m:ss" and the clock time.
+      // Level list: everyone keeps their row for the whole round, so the height
+      // never changes. Done levels are greyed and ticked, the running one is
+      // highlighted, the waiting ones count down to their turn.
       const queue = document.getElementById('pixQueue');
-      const qHead = document.getElementById('pixQueueHead');
       if (queue) {
-        queue.innerHTML = '';
-        if (qHead) qHead.style.display = st.finished ? 'none' : 'flex';
-        if (!st.finished) {
-          const per = Math.floor((totalDailyTimeMinutes * 60) / n);
-          const rem = timerInterval !== null ? Math.max(0, timeRemainingSeconds) : per;
-          const nowMs = Date.now();
-          for (let k = cur + 1; k < n; k++) {
-            const wait = rem + (k - cur - 1) * per;
+        if (queue.children.length !== n) {
+          queue.innerHTML = '';
+          for (let k = 0; k < n; k++) {
             const li = document.createElement('li');
-            li.className = 'pix-q-row' + (k === cur + 1 ? ' is-next' : '');
+            li.className = 'pix-q-row';
             const lvEl = document.createElement('span');
             lvEl.className = 'pix-q-lv';
             lvEl.style.setProperty('--pix-node', PIX_BIOMES[st.levels[k].biome].chip);
@@ -8905,21 +8989,26 @@
             nm.textContent = currentShuffledList[k];
             const eta = document.createElement('span');
             eta.className = 'pix-q-eta';
-            eta.textContent = wait <= 0 ? t('pixNow') : t('pixIn', { t: pixFormatWait(wait) });
-            const clock = document.createElement('span');
-            clock.className = 'pix-q-clock';
-            const at = new Date(nowMs + wait * 1000);
-            clock.textContent = String(at.getHours()).padStart(2, '0') + ':' + String(at.getMinutes()).padStart(2, '0');
-            li.append(lvEl, nm, eta, clock);
-            queue.appendChild(li);
-          }
-          if (cur >= n - 1) {
-            const li = document.createElement('li');
-            li.className = 'pix-q-empty';
-            li.textContent = t('pixLastLevel');
+            li.append(lvEl, nm, eta);
             queue.appendChild(li);
           }
         }
+        const per = Math.floor((totalDailyTimeMinutes * 60) / n);
+        const rem = timerInterval !== null ? Math.max(0, timeRemainingSeconds) : per;
+        Array.prototype.forEach.call(queue.children, (li, k) => {
+          const done = k < cur, running = k === cur;
+          li.classList.toggle('is-done', done);
+          li.classList.toggle('is-current', running);
+          li.classList.toggle('is-next', !st.finished && k === cur + 1);
+          const eta = li.lastChild;
+          if (done) setText(eta, 'pixCleared');
+          else if (running) setText(eta, late ? 'pixOvertime' : 'pixRunning');
+          else {
+            const wait = rem + (k - cur - 1) * per;
+            if (wait <= 0) setText(eta, 'pixNow');
+            else setText(eta, 'pixIn', { t: pixFormatWait(wait) });
+          }
+        });
       }
       pixEnsureLoop();
     }
@@ -8981,7 +9070,7 @@
         shrink: 0, nextIdx: 0, swapped: false, wipeOrder: order,
         dir: [1, 0], hopAmp: 0, particles: [], clock: 0, lastFrame: 0,
         lastRem: null, lastTickAt: performance.now(), finished: false,
-        chainAt: -1, statsKey: '', heroCols: pixHeroColours(), season: getActiveSeason(), snow: null
+        chainAt: -1, statsKey: '', power: 0, bonus: 0, popups: [], heroCols: pixHeroColours(), season: getActiveSeason(), snow: null
       };
       announceSpeaker(currentShuffledList[0], 0, currentShuffledList.length);
       setNextButtonVisible(true);

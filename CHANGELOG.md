@@ -10,6 +10,20 @@ den Cache-Namen und löst im laufenden Betrieb das „Neue Version verfügbar“
 aus. **Merkregel:** Bei jeder Änderung, die ausgeliefert wird, `CACHE_VERSION`
 hochzählen *und* hier einen Eintrag ergänzen.
 
+## [v28] – 2026-12-03
+
+### Geändert
+- **Pixel-Labyrinth – Zauberkristalle wirken:** Frisst der Mampfer einen großen
+  Kristall, leuchtet er acht Sekunden lang, die Schleimlinge werden blau,
+  langsam und torkeln auf ihn zu (kurz vor Ende blinken sie weiß). Berührt er
+  einen, wird er gefressen: +200 Punkte, Pixelspritzer, eigener Ton. Nach ein
+  paar Sekunden setzt sich der Schleimling an seinem Startplatz neu zusammen.
+- **Pixel-Labyrinth – Level-Liste statt Warteschlange:** Alle Namen bleiben die
+  ganze Runde über stehen, die Ansicht ändert ihre Höhe nicht mehr. Geschaffte
+  Level sind ausgegraut, durchgestrichen und mit „✓ geschafft“ markiert, das
+  laufende trägt „▶ läuft“ (bei Überziehung „⚠ Überzeit“), die übrigen zeigen
+  den Countdown bis zu ihrem Einsatz. Die doppelte Uhrzeit-Spalte ist entfallen.
+
 ## [v27] – 2026-12-03
 
 ### Neu
