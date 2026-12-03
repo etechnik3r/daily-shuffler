@@ -10,6 +10,27 @@ den Cache-Namen und löst im laufenden Betrieb das „Neue Version verfügbar“
 aus. **Merkregel:** Bei jeder Änderung, die ausgeliefert wird, `CACHE_VERSION`
 hochzählen *und* hier einen Eintrag ergänzen.
 
+## [v30] – 2026-12-03
+
+### Geändert
+- **Pixel-Labyrinth – Spielregeln durchgängig schlüssig:**
+  - Normale Geister berühren den Mampfer nie. Sie halten sich in den
+    Rundgängen des Labyrinths auf (nie in Sackgassen, wo er sie in die Enge
+    treiben könnte), bleiben mindestens zwei Felder entfernt und fliehen
+    schneller, als er läuft. Auch bei Überziehung rücken sie nur bis auf zwei
+    Felder heran.
+  - Pro Level liegt genau eine pinke Power-Perle auf seinem Weg, etwa bei 80 %
+    der Redezeit. Erst danach sind die Geister blau und verwundbar: Sie
+    fliehen, nur der Geist der Person, die als Nächstes dran ist, läuft ihm
+    durch die Gänge entgegen und wird gefressen. Andere Geister, die er dabei
+    erwischt, kehren später an ihren Platz zurück.
+  - Der Wechsel zur nächsten Person startet einfach die nächste Welt
+    (Pixel-Überblendung, Mampfer fällt am Start herein). Kein Schnelldurchlauf
+    mehr und kein Geist, der quer durch Wände fliegt.
+  - Große Kristalle geben nur noch Punkte.
+- **Pixel-Labyrinth – Level-Liste:** Nur noch die Person, die gerade dran ist,
+  ist hervorgehoben.
+
 ## [v29] – 2026-12-03
 
 ### Geändert
