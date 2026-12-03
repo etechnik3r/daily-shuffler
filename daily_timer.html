@@ -8382,7 +8382,7 @@
                       homeX: x, homeY: y, gone: 0, person,
                       tag: pixShortName(list[person]),
                       cols: PIX_SLIME_COLOURS[person % PIX_SLIME_COLOURS.length],
-                      speed: 1.8 + rnd() * 0.8, ph: rnd() * 6 });
+                      speed: 1.08 + rnd() * 0.22, ph: rnd() * 6 });
       }
 
       const lv = {
@@ -8598,22 +8598,6 @@
     const PIX_KEEP_OFF = 15;
 
     /**
-     * Would stepping the muncher to route position `to` bring him closer to a
-     * ghost than PIX_KEEP_OFF? Then he waits a moment – the ghost turns away.
-     */
-    function pixHeroBlocked(st, lv, from, to) {
-      if (st.power > 1) return false;
-      const [x0, y0] = pixRoutePos(lv.route, from);
-      const [x1, y1] = pixRoutePos(lv.route, to);
-      return lv.slimes.some(s => {
-        if (s.gone > 0) return false;
-        const [sx, sy] = pixSlimePos(s);
-        const dNew = Math.hypot(sx - x1, sy - y1);
-        return dNew < PIX_KEEP_OFF && dNew < Math.hypot(sx - x0, sy - y0);
-      });
-    }
-
-    /**
      * Ghosts walk from tile to tile at their own steady pace and play by the
      * rules of the game:
      * - Normally they roam the loops of the maze (no dead ends). They may come
@@ -8633,7 +8617,8 @@
       // turn into it if they have any other choice.
       const path = new Set();
       const from = Math.floor(st.shown);
-      for (let k = from; k <= Math.min(lv.route.length - 1, from + 12); k++) {
+      const ahead = Math.max(12, Math.ceil((o.rate || 0) * 2.5));
+      for (let k = from; k <= Math.min(lv.route.length - 1, from + ahead); k++) {
         path.add(lv.route[k][1] * TW + lv.route[k][0]);
       }
       // In the last second of the power phase they already keep off again.
@@ -8642,28 +8627,40 @@
         s.ph += dt;
         if (s.gone > 0) return;
         const victim = o.powered && st.power > 1 && s.person === nextUp;
-        // A steady pace of their own; with a very short speaking time the whole
-        // game simply runs faster.
-        const base = s.speed * Math.max(1, (o.rate || 0) / 3);
-        const speed = victim ? base * 1.3 : o.powered ? base * 0.75 : o.chase ? base * 1.3 : base;
+        // Every ghost has one steady pace, a little quicker than the muncher's
+        // (so one in front of him is never caught up with). Vulnerable ones
+        // are slower; the next speaker's ghost comes straight for him.
+        const base = s.speed * Math.max(1.2, o.rate || 0);
+        const speed = victim ? base * 1.5 : o.powered ? base * 0.7 : base;
         const step = dt * speed;
         if (keepOff) {
           // Turn away instead of bumping into him.
+          // Distance as the sprites see it: the larger of the two offsets.
+          const gap = (x, y) => Math.max(Math.abs(x - hero[0]), Math.abs(y - hero[1]));
           const [cx, cy] = pixSlimePos(s);
           const save = s.t;
           s.t = Math.min(1, s.t + step);
           const [nx, ny] = pixSlimePos(s);
+          s.t = Math.max(0, save - step);
+          const [rx, ry] = pixSlimePos(s);
           s.t = save;
-          const dNew = Math.hypot(nx - hero[0], ny - hero[1]);
-          if (dNew < PIX_KEEP_OFF && dNew < Math.hypot(cx - hero[0], cy - hero[1])) {
-            if (s.ax === s.bx && s.ay === s.by) return;   // standing still: just wait
-            [s.ax, s.bx] = [s.bx, s.ax];
-            [s.ay, s.by] = [s.by, s.ay];
-            s.t = 1 - Math.min(1, s.t);
-            return;
+          const dNew = gap(nx, ny);
+          // Turn round only if going back really gets it further away.
+          if (dNew < PIX_KEEP_OFF && dNew < gap(cx, cy) && gap(rx, ry) > dNew) {
+            if (s.ax === s.bx && s.ay === s.by) {
+              s.t = 1;   // standing: pick a way out right now
+            } else {
+              [s.ax, s.bx] = [s.bx, s.ax];
+              [s.ay, s.by] = [s.by, s.ay];
+              s.t = 1 - Math.min(1, s.t);
+              return;
+            }
+          } else {
+            s.t += step;
           }
+        } else {
+          s.t += step;
         }
-        s.t += step;
         if (s.t < 1) return;
         s.prevX = s.ax; s.prevY = s.ay;
         s.ax = s.bx; s.ay = s.by;
@@ -8674,7 +8671,7 @@
           const nx = s.ax + dx, ny = s.ay + dy;
           const id = ny * TW + nx;
           if (!lv.open[id]) return;
-          if (free && (!lv.core[id] || dist[id] < 1)) return;
+          if (free && (!lv.core[id] || dist[id] < 3)) return;
           if (!o.avoid && !o.chase && !lv.core[id]) return;
           options.push([nx, ny, dist[id]]);
         });
@@ -8786,15 +8783,19 @@
       const want = st.finished ? lastLevel : Math.max(0, Math.min(lastLevel, activeIndex));
       if (st.mode === 'play' && want !== st.idx) {
         if (want === st.idx + 1 && !reduced) {
-          st.mode = 'wipe';
+          // Level ended early: he gobbles up the rest at full speed (the
+          // ghosts are fair game meanwhile), then on to the next world.
+          const lastTile = st.levels[st.idx].route.length - 1;
+          st.mode = st.shown < lastTile - 0.5 && !st.popped ? 'exit' : 'wipe';
           st.modeT = 0;
           st.swapped = false;
           st.nextIdx = want;
+          if (st.mode === 'exit') st.power = 99;
         } else {
           pixEnterLevel(st, want);
         }
       }
-      if ((st.mode === 'wipe' || st.mode === 'drop') && want !== (st.swapped ? st.idx : st.nextIdx)) {
+      if ((st.mode === 'exit' || st.mode === 'wipe' || st.mode === 'drop') && want !== (st.swapped ? st.idx : st.nextIdx)) {
         pixEnterLevel(st, want);
         st.mode = 'play';
       }
@@ -8815,32 +8816,34 @@
       const rate = individualTimeSeconds > 0 ? last / individualTimeSeconds : 1;
       if (st.mode === 'won') {
         st.shown = reduced ? last : Math.min(last, st.shown + dt * Math.max(8, (last - st.shown) * 2));
+      } else if (st.mode === 'exit') {
+        st.shown = Math.min(last, st.shown + dt * Math.max(30, (last - st.shown) * 2.5));
+        if (st.shown >= last) { st.mode = 'wipe'; st.modeT = 0; st.power = 0; }
       } else if (st.mode === 'play' && !st.popped) {
+        // One steady pace, from the first step to the stairs: the length of
+        // the route divided by the speaking time. Only a real jump (stepping
+        // back, a tab that slept) moves him straight to where he belongs.
         const target = pixTarget(st, lv, now);
-        const diff = target - st.shown;
-        if (diff < -0.5) {
-          st.shown = target;
-        } else if (diff > 0) {
-          // Behind schedule (he waited for a ghost)? Catch up a little faster,
-          // but still walking.
-          const to = Math.min(target, st.shown + dt * Math.min(Math.max(rate * 1.05, diff * 2), rate * 1.8 + 1.5));
-          if (!pixHeroBlocked(st, lv, st.shown, to)) st.shown = to;
-        }
+        const running = timerInterval !== null && individualTimeSeconds > 0;
+        if (Math.abs(target - st.shown) > Math.max(4, rate * 1.5)) st.shown = target;
+        else if (running) st.shown = Math.min(last, st.shown + rate * dt);
       }
       const moving = st.shown - before > 0.0005;
       st.hopAmp = reduced ? 0 : Math.max(0, Math.min(1, st.hopAmp + (moving ? dt * 6 : -dt * 4)));
 
       // Crystals, gems and the power pearl eaten in this frame.
-      if (st.mode === 'play' || st.mode === 'won') {
+      if (st.mode === 'play' || st.mode === 'won' || st.mode === 'exit') {
         const from = Math.floor(before), to = Math.floor(st.shown);
         if (to > from) {
           lv.pellets.forEach(p => {
             if (p.at <= from || p.at > to) return;
             if (p.pearl) {
-              st.power = PIX_POWER_SECONDS;
+              // Vulnerable until the stairs, so the next speaker's ghost has
+              // time to reach him.
+              if (st.mode !== 'exit') st.power = Math.max(PIX_POWER_SECONDS, (last - p.at) / Math.max(0.1, rate) + 1);
               playSound('pixPower');
             } else if (p.gem) {
-              playSound('pixGem');
+              playSoundThrottled('pixGem', 90);
             }
             if (!reduced) {
               pixSpawnCrumbs(st, p.x * T + 8, p.y * T + 8,
@@ -8862,8 +8865,15 @@
       const late = !st.finished && timeRemainingSeconds < 0 && st.mode === 'play';
       if (st.mode === 'play') st.power = late ? 0 : Math.max(0, st.power - dt);
       const powered = st.power > 0;
-      if (st.mode === 'play') {
-        pixMoveSlimes(st, lv, dt, [hx, hy], { chase: late && !st.popped, powered, avoid: !st.popped && !late, rate });
+      if (st.mode === 'play' || st.mode === 'exit') {
+        // Small sub-steps (at most a quarter tile each), so no ghost ever
+        // skips past the moment it has to turn away.
+        const o = { chase: late && !st.popped, powered, avoid: !st.popped && !late, rate };
+        const subs = Math.max(1, Math.ceil(Math.max(1.2, rate) * 1.6 * dt / 0.25));
+        for (let k = 1; k <= subs; k++) {
+          const pos = pixRoutePos(route, before + (st.shown - before) * k / subs);
+          pixMoveSlimes(st, lv, dt / subs, pos, o);
+        }
         lv.slimes.forEach(s => {
           // Eaten ghosts (not the next speaker) come back home after a while,
           // but never right next to the muncher.
@@ -8952,7 +8962,7 @@
           const k = Math.min(1, s.t);
           const sx = (s.ax + (s.bx - s.ax) * k) * T + 8;
           const sy = (s.ay + (s.by - s.ay) * k) * T + 8;
-          if (st.mode === 'play' && Math.abs(sx - hx) < 11 && Math.abs(sy - hy) < 11) {
+          if ((st.mode === 'play' || st.mode === 'exit') && Math.abs(sx - hx) < 11 && Math.abs(sy - hy) < 11) {
             if (powered) {
               const isNext = s.person === nextUp;
               s.gone = isNext ? 1e9 : 6;

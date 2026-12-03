@@ -10,6 +10,21 @@ den Cache-Namen und löst im laufenden Betrieb das „Neue Version verfügbar“
 aus. **Merkregel:** Bei jeder Änderung, die ausgeliefert wird, `CACHE_VERSION`
 hochzählen *und* hier einen Eintrag ergänzen.
 
+## [v32] – 2026-12-03
+
+### Geändert
+- **Pixel-Labyrinth – gleichmäßiges Tempo:** Der Mampfer läuft vom ersten
+  Schritt bis zur Treppe immer gleich schnell (Weglänge ÷ Redezeit). Er wartet
+  nicht mehr hinter Geistern und holt danach auch nicht mehr auf.
+- **Pixel-Labyrinth – Geister machen Platz:** Jeder Geist hat ein festes
+  Tempo, etwas schneller als der Mampfer, sodass er nie zu einem vor ihm
+  aufschließt. Die Geister biegen mit genügend Vorlauf ab, meiden seinen
+  nächsten Wegabschnitt und drehen nur um, wenn sie dadurch wirklich Abstand
+  gewinnen – so kommt es nie zur Berührung.
+- **Pixel-Labyrinth – vorzeitig weiter:** Wird ein Level vor Ablauf der Zeit
+  beendet, frisst der Mampfer den Rest im Schnelldurchlauf weg (die Geister
+  sind dabei verwundbar) und springt dann in die nächste Welt.
+
 ## [v31] – 2026-12-03
 
 ### Geändert
