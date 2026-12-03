@@ -82,7 +82,7 @@ und `<script>` (Logik). Innerhalb jedes Abschnitts trennen Kommentarbanner
   sodass ein Themenwechsel nur zwei Variablen ändert.
 - **UI-Komponenten:** Buttons, Teilnehmerauswahl, Timer-Pille, Teamliste.
 - **Ansichts-CSS:** je ein Block pro Anzeigemodus (Slotmaschine, EV-Roadtrip,
-  Glücksrad, Kartenspiel, Abfahrtstafel, Linienplan, Saugroboter, Fokus).
+  Glücksrad, Kartenspiel, Abfahrtstafel, Linienplan, Saugroboter, Pixel-Labyrinth, Fokus).
 - **Saisonale Themes:** Karneval, Ostern, Halloween, Winter – jeweils pro
   Ansicht ergänzt.
 - **Modale Dialoge, PWA-Banner, Einstellungs-Overlay.**
@@ -136,11 +136,12 @@ Jede Ansicht ist ein eigenes View-Modul mit gleichem Vertrag und wird über die
 | `flap` | Abfahrtstafel | Fallblatt-Tafel wie am Bahnhof; die ganze Reihenfolge bleibt sichtbar. |
 | `line` | Linienplan | Bunter Stadtplan: die Linie schlängelt sich durch die Stadt, der Zug fährt während der Redezeit zur nächsten Station; Schild mit „Nächster Halt“, Uhr, Verspätung. |
 | `vacuum` | Saugroboter | Büro-Grundriss mit unterschiedlich großen, möblierten Räumen, ein Raum pro Person; der Roboter saugt Bahnen um die Möbel herum (Fortschritt = Redezeit), fährt durch die sich öffnende Tür zum nächsten Raum, am Ende zur Ladestation an der Wand. Live-Zähler für gesaugte m². |
+| `pixel` | Pixel-Labyrinth | Klötzchen-Pixelwelt auf einem Canvas (`image-rendering: pixelated`): ein Level pro Person, Labyrinth per Backtracker, Route = Tiefensuche über den Spannbaum, die auf der Treppe endet (Fortschritt = Redezeit). Würfel-Mampfer in Themenfarbe frisst Kristalle, Schleimlinge weichen aus bzw. jagen bei Überziehung. Level-Kette oben, Warteschlange mit Wartezeit und Uhrzeit unten. |
 | `focus` | Fokus | Ruhig: großer Name plus ablaufende Sanduhr. |
 
 Zwei Ablauf-Familien:
 
-- **Schrittweise (`STEP_THROUGH_MODES`):** klassisch, EV, Linie, Fokus – die
+- **Schrittweise (`STEP_THROUGH_MODES`):** klassisch, EV, Linie, Saugroboter, Pixel-Labyrinth, Fokus – die
   komplette Reihenfolge steht sofort, Weiter/Zurück bewegt den Fokus.
 - **Einzeln aufdecken (`DRAW_ONE_BY_ONE_MODES`):** Slot, Glücksrad, Kartenspiel,
   Abfahrtstafel – die nächste Person wird pro Klick/Leertaste gezogen.

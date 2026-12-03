@@ -10,6 +10,29 @@ den Cache-Namen und löst im laufenden Betrieb das „Neue Version verfügbar“
 aus. **Merkregel:** Bei jeder Änderung, die ausgeliefert wird, `CACHE_VERSION`
 hochzählen *und* hier einen Eintrag ergänzen.
 
+## [v27] – 2026-12-03
+
+### Neu
+- **Pixel-Labyrinth-Ansicht:** Zehnte Ansicht in klötzchenhafter Pixel-Optik.
+  Jede Person ist ein Level eines Labyrinths, die Level wechseln durch
+  verschiedene Welten (Wiese, Höhle, Wüste, Schneefeld, Wald, Glutkammer,
+  Kristallgrotte). Ein kleiner Würfel-Mampfer in der Themenfarbe hüpft Feld für
+  Feld durch die Gänge und futtert dabei alle Kristalle – sein Weg durch das
+  Level ist die Redezeit, am Ende springt er die Treppe hinunter, ein
+  Pixel-Wischeffekt blendet ins nächste Level über.
+  - **Level-Kette** oben wie eine Weltkarte: erledigte Level mit Haken, das
+    aktuelle mit der Figur darauf, am Ende die Schatzkammer.
+  - **Warteschlange** unten: alle, die noch warten, mit „in m:ss“ und der
+    voraussichtlichen Uhrzeit – so sieht jede Person, wann sie dran ist.
+  - **Kristall- und Punktezähler**, große Edelsteine zählen mehr.
+  - **Schleimlinge** laufen durchs Labyrinth und halten Abstand; bei
+    Überziehung werden sie rot und verfolgen den Mampfer, der Rahmen blinkt
+    rot und die Verspätung erscheint im Kopf.
+  - Eigene 8-Bit-Klänge, Pixelschnee im Winter, Kürbis-Schleimlinge zu
+    Halloween; bei reduzierter Bewegung ohne Hüpfen und Übergänge.
+  - Bewusst eigenständig gestaltet: eigene Figuren, eigene Welten, keine
+    Namen oder Grafiken bekannter Spiele.
+
 ## [v26] – 2026-11-26
 
 ### Geändert

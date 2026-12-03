@@ -2775,6 +2775,206 @@
     .line-map.is-late .vac-led { fill: #ff3b3b; }
 
     /* ===================================================================
+       Pixel maze (view: pixel)
+       A blocky little world drawn in chunky pixels: every speaker is one
+       level of a maze, the levels form a chain like a world map. "Mampfi",
+       a cube-shaped muncher in the theme colour, hops tile by tile through
+       the corridors and gobbles the crystals – his walk through the level
+       is the speaker's time. At the end of the time he reaches the stairs
+       down to the next level. Slimes roam the corridors and keep their
+       distance – in overtime they turn red and start chasing him.
+       A queue below the maze shows everyone when it is their turn.
+       Head styles (sign, count, delay chip) are shared with the line map.
+       =================================================================== */
+    #pixContainer {
+      width: 100%;
+      max-width: var(--col-width);
+      margin: 8px auto 0;
+      display: none;
+      --ln-colour: hsl(var(--brand-h), calc(95% * var(--brand-sat)), 50%);
+      --ln-colour-hi: hsl(var(--brand-h), calc(100% * var(--brand-sat)), 64%);
+      --ln-colour-deep: hsl(var(--brand-h), calc(95% * var(--brand-sat)), 30%);
+      --pix-font: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Courier New', monospace;
+    }
+    .pix-display {
+      position: relative;
+      overflow: hidden;
+      border-radius: 6px;
+      background: #1b1d22;
+      border: 4px solid #2c2f37;
+      box-shadow:
+        0 0 0 2px #111216,
+        inset 0 0 0 2px #3a3e48,
+        0 20px 38px hsla(var(--brand-h), calc(70% * var(--brand-sat)), 18%, 0.3);
+    }
+    .pix-display .line-head { border-radius: 0; }
+    .pix-badge { border-radius: 4px; }
+    .pix-badge svg { shape-rendering: crispEdges; }
+    /* The chain of levels – a tiny world map. */
+    .pix-chain {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 0;
+      padding: 22px 12px 9px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      background:
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.03) 0 8px, rgba(0, 0, 0, 0) 8px 16px),
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0 8px, rgba(0, 0, 0, 0) 8px 16px),
+        #24272e;
+      border-bottom: 2px solid #111216;
+    }
+    .pix-chain::-webkit-scrollbar { display: none; }
+    .pix-link {
+      flex: 0 0 auto;
+      width: 8px;
+      height: 4px;
+      background: repeating-linear-gradient(90deg, #555a66 0 2px, transparent 2px 4px);
+    }
+    .pix-link.is-done { background: #f2c94c; }
+    .pix-node {
+      position: relative;
+      flex: 0 0 auto;
+      width: 26px;
+      height: 26px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font: 900 11px/1 var(--pix-font);
+      color: #fff;
+      text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.55);
+      background: var(--pix-node, #777);
+      box-shadow:
+        inset -3px -3px 0 rgba(0, 0, 0, 0.35),
+        inset 3px 3px 0 rgba(255, 255, 255, 0.3),
+        0 0 0 2px #111216;
+      opacity: 0.55;
+      filter: saturate(0.55);
+      transition: transform 0.25s steps(3), opacity 0.25s, filter 0.25s;
+    }
+    .pix-node.is-done { opacity: 0.9; filter: saturate(0.35) brightness(0.85); }
+    .pix-node.is-done .pix-node-n { display: none; }
+    .pix-node.is-done::before { content: '✓'; font-size: 13px; color: #f2c94c; }
+    .pix-node.is-next { opacity: 0.85; filter: none; }
+    .pix-node.is-current {
+      opacity: 1;
+      filter: none;
+      transform: translateY(-2px) scale(1.12);
+      box-shadow:
+        inset -3px -3px 0 rgba(0, 0, 0, 0.35),
+        inset 3px 3px 0 rgba(255, 255, 255, 0.3),
+        0 0 0 2px #ffffff,
+        0 0 0 4px #111216;
+    }
+    .pix-node.is-current::after {
+      /* the muncher standing on the map */
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: -14px;
+      width: 10px;
+      height: 10px;
+      margin-left: -5px;
+      background: var(--ln-colour-hi);
+      box-shadow: inset -2px -2px 0 var(--ln-colour-deep), 0 0 0 1px #111216;
+      animation: pix-hop 0.6s steps(2, jump-none) infinite alternate;
+    }
+    @keyframes pix-hop { from { transform: translateY(0); } to { transform: translateY(-4px); } }
+    .pix-node.is-goal { --pix-node: #d4a017; }
+    .pix-node.is-goal .pix-node-n { font-size: 13px; text-shadow: none; }
+    /* Score bar */
+    .pix-stats {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 12px;
+      font: 800 12px/1.2 var(--pix-font);
+      color: #d9dce4;
+      background: #15171b;
+      border-bottom: 2px solid #111216;
+      font-variant-numeric: tabular-nums;
+    }
+    .pix-stat { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+    .pix-stat b { color: #fff; }
+    .pix-ico { display: inline-block; width: 8px; height: 8px; }
+    .pix-ico-gem { background: #2bd4e8; box-shadow: inset 2px 2px 0 #bff6ff, inset -2px -2px 0 #1593a3; transform: rotate(45deg) scale(0.85); }
+    .pix-ico-star { background: #f2c94c; box-shadow: inset -2px -2px 0 #b8901c; }
+    .pix-stat.is-bump b { animation: pix-bump 0.3s steps(2); }
+    @keyframes pix-bump { 50% { color: #f2c94c; } }
+    /* Maze */
+    .pix-stage { position: relative; background: #0b0c10; }
+    #pixCanvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      image-rendering: crisp-edges;
+      image-rendering: pixelated;
+    }
+    .pix-stage::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      box-shadow: inset 0 0 0 0 rgba(224, 36, 47, 0);
+    }
+    .pix-stage.is-late::after { animation: pix-late 0.9s steps(2) infinite; }
+    @keyframes pix-late {
+      0%   { box-shadow: inset 0 0 0 4px rgba(224, 36, 47, 0.95); }
+      100% { box-shadow: inset 0 0 0 4px rgba(224, 36, 47, 0.2); }
+    }
+    /* Queue: who is up, and when */
+    .pix-queue-head {
+      display: flex;
+      justify-content: space-between;
+      padding: 7px 12px 4px;
+      font: 900 10px/1 var(--pix-font);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #8d93a3;
+      background: #1b1d22;
+      border-top: 2px solid #111216;
+    }
+    .pix-queue {
+      list-style: none;
+      margin: 0;
+      padding: 2px 8px 9px;
+      background: #1b1d22;
+    }
+    .pix-q-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 6px;
+      margin-top: 3px;
+      font: 700 13px/1.2 var(--pix-font);
+      color: #c9cdd8;
+      background: #23262d;
+      box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.3), inset 2px 2px 0 rgba(255, 255, 255, 0.04);
+    }
+    .pix-q-row.is-next {
+      color: #fff;
+      background: #2d3038;
+      box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.3), inset 2px 2px 0 rgba(255, 255, 255, 0.06), 0 0 0 2px #f2c94c;
+    }
+    .pix-q-lv {
+      flex: 0 0 auto;
+      min-width: 26px;
+      padding: 2px 3px;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.5);
+      background: var(--pix-node, #777);
+      box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.35), inset 2px 2px 0 rgba(255, 255, 255, 0.25);
+    }
+    .pix-q-name { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: inherit; }
+    .pix-q-eta { flex: 0 0 auto; font-variant-numeric: tabular-nums; color: #f2c94c; font-weight: 900; }
+    .pix-q-clock { flex: 0 0 auto; font-variant-numeric: tabular-nums; font-size: 11px; color: #7e8494; }
+    .pix-q-empty { padding: 6px 6px 2px; font: 700 12px/1.3 var(--pix-font); color: #8d93a3; }
+
+    /* ===================================================================
        Focus view (view: focus)
        Deliberately quiet: one name, one hourglass, no colour.
        =================================================================== */
@@ -2933,7 +3133,8 @@
       /* Decorative loops carry no information at all – stop them outright. */
       #evSnow, .ev-wheel, .focus-stream, .slot-bulb::before, .line-clock .line-colon, .line-head::after, .line-delay, .ln-river-shine, .ln-flow,
       .ln-stn .ln-ring, .ln-stn.is-pop, .line-map.is-late .ln-train-glow, .vac-brush, .vac-arrow.is-next, .vac-next-arrow, .line-map.is-late .vac-robot-glow, .vac-room.is-current .vac-dock-bolt, .vac-twinkle, .vac-bar-fill::after, .vac-door.is-ajar .vac-gap, .ev-cloud, .ev-hills, #evRoad::before,
-      .ev-body, .ev-speedlines, #evBatteryFill::before { animation: none !important; }
+      .ev-body, .ev-speedlines, #evBatteryFill::before, .pix-node.is-current::after, .pix-stage.is-late::after { animation: none !important; }
+      .pix-stage.is-late::after { box-shadow: inset 0 0 0 4px rgba(224, 36, 47, 0.95); }
       .slot-coin { display: none; }
     }
 
@@ -3462,6 +3663,45 @@
     </div>
   </div>
 
+  <!-- Pixel maze: every speaker is one level of a blocky maze. The muncher's
+       walk through the level is the speaker's time; the chain on top and the
+       queue below show who comes when. -->
+  <div id="pixContainer" data-view="pixel">
+    <div class="pix-display">
+      <div class="line-head">
+        <span class="line-badge pix-badge" aria-hidden="true">
+          <svg viewBox="0 0 8 8" xmlns="http://www.w3.org/2000/svg">
+            <path d="M1 0h6v1h1v6h-1v1h-6v-1h-1v-6h1z" fill="currentColor"/>
+            <path d="M1 2h2v2h-2zM5 2h2v2h-2z" fill="#ffffff"/>
+            <path d="M2 3h1v1h-1zM6 3h1v1h-1z" fill="#1c2230"/>
+            <path d="M2 5h4v2h-4z" fill="#1c2230"/>
+          </svg>
+        </span>
+        <div class="line-head-text">
+          <span id="pixHeadLabel" class="line-head-label"></span>
+          <span id="pixHeadName" class="line-head-name"></span>
+        </div>
+        <div class="line-head-side">
+          <span id="pixCount" class="line-clock"></span>
+          <span id="pixDelay" class="line-delay"></span>
+        </div>
+      </div>
+      <div class="pix-chain" id="pixChain" aria-hidden="true"></div>
+      <div class="pix-stats" aria-hidden="true">
+        <span class="pix-stat" id="pixGemStat"><i class="pix-ico pix-ico-gem"></i><span data-i18n="pixGems">Kristalle</span> <b id="pixGems">0/0</b></span>
+        <span class="pix-stat" id="pixScoreStat"><i class="pix-ico pix-ico-star"></i><span data-i18n="pixScore">Punkte</span> <b id="pixScore">0</b></span>
+      </div>
+      <div class="pix-stage" id="pixStage">
+        <canvas id="pixCanvas" width="336" height="240" aria-hidden="true"></canvas>
+      </div>
+      <div class="pix-queue-head" id="pixQueueHead">
+        <span data-i18n="pixQueue">Warteschlange</span>
+        <span data-i18n="pixQueueWhen">Dran in</span>
+      </div>
+      <ul class="pix-queue" id="pixQueue"></ul>
+    </div>
+  </div>
+
   <!-- Focus view: no colour, no drama – one name and an hourglass. -->
   <div id="focusContainer" data-view="focus">
     <div class="focus-stage">
@@ -3539,6 +3779,7 @@
             <label><input type="radio" name="viewMode" value="flap"> <span data-i18n="viewFlap">Abfahrtstafel-Ansicht</span></label>
             <label><input type="radio" name="viewMode" value="line"> <span data-i18n="viewLine">Linienplan-Ansicht</span></label>
             <label><input type="radio" name="viewMode" value="vacuum"> <span data-i18n="viewVac">Saugroboter-Ansicht</span></label>
+            <label><input type="radio" name="viewMode" value="pixel"> <span data-i18n="viewPix">Pixel-Labyrinth-Ansicht</span></label>
             <label><input type="radio" name="viewMode" value="focus"> <span data-i18n="viewFocus">Fokus-Ansicht (Sanduhr)</span></label>
           </div>
 
@@ -3661,20 +3902,21 @@
     const VIEW_MODE_FLAP = 'flap';
     const VIEW_MODE_LINE = 'line';
     const VIEW_MODE_VAC = 'vacuum';
+    const VIEW_MODE_PIXEL = 'pixel';
     const VIEW_MODE_FOCUS = 'focus';
     // One source of truth for "which views exist". Everything that used to
     // enumerate the modes by hand (validation, hide-all lists, the settings
     // radios) reads this instead, so adding a view is a one-line change.
     const ALL_VIEW_MODES = [
       VIEW_MODE_CLASSIC, VIEW_MODE_SLOT, VIEW_MODE_EV, VIEW_MODE_WHEEL,
-      VIEW_MODE_CARD, VIEW_MODE_FLAP, VIEW_MODE_LINE, VIEW_MODE_VAC, VIEW_MODE_FOCUS
+      VIEW_MODE_CARD, VIEW_MODE_FLAP, VIEW_MODE_LINE, VIEW_MODE_VAC, VIEW_MODE_PIXEL, VIEW_MODE_FOCUS
     ];
     // Views that are driven by drawing one name at a time, so their primary
     // button reads "Start" instead of "Roll".
     const DRAW_ONE_BY_ONE_MODES = [VIEW_MODE_SLOT, VIEW_MODE_WHEEL, VIEW_MODE_CARD, VIEW_MODE_FLAP];
     // Views whose order is rolled up front and stepped through with Space or the
     // "next participant" button.
-    const STEP_THROUGH_MODES = [VIEW_MODE_CLASSIC, VIEW_MODE_EV, VIEW_MODE_LINE, VIEW_MODE_VAC, VIEW_MODE_FOCUS];
+    const STEP_THROUGH_MODES = [VIEW_MODE_CLASSIC, VIEW_MODE_EV, VIEW_MODE_LINE, VIEW_MODE_VAC, VIEW_MODE_PIXEL, VIEW_MODE_FOCUS];
     const EVENT_OVERRIDE_KEY = 'dailyEventOverride';
     const FIRST_LAST_KEY = 'dailyFirstMemberLast';
     // Share of the running order reserved for the "first member goes last"
@@ -3867,6 +4109,24 @@
         viewFlap: 'Abfahrtstafel-Ansicht',
         viewLine: 'Linienplan-Ansicht',
         viewVac: 'Saugroboter-Ansicht',
+        viewPix: 'Pixel-Labyrinth-Ansicht',
+        pixLevel: 'Level {n} · {biome}',
+        pixDone: 'Alle Level geschafft',
+        pixTreasure: 'Schatzkammer',
+        pixGems: 'Kristalle',
+        pixScore: 'Punkte',
+        pixQueue: 'Warteschlange',
+        pixQueueWhen: 'Dran in',
+        pixIn: 'in {t}',
+        pixNow: 'gleich',
+        pixLastLevel: 'Letztes Level – danach wartet die Schatzkammer.',
+        pixB_meadow: 'Wiese',
+        pixB_cave: 'Höhle',
+        pixB_desert: 'Wüste',
+        pixB_snow: 'Schneefeld',
+        pixB_forest: 'Wald',
+        pixB_ember: 'Glutkammer',
+        pixB_crystal: 'Kristallgrotte',
         vacNow: 'Saugt gerade',
         vacNext: 'Als Nächstes',
         vacDock: 'Ladestation',
@@ -3941,7 +4201,7 @@
         helpTitle: 'So funktioniert es',
         helpIntro: 'Lege in Sekunden eine faire, zufällige Reihenfolge für die Wortbeiträge in deinem Daily fest – mit einem Timer, der die Zeit gleichmäßig auf alle verteilt.',
         helpUsageTitle: 'Auf einen Blick',
-        helpList: '<li><span class="help-ico">✅</span><div class="help-text"><b>Anwesenheit</b>Hake oben ab, wer heute dabei ist. Abgewählte Personen (Urlaub, krank) werden übersprungen.</div></li><li><span class="help-ico">🎲</span><div class="help-text"><b>Reihenfolge würfeln</b>Tippe auf „Würfeln": Die App erstellt eine zufällige Reihenfolge der aktiven Personen und startet den Timer.</div></li><li><span class="help-ico">⏱️</span><div class="help-text"><b>Timer</b>Die Gesamtdauer wird gleichmäßig aufgeteilt. Wird die Zeit knapp, färbt sich der Timer – erst gelb, dann rot.</div></li><li><span class="help-ico">👉</span><div class="help-text"><b>Weiter zur nächsten Person</b>Tippe auf „Nächster Teilnehmer" oder drücke die Leertaste.</div></li><li><span class="help-ico">↩️</span><div class="help-text"><b>Einen Schritt zurück</b>Strg oder Umschalt + Leertaste springt zur vorherigen Person.</div></li><li><span class="help-ico">🎰</span><div class="help-text"><b>Slotmaschinen-Ansicht</b>Lust auf Show? In den Einstellungen schaltest du auf die animierte Slotmaschine um.</div></li><li><span class="help-ico">🚗</span><div class="help-text"><b>Roadtrip-Ansicht</b>Ein E-Auto fährt die Daily-Strecke ab, die Batterie zeigt die Redezeit. Ist sie leer, kommt die Schildkröte.</div></li><li><span class="help-ico">🎡</span><div class="help-text"><b>Glücksrad-Ansicht</b>Ein buntes Rad mit allen Namen dreht sich und lost nacheinander aus, wer dran ist.</div></li><li><span class="help-ico">🃏</span><div class="help-text"><b>Kartenspiel-Ansicht</b>Für jeden Sprecher fliegt eine bunte Namenskarte auf den Stapel. Sonderkarten sorgen für Spaß – „Aussetzen" verschiebt jemanden ans Ende, der Rest ist nur Show.</div></li><li><span class="help-ico">🚉</span><div class="help-text"><b>Abfahrtstafel-Ansicht</b>Wie am Bahnhof: Pro Klick klappert eine Zeile durch und rastet auf dem nächsten Sprecher ein – die ganze Reihenfolge bleibt dabei sichtbar.</div></li><li><span class="help-ico">🚇</span><div class="help-text"><b>Linienplan-Ansicht</b>Die Reihenfolge als Strecke: Jede Person ist eine Haltestelle, der Zug fährt während der Redezeit zur nächsten. So sieht man immer, wie weit das Daily ist.</div></li><li><span class="help-ico">🤖</span><div class="help-text"><b>Saugroboter-Ansicht</b>Jede Person ist ein Raum im Büro – mal groß, mal klein, mit Schreibtischen, Sofas und Pflanzen. Der Roboter saugt den Raum in Bahnen ab und fährt dabei um die Möbel herum – so lange, wie die Person Redezeit hat – und rollt dann durch die Tür in den nächsten Raum. Oben zählen die gesaugten Quadratmeter mit; am Ende parkt er an der Ladestation.</div></li><li><span class="help-ico">⏳</span><div class="help-text"><b>Fokus-Ansicht</b>Bewusst ruhig: ein großer Name und eine Sanduhr, die abläuft. Kein Bunt, keine Animation nebenbei.</div></li><li><span class="help-ico">🔊</span><div class="help-text"><b>Sounds</b>Jede Ansicht hat ihren eigenen Klang – Glücksrad-Klackern, Slotmaschine, Kartenwurf, Fallblatt-Tafel. In den Einstellungen einschaltbar, ab Werk aus.</div></li><li><span class="help-ico">🎨</span><div class="help-text"><b>Farbthema</b>In den Einstellungen wählst du einen Grundton – klassisch Blau, eine der Voreinstellungen oder eine eigene Farbe. Alle Flächen, Verläufe und Schatten werden daraus berechnet.</div></li><li><span class="help-ico">⚙️</span><div class="help-text"><b>Einstellungen</b>Namen, Dauer, Ansicht, Farbe und Sprache jederzeit anpassen. Mit <b>Esc</b> schließt du die Dialoge.</div></li>',
+        helpList: '<li><span class="help-ico">✅</span><div class="help-text"><b>Anwesenheit</b>Hake oben ab, wer heute dabei ist. Abgewählte Personen (Urlaub, krank) werden übersprungen.</div></li><li><span class="help-ico">🎲</span><div class="help-text"><b>Reihenfolge würfeln</b>Tippe auf „Würfeln": Die App erstellt eine zufällige Reihenfolge der aktiven Personen und startet den Timer.</div></li><li><span class="help-ico">⏱️</span><div class="help-text"><b>Timer</b>Die Gesamtdauer wird gleichmäßig aufgeteilt. Wird die Zeit knapp, färbt sich der Timer – erst gelb, dann rot.</div></li><li><span class="help-ico">👉</span><div class="help-text"><b>Weiter zur nächsten Person</b>Tippe auf „Nächster Teilnehmer" oder drücke die Leertaste.</div></li><li><span class="help-ico">↩️</span><div class="help-text"><b>Einen Schritt zurück</b>Strg oder Umschalt + Leertaste springt zur vorherigen Person.</div></li><li><span class="help-ico">🎰</span><div class="help-text"><b>Slotmaschinen-Ansicht</b>Lust auf Show? In den Einstellungen schaltest du auf die animierte Slotmaschine um.</div></li><li><span class="help-ico">🚗</span><div class="help-text"><b>Roadtrip-Ansicht</b>Ein E-Auto fährt die Daily-Strecke ab, die Batterie zeigt die Redezeit. Ist sie leer, kommt die Schildkröte.</div></li><li><span class="help-ico">🎡</span><div class="help-text"><b>Glücksrad-Ansicht</b>Ein buntes Rad mit allen Namen dreht sich und lost nacheinander aus, wer dran ist.</div></li><li><span class="help-ico">🃏</span><div class="help-text"><b>Kartenspiel-Ansicht</b>Für jeden Sprecher fliegt eine bunte Namenskarte auf den Stapel. Sonderkarten sorgen für Spaß – „Aussetzen" verschiebt jemanden ans Ende, der Rest ist nur Show.</div></li><li><span class="help-ico">🚉</span><div class="help-text"><b>Abfahrtstafel-Ansicht</b>Wie am Bahnhof: Pro Klick klappert eine Zeile durch und rastet auf dem nächsten Sprecher ein – die ganze Reihenfolge bleibt dabei sichtbar.</div></li><li><span class="help-ico">🚇</span><div class="help-text"><b>Linienplan-Ansicht</b>Die Reihenfolge als Strecke: Jede Person ist eine Haltestelle, der Zug fährt während der Redezeit zur nächsten. So sieht man immer, wie weit das Daily ist.</div></li><li><span class="help-ico">🤖</span><div class="help-text"><b>Saugroboter-Ansicht</b>Jede Person ist ein Raum im Büro – mal groß, mal klein, mit Schreibtischen, Sofas und Pflanzen. Der Roboter saugt den Raum in Bahnen ab und fährt dabei um die Möbel herum – so lange, wie die Person Redezeit hat – und rollt dann durch die Tür in den nächsten Raum. Oben zählen die gesaugten Quadratmeter mit; am Ende parkt er an der Ladestation.</div></li><li><span class="help-ico">👾</span><div class="help-text"><b>Pixel-Labyrinth-Ansicht</b>Jede Person ist ein Level in einer klötzchenhaften Pixelwelt – Wiese, Höhle, Wüste, Schneefeld … Der kleine Würfel-Mampfer hüpft durch die Gänge und futtert die Kristalle, so lange die Person Redezeit hat; am Ende springt er die Treppe hinunter ins nächste Level. Oben zeigt die Level-Kette, wo die Runde steht, unten die Warteschlange, wann du dran bist. Läuft die Zeit über, werden die Schleimlinge rot und nehmen die Verfolgung auf.</div></li><li><span class="help-ico">⏳</span><div class="help-text"><b>Fokus-Ansicht</b>Bewusst ruhig: ein großer Name und eine Sanduhr, die abläuft. Kein Bunt, keine Animation nebenbei.</div></li><li><span class="help-ico">🔊</span><div class="help-text"><b>Sounds</b>Jede Ansicht hat ihren eigenen Klang – Glücksrad-Klackern, Slotmaschine, Kartenwurf, Fallblatt-Tafel. In den Einstellungen einschaltbar, ab Werk aus.</div></li><li><span class="help-ico">🎨</span><div class="help-text"><b>Farbthema</b>In den Einstellungen wählst du einen Grundton – klassisch Blau, eine der Voreinstellungen oder eine eigene Farbe. Alle Flächen, Verläufe und Schatten werden daraus berechnet.</div></li><li><span class="help-ico">⚙️</span><div class="help-text"><b>Einstellungen</b>Namen, Dauer, Ansicht, Farbe und Sprache jederzeit anpassen. Mit <b>Esc</b> schließt du die Dialoge.</div></li>',
         alertPickOne: 'Bitte wähle mindestens einen Teilnehmer aus!',
         alertError: 'Ein Fehler ist aufgetreten: {msg}\nBitte Seite neu laden oder Cache leeren.',
         errorNotice: 'Es ist ein Fehler aufgetreten ({msg}) – das Daily läuft weiter.',
@@ -3970,6 +4230,24 @@
         viewFlap: 'Departure board view',
         viewLine: 'Line map view',
         viewVac: 'Robot vacuum view',
+        viewPix: 'Pixel maze view',
+        pixLevel: 'Level {n} · {biome}',
+        pixDone: 'All levels cleared',
+        pixTreasure: 'Treasure room',
+        pixGems: 'Crystals',
+        pixScore: 'Score',
+        pixQueue: 'Queue',
+        pixQueueWhen: 'Up in',
+        pixIn: 'in {t}',
+        pixNow: 'next',
+        pixLastLevel: 'Final level – the treasure room is next.',
+        pixB_meadow: 'Meadow',
+        pixB_cave: 'Cave',
+        pixB_desert: 'Desert',
+        pixB_snow: 'Snowfield',
+        pixB_forest: 'Forest',
+        pixB_ember: 'Ember vault',
+        pixB_crystal: 'Crystal grotto',
         vacNow: 'Vacuuming now',
         vacNext: 'Up next',
         vacDock: 'Charging dock',
@@ -4044,7 +4322,7 @@
         helpTitle: 'How it works',
         helpIntro: 'Set a fair, random speaking order for your daily in seconds – with a timer that splits the time evenly across everyone.',
         helpUsageTitle: 'At a glance',
-        helpList: '<li><span class="help-ico">✅</span><div class="help-text"><b>Attendance</b>Tick who is in today. Unticked people (vacation, sick) are skipped.</div></li><li><span class="help-ico">🎲</span><div class="help-text"><b>Roll the order</b>Tap “Roll” and the app builds a random order of the active people and starts the timer.</div></li><li><span class="help-ico">⏱️</span><div class="help-text"><b>Timer</b>The total time is split evenly. As it runs low the timer changes colour – yellow, then red.</div></li><li><span class="help-ico">👉</span><div class="help-text"><b>Next person</b>Tap “Next participant” or press the spacebar.</div></li><li><span class="help-ico">↩️</span><div class="help-text"><b>Step back</b>Ctrl or Shift + Space jumps to the previous person.</div></li><li><span class="help-ico">🎰</span><div class="help-text"><b>Slot machine view</b>Want a bit of show? Switch to the animated slot machine in the settings.</div></li><li><span class="help-ico">🚗</span><div class="help-text"><b>Roadtrip view</b>An EV drives the daily route while the battery shows the speaking time. When it is empty, the turtle appears.</div></li><li><span class="help-ico">🎡</span><div class="help-text"><b>Wheel of fortune view</b>A colourful wheel with every name spins and draws who is up next, one by one.</div></li><li><span class="help-ico">🃏</span><div class="help-text"><b>Card game view</b>A colourful name card is thrown onto the pile for each speaker. Special cards add fun – “Skip” moves someone to the end, the rest are just for show.</div></li><li><span class="help-ico">🚉</span><div class="help-text"><b>Departure board view</b>Like a railway station: each click sends a row clattering until it settles on the next speaker – with the whole running order staying on screen.</div></li><li><span class="help-ico">🚇</span><div class="help-text"><b>Line map view</b>The running order as a route: every person is a stop and the train travels to the next one while they speak, so you can always see how far along the daily is.</div></li><li><span class="help-ico">🤖</span><div class="help-text"><b>Robot vacuum view</b>Every person is a room in the office – big or small, with desks, sofas and plants. The robot vacuums the room in lanes and drives around the furniture for as long as that person has speaking time, then rolls through the door into the next room. The cleaned square metres count up at the top; in the end it parks at the charging dock.</div></li><li><span class="help-ico">⏳</span><div class="help-text"><b>Focus view</b>Deliberately quiet: one large name and an hourglass running out. No colour, no side show.</div></li><li><span class="help-ico">🔊</span><div class="help-text"><b>Sounds</b>Every view has its own voice – the wheel’s clatter, the slot machine, cards landing, the departure board. Switch it on in the settings; it ships off.</div></li><li><span class="help-ico">🎨</span><div class="help-text"><b>Colour theme</b>Pick a base colour in the settings – classic blue, one of the presets, or your own. Every surface, gradient and shadow is derived from it.</div></li><li><span class="help-ico">⚙️</span><div class="help-text"><b>Settings</b>Adjust names, duration, view, colour and language anytime. Press <b>Esc</b> to close the dialogs.</div></li>',
+        helpList: '<li><span class="help-ico">✅</span><div class="help-text"><b>Attendance</b>Tick who is in today. Unticked people (vacation, sick) are skipped.</div></li><li><span class="help-ico">🎲</span><div class="help-text"><b>Roll the order</b>Tap “Roll” and the app builds a random order of the active people and starts the timer.</div></li><li><span class="help-ico">⏱️</span><div class="help-text"><b>Timer</b>The total time is split evenly. As it runs low the timer changes colour – yellow, then red.</div></li><li><span class="help-ico">👉</span><div class="help-text"><b>Next person</b>Tap “Next participant” or press the spacebar.</div></li><li><span class="help-ico">↩️</span><div class="help-text"><b>Step back</b>Ctrl or Shift + Space jumps to the previous person.</div></li><li><span class="help-ico">🎰</span><div class="help-text"><b>Slot machine view</b>Want a bit of show? Switch to the animated slot machine in the settings.</div></li><li><span class="help-ico">🚗</span><div class="help-text"><b>Roadtrip view</b>An EV drives the daily route while the battery shows the speaking time. When it is empty, the turtle appears.</div></li><li><span class="help-ico">🎡</span><div class="help-text"><b>Wheel of fortune view</b>A colourful wheel with every name spins and draws who is up next, one by one.</div></li><li><span class="help-ico">🃏</span><div class="help-text"><b>Card game view</b>A colourful name card is thrown onto the pile for each speaker. Special cards add fun – “Skip” moves someone to the end, the rest are just for show.</div></li><li><span class="help-ico">🚉</span><div class="help-text"><b>Departure board view</b>Like a railway station: each click sends a row clattering until it settles on the next speaker – with the whole running order staying on screen.</div></li><li><span class="help-ico">🚇</span><div class="help-text"><b>Line map view</b>The running order as a route: every person is a stop and the train travels to the next one while they speak, so you can always see how far along the daily is.</div></li><li><span class="help-ico">🤖</span><div class="help-text"><b>Robot vacuum view</b>Every person is a room in the office – big or small, with desks, sofas and plants. The robot vacuums the room in lanes and drives around the furniture for as long as that person has speaking time, then rolls through the door into the next room. The cleaned square metres count up at the top; in the end it parks at the charging dock.</div></li><li><span class="help-ico">👾</span><div class="help-text"><b>Pixel maze view</b>Every person is one level of a blocky pixel world – meadow, cave, desert, snowfield … The little cube muncher hops through the corridors and gobbles the crystals for as long as that person has speaking time, then jumps down the stairs into the next level. The level chain on top shows where the round stands, the queue below shows when it is your turn. In overtime the slimes turn red and give chase.</div></li><li><span class="help-ico">⏳</span><div class="help-text"><b>Focus view</b>Deliberately quiet: one large name and an hourglass running out. No colour, no side show.</div></li><li><span class="help-ico">🔊</span><div class="help-text"><b>Sounds</b>Every view has its own voice – the wheel’s clatter, the slot machine, cards landing, the departure board. Switch it on in the settings; it ships off.</div></li><li><span class="help-ico">🎨</span><div class="help-text"><b>Colour theme</b>Pick a base colour in the settings – classic blue, one of the presets, or your own. Every surface, gradient and shadow is derived from it.</div></li><li><span class="help-ico">⚙️</span><div class="help-text"><b>Settings</b>Adjust names, duration, view, colour and language anytime. Press <b>Esc</b> to close the dialogs.</div></li>',
         alertPickOne: 'Please select at least one participant!',
         alertError: 'An error occurred: {msg}\nPlease reload the page or clear the cache.',
         errorNotice: 'Something went wrong ({msg}) – the daily keeps running.',
@@ -4504,6 +4782,18 @@
         tone({ freq: 880, dur: 0.16, gain: 0.11, type: 'square', delay: 0.13 });
       },
 
+      // --- Pixel maze ------------------------------------------------------
+      /** Down the stairs: a quick 8-bit arpeggio. */
+      pixLevel: () => {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) =>
+          tone({ freq: f, dur: 0.08, gain: 0.08, type: 'square', delay: i * 0.06 }));
+      },
+      /** A big gem eaten: two bright blips. */
+      pixGem: () => {
+        tone({ freq: 1318.5, dur: 0.05, gain: 0.06, type: 'square' });
+        tone({ freq: 1975.5, dur: 0.08, gain: 0.06, type: 'square', delay: 0.05 });
+      },
+
       // --- Focus view ------------------------------------------------------
       /** The hourglass being turned: a soft breath of sand, nothing more. */
       focusTurn: () => {
@@ -4701,6 +4991,7 @@
         [VIEW_MODE_FLAP]:    ['🚆', '💨'],
         [VIEW_MODE_LINE]:    ['🚇', '💨'],
         [VIEW_MODE_VAC]:     ['🤖', '🆘'],
+        [VIEW_MODE_PIXEL]:   ['👾', '⛏️'],
         [VIEW_MODE_FOCUS]:   ['⌛', '⏳'],
     };
 
@@ -4762,6 +5053,7 @@
         updateEvView();
         updateLineView();
         updateVacView();
+        updatePixView();
         updateFocusView();
         updateFlapView();
     }
@@ -4936,12 +5228,13 @@
      */
     function updateActiveParticipant(newIndex) {
       // Views that render their own stage instead of the <li> list.
-      if (viewMode === VIEW_MODE_EV || viewMode === VIEW_MODE_LINE || viewMode === VIEW_MODE_VAC || viewMode === VIEW_MODE_FOCUS) {
+      if (viewMode === VIEW_MODE_EV || viewMode === VIEW_MODE_LINE || viewMode === VIEW_MODE_VAC || viewMode === VIEW_MODE_PIXEL || viewMode === VIEW_MODE_FOCUS) {
         if (currentShuffledList.length === 0) return;
         activeIndex = Math.max(0, Math.min(currentShuffledList.length - 1, newIndex));
         if (viewMode === VIEW_MODE_EV) updateEvQueue();
         if (viewMode === VIEW_MODE_LINE) updateLineView();
         if (viewMode === VIEW_MODE_VAC) updateVacView();
+        if (viewMode === VIEW_MODE_PIXEL) updatePixView();
         if (viewMode === VIEW_MODE_FOCUS) updateFocusView();
         announceSpeaker(currentShuffledList[activeIndex], activeIndex, currentShuffledList.length);
         return;
@@ -4969,6 +5262,7 @@
       if (viewMode === VIEW_MODE_EV) return;
       playSound(viewMode === VIEW_MODE_LINE ? 'trainDepart'
               : viewMode === VIEW_MODE_VAC ? 'vacDepart'
+              : viewMode === VIEW_MODE_PIXEL ? 'pixLevel'
               : viewMode === VIEW_MODE_FOCUS ? 'focusTurn' : 'step');
     }
 
@@ -5003,6 +5297,10 @@
       if (viewMode === VIEW_MODE_VAC) {
         // Send the robot home to its dock.
         updateVacView(true);
+      }
+      if (viewMode === VIEW_MODE_PIXEL) {
+        // Open the treasure room.
+        updatePixView(true);
       }
       if (viewMode === VIEW_MODE_FOCUS) {
         const focusEl = document.getElementById('focusContainer');
@@ -7810,6 +8108,886 @@
       updateVacView();
     }
 
+    // --- Pixel Maze View Module ---
+    //
+    // Every speaker is one level of a blocky pixel maze; the levels form a
+    // chain. A maze is a perfect maze (recursive backtracker) on a 10 × 7 cell
+    // grid, drawn on 21 × 15 tiles (walls are tiles too, which gives the chunky
+    // block look), with a few extra openings so the slimes can run in loops.
+    //
+    // The muncher's route is a depth-first walk over the spanning tree that
+    // visits every cell and ends on the stairs: subtrees that do not contain
+    // the exit are walked there and back, the branch with the exit comes last
+    // and is never left again. So the route eats every crystal of the level and
+    // its end is the exit – the position on that route is the used share of
+    // the speaker's time.
+    //
+    // Everything is drawn into one small canvas (336 × 240) that the browser
+    // scales up with image-rendering: pixelated. The static part of a level
+    // (blocks, floor, stairs) is rendered once per level into an offscreen
+    // canvas; crystals, slimes, the muncher and particles are drawn per frame.
+
+    const PIX = { CW: 10, CH: 7, TW: 21, TH: 15, T: 16, X: 2 };
+    // Biomes the levels cycle through. Colours are fixed on purpose (like the
+    // wheel segments): the theme colour belongs to the muncher.
+    const PIX_BIOMES = [
+      { key: 'meadow', chip: '#4f9a31',
+        wall: ['#8a5a35', '#7a4e2d', '#966640', '#6b4426'], cap: ['#5fae3c', '#4f9a31', '#6cc04a', '#57a336'],
+        floor: ['#cdb57e', '#c2a970', '#d6c08c', '#c8b078'], floorSpeck: ['#a98e57'], floorSpeckP: 0.06,
+        pellet: '#e0457b' },
+      { key: 'cave', chip: '#7d7d7d',
+        wall: ['#8b8b8b', '#7d7d7d', '#979797', '#6f6f6f'], wallSpeck: ['#e7c14b', '#5fd3e0', '#d0534b', '#2b2b2b'], wallSpeckP: 0.05,
+        floor: ['#3b3b40', '#34343a', '#424249', '#38383e'],
+        pellet: '#ffd166' },
+      { key: 'desert', chip: '#d8b65e',
+        wall: ['#e3cf8e', '#d8c27e', '#ecd99c', '#dcc584'], bands: '#bfa260',
+        floor: ['#c98a4b', '#bf7f42', '#d29452', '#c48546'], floorSpeck: ['#a86c32'], floorSpeckP: 0.05,
+        pellet: '#1f9e8f' },
+      { key: 'snow', chip: '#7fb0de',
+        wall: ['#9cc9ef', '#8bbbe6', '#aad4f5', '#7fb0de'], cap: ['#ffffff', '#f1f7ff', '#e6f0fb'],
+        floor: ['#dfe9f3', '#d4e0ec', '#e8f0f8', '#d9e5f0'],
+        pellet: '#3d8bff' },
+      { key: 'forest', chip: '#2f7a2a',
+        wall: ['#2f7a2a', '#2a6b25', '#3a8a33', '#245c20'], wallSpeck: ['#d94141', '#e8e05a'], wallSpeckP: 0.03,
+        floor: ['#6b4f2e', '#614628', '#755734', '#684c2c'], floorSpeck: ['#4f8a33'], floorSpeckP: 0.05,
+        pellet: '#ff7b7b' },
+      { key: 'ember', chip: '#a3312f',
+        wall: ['#5a1f22', '#4c1a1d', '#6a2629', '#561d20'], brick: '#2a0d0f',
+        floor: ['#2a1414', '#331818', '#2e1616', '#271212'], floorSpeck: ['#ff7a1a', '#ffb020'], floorSpeckP: 0.04,
+        pellet: '#ffd23f' },
+      { key: 'crystal', chip: '#2f8f8a',
+        wall: ['#3aa6a0', '#2f8f8a', '#48b8b1', '#277a76'], wallSpeck: ['#e9a8ff', '#ffffff'], wallSpeckP: 0.05,
+        floor: ['#16323a', '#1b3b44', '#183740', '#14303a'],
+        pellet: '#e9a8ff' }
+    ];
+    const PIX_PELLET_POINTS = 10;
+    const PIX_GEM_POINTS = 50;
+
+    let pixState = null;   // the running round: levels, muncher, slimes …
+    let pixRaf = null;
+
+    /** Draws one 16 × 16 tile as 8 × 8 coarse texels with seeded noise. */
+    function pixBlock(ctx, px, py, rnd, body, o) {
+      const X = PIX.X;
+      for (let ty = 0; ty < 8; ty++) {
+        for (let tx = 0; tx < 8; tx++) {
+          let c = body[Math.floor(rnd() * body.length)];
+          if (o.cap && (ty < 2 || (ty === 2 && rnd() < 0.45))) {
+            c = o.cap[Math.floor(rnd() * o.cap.length)];
+          } else if (o.speck && rnd() < o.speckP) {
+            c = o.speck[Math.floor(rnd() * o.speck.length)];
+          } else if (o.bands && (ty === 2 || ty === 5)) {
+            c = o.bands;
+          }
+          ctx.fillStyle = c;
+          ctx.fillRect(px + tx * X, py + ty * X, X, X);
+        }
+      }
+      if (o.brick) {
+        // Bricks: mortar every four texels, joints staggered per course.
+        ctx.fillStyle = o.brick;
+        ctx.fillRect(px, py + 6, 16, 2);
+        ctx.fillRect(px, py + 14, 16, 2);
+        ctx.fillRect(px + 6, py, 2, 6);
+        ctx.fillRect(px + 14, py + 8, 2, 6);
+      }
+      if (o.bevel) {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+        ctx.fillRect(px, py, 16, 2);
+        ctx.fillRect(px, py, 2, 16);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.24)';
+        ctx.fillRect(px, py + 14, 16, 2);
+        ctx.fillRect(px + 14, py, 2, 16);
+      }
+    }
+
+    /** Generates one level: maze, route through it, crystals and slimes. */
+    function buildPixLevel(name, index) {
+      const { CW, CH, TW, TH } = PIX;
+      const seed = vacHash(name + '#' + index);
+      const rnd = vacRandom(seed);
+      const open = new Uint8Array(TW * TH);
+      const tree = Array.from({ length: CW * CH }, () => []);
+      const cellTile = c => [2 * (c % CW) + 1, 2 * Math.floor(c / CW) + 1];
+      const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+
+      // Perfect maze, recursive backtracker.
+      const seen = new Uint8Array(CW * CH);
+      const stack = [0];
+      seen[0] = 1;
+      open[TW + 1] = 1;
+      while (stack.length) {
+        const c = stack[stack.length - 1];
+        const cx = c % CW, cy = Math.floor(c / CW);
+        const nb = [];
+        DIRS.forEach(([dx, dy]) => {
+          const nx = cx + dx, ny = cy + dy;
+          if (nx >= 0 && ny >= 0 && nx < CW && ny < CH && !seen[ny * CW + nx]) nb.push(ny * CW + nx);
+        });
+        if (!nb.length) { stack.pop(); continue; }
+        const n = nb[Math.floor(rnd() * nb.length)];
+        const nx = n % CW, ny = Math.floor(n / CW);
+        seen[n] = 1;
+        tree[c].push(n);
+        tree[n].push(c);
+        open[(2 * ny + 1) * TW + 2 * nx + 1] = 1;
+        open[(cy + ny + 1) * TW + cx + nx + 1] = 1;
+        stack.push(n);
+      }
+      // A few extra openings: loops for the slimes (the route ignores them).
+      for (let k = 0; k < 9; k++) {
+        const c = Math.floor(rnd() * CW * CH);
+        const [dx, dy] = DIRS[Math.floor(rnd() * 4)];
+        const cx = c % CW, cy = Math.floor(c / CW);
+        const nx = cx + dx, ny = cy + dy;
+        if (nx < 0 || ny < 0 || nx >= CW || ny >= CH) continue;
+        open[(cy + ny + 1) * TW + cx + nx + 1] = 1;
+      }
+
+      // Route: depth-first over the tree, ending on the exit cell.
+      const startC = 0, exitC = CW * CH - 1;
+      const parent = new Int32Array(CW * CH).fill(-1);
+      parent[startC] = startC;
+      const queue = [startC];
+      while (queue.length) {
+        const c = queue.shift();
+        tree[c].forEach(k => { if (parent[k] === -1) { parent[k] = c; queue.push(k); } });
+      }
+      const onPath = new Uint8Array(CW * CH);
+      for (let c = exitC; ; c = parent[c]) { onPath[c] = 1; if (c === startC) break; }
+      const route = [cellTile(startC)];
+      const move = (a, b) => {
+        const [ax, ay] = cellTile(a), [bx, by] = cellTile(b);
+        route.push([(ax + bx) / 2, (ay + by) / 2]);
+        route.push([bx, by]);
+      };
+      const visit = (c) => {
+        const kids = tree[c].filter(k => parent[k] === c && k !== c);
+        kids.sort((a, b) => onPath[a] - onPath[b]);
+        kids.forEach(k => {
+          move(c, k);
+          visit(k);
+          if (!onPath[k]) move(k, c);
+        });
+      };
+      visit(startC);
+
+      // Crystals on every tile of the route except start and exit; every
+      // fifteenth one is a big gem.
+      const first = new Int32Array(TW * TH).fill(-1);
+      route.forEach(([x, y], i) => { const id = y * TW + x; if (first[id] === -1) first[id] = i; });
+      const pellets = [];
+      const last = route.length - 1;
+      route.forEach(([x, y], i) => {
+        if (i === 0 || i === last || first[y * TW + x] !== i) return;
+        pellets.push({ x, y, at: i, gem: pellets.length % 15 === 7 });
+      });
+      const gems = pellets.filter(p => p.gem).length;
+
+      // Slimes start in the far part of the maze.
+      const slimes = [];
+      const want = 2 + (index % 2);
+      for (let tries = 0; slimes.length < want && tries < 200; tries++) {
+        const c = Math.floor(rnd() * CW * CH);
+        const [x, y] = cellTile(c);
+        if (x + y < 12) continue;
+        if (slimes.some(s => s.ax === x && s.ay === y)) continue;
+        slimes.push({ ax: x, ay: y, bx: x, by: y, prevX: x, prevY: y, t: 1,
+                      speed: 1.5 + rnd() * 0.7, ph: rnd() * 6 });
+      }
+
+      const lv = {
+        seed, open, route, pellets, gems,
+        biome: index % PIX_BIOMES.length,
+        start: route[0], exit: route[last],
+        maxScore: (pellets.length - gems) * PIX_PELLET_POINTS + gems * PIX_GEM_POINTS,
+        slimes, bg: null
+      };
+      lv.bg = pixRenderBg(lv);
+      return lv;
+    }
+
+    /** Renders the static part of a level into an offscreen canvas. */
+    function pixRenderBg(lv) {
+      const { TW, TH, T } = PIX;
+      const c = document.createElement('canvas');
+      c.width = TW * T;
+      c.height = TH * T;
+      const ctx = c.getContext('2d');
+      const b = PIX_BIOMES[lv.biome];
+      const rnd = vacRandom(lv.seed ^ 0x5bd1);
+      const isOpen = (x, y) => x >= 0 && y >= 0 && x < TW && y < TH && lv.open[y * TW + x] === 1;
+      for (let y = 0; y < TH; y++) {
+        for (let x = 0; x < TW; x++) {
+          const px = x * T, py = y * T;
+          if (!isOpen(x, y)) {
+            pixBlock(ctx, px, py, rnd, b.wall, {
+              cap: b.cap && (y === 0 || isOpen(x, y - 1)) ? b.cap : null,
+              speck: b.wallSpeck, speckP: b.wallSpeckP || 0,
+              bands: b.bands, brick: b.brick, bevel: true
+            });
+          } else {
+            pixBlock(ctx, px, py, rnd, b.floor, { speck: b.floorSpeck, speckP: b.floorSpeckP || 0 });
+            // Walls cast a short shadow onto the floor below and right of them.
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+            if (!isOpen(x, y - 1)) ctx.fillRect(px, py, T, 4);
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
+            if (!isOpen(x - 1, y)) ctx.fillRect(px, py, 2, T);
+          }
+        }
+      }
+      // Start: a light spawn pad.
+      const [sx, sy] = lv.start;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+      ctx.fillRect(sx * T + 2, sy * T + 2, 12, 2);
+      ctx.fillRect(sx * T + 2, sy * T + 12, 12, 2);
+      ctx.fillRect(sx * T + 2, sy * T + 2, 2, 12);
+      ctx.fillRect(sx * T + 12, sy * T + 2, 2, 12);
+      // Exit: stairs leading down into the next level.
+      const [ex, ey] = lv.exit;
+      ctx.fillStyle = '#0d0d10';
+      ctx.fillRect(ex * T + 1, ey * T + 1, 14, 14);
+      ['#9a9aa3', '#6f6f78', '#4a4a52', '#2c2c33'].forEach((col, k) => {
+        ctx.fillStyle = col;
+        ctx.fillRect(ex * T + 2, ey * T + 2 + k * 3, 12, 2);
+      });
+      return c;
+    }
+
+    // Sprites as texel maps (8 × 8). Letters map to colours at draw time.
+    const PIX_HERO = [
+      '.LLLLLL.',
+      'LBBBBBBD',
+      'BBBBBBBD',
+      'BBBBBBBD',
+      'BBBBBBBD',
+      'BBBBBBBD',
+      'BBBBBBBD',
+      '.DDDDDD.'
+    ];
+    const PIX_SLIME = [
+      '........',
+      '..LLLL..',
+      '.LBBBBD.',
+      'LBBBBBBD',
+      'BBEBBEBD',
+      'BBBBBBBD',
+      'BBBCCBBD',
+      '.DDDDDD.'
+    ];
+
+    function pixSprite(ctx, rows, cols, left, top, s) {
+      for (let y = 0; y < 8; y++) {
+        const row = rows[y];
+        for (let x = 0; x < 8; x++) {
+          const ch = row[x];
+          if (ch === '.') continue;
+          ctx.fillStyle = cols[ch];
+          ctx.fillRect(left + x * s, top + y * s, s, s);
+        }
+      }
+    }
+
+    /** The theme colour, read from the CSS tokens, as the muncher's palette. */
+    function pixHeroColours() {
+      const cs = getComputedStyle(document.documentElement);
+      const h = parseFloat(cs.getPropertyValue('--brand-h')) || 220;
+      const sat = parseFloat(cs.getPropertyValue('--brand-sat')) || 1;
+      const s = v => Math.max(20, Math.min(100, v * sat)) + '%';
+      return {
+        L: `hsl(${h}, ${s(95)}, 72%)`,
+        B: `hsl(${h}, ${s(85)}, 55%)`,
+        D: `hsl(${h}, ${s(80)}, 34%)`
+      };
+    }
+
+    /**
+     * Draws the muncher. dir is the walking direction, chomp opens the mouth,
+     * scale shrinks him into the stairs.
+     */
+    function pixDrawHero(ctx, cx, cy, o) {
+      const s = PIX.X * (o.scale == null ? 1 : o.scale);
+      if (s <= 0.05) return;
+      const left = Math.round(cx - 4 * s);
+      const top = Math.round(cy - 4 * s + (o.lift || 0));
+      // Shadow on the floor, smaller while he is in the air.
+      if (o.scale == null || o.scale >= 1) {
+        const w = Math.max(6, 12 - Math.abs(o.lift || 0));
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+        ctx.fillRect(Math.round(cx - w / 2), Math.round(cy + 5), w, 3);
+      }
+      const cols = Object.assign({ W: '#ffffff', P: '#1c2230', M: '#2a0f12', T: '#e8584f' }, o.cols);
+      pixSprite(ctx, PIX_HERO, cols, left, top, s);
+      const dx = o.dir[0], dy = o.dir[1];
+      const ex = dx < 0 ? 0 : 1, ey = dy < 0 ? 0 : 1;
+      [1, 4].forEach(col => {
+        ctx.fillStyle = cols.W;
+        ctx.fillRect(left + col * s, top + 2 * s, 2 * s, 2 * s);
+        ctx.fillStyle = cols.P;
+        ctx.fillRect(left + (col + ex) * s, top + (2 + ey) * s, s, s);
+      });
+      const mx = dx > 0 ? 3 : dx < 0 ? 1 : 2;
+      ctx.fillStyle = cols.M;
+      if (o.chomp) {
+        ctx.fillRect(left + mx * s, top + 5 * s, 4 * s, 2 * s);
+        ctx.fillStyle = cols.T;
+        ctx.fillRect(left + (mx + 1) * s, top + 6 * s, 2 * s, s);
+      } else {
+        ctx.fillRect(left + mx * s, top + 5 * s, 4 * s, s);
+      }
+      if (o.sweat) {
+        ctx.fillStyle = '#8fd3ff';
+        ctx.fillRect(left + 8 * s, top + Math.round(o.sweat) * s, s, 2 * s);
+      }
+    }
+
+    function pixDrawSlime(ctx, cx, cy, squash, angry, season) {
+      const cols = angry
+        ? { L: '#ff8a8a', B: '#e0242f', D: '#8e1218', E: '#1a0505', C: '#ffd1d1' }
+        : season === 'halloween'
+          ? { L: '#ffb15c', B: '#f07f1d', D: '#9c4a08', E: '#2a1200', C: '#ffe0b0' }
+          : { L: '#b8f59a', B: '#6fd24b', D: '#3c8f2a', E: '#123d0b', C: '#4fae3a' };
+      const left = Math.round(cx - 8);
+      const top = Math.round(cy - 8 + (squash ? 2 : 0));
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+      ctx.fillRect(left + 2, Math.round(cy + 6), 12, 2);
+      ctx.globalAlpha = 0.92;
+      pixSprite(ctx, squash ? PIX_SLIME.slice(1).concat(['........']) : PIX_SLIME, cols, left, top, PIX.X);
+      ctx.globalAlpha = 1;
+      if (angry) {
+        // Angry brows.
+        ctx.fillStyle = cols.E;
+        ctx.fillRect(left + 3, top + (squash ? 4 : 6), 4, 2);
+        ctx.fillRect(left + 9, top + (squash ? 4 : 6), 4, 2);
+      }
+    }
+
+    /** Shortest number of tiles from the muncher to every open tile. */
+    function pixDistances(lv, hx, hy) {
+      const { TW, TH } = PIX;
+      const key = hx + ',' + hy;
+      if (lv.distKey === key) return lv.dist;
+      const dist = new Int16Array(TW * TH).fill(-1);
+      const q = [hy * TW + hx];
+      dist[q[0]] = 0;
+      for (let i = 0; i < q.length; i++) {
+        const id = q[i], x = id % TW, y = Math.floor(id / TW);
+        [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => {
+          const nx = x + dx, ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= TW || ny >= TH) return;
+          const n = ny * TW + nx;
+          if (!lv.open[n] || dist[n] !== -1) return;
+          dist[n] = dist[id] + 1;
+          q.push(n);
+        });
+      }
+      lv.distKey = key;
+      lv.dist = dist;
+      return dist;
+    }
+
+    /**
+     * Slimes walk from tile to tile. Normally they shy away from the muncher
+     * (most of the time they pick the step that keeps them furthest away); in
+     * overtime they turn red and take the shortest way to him.
+     */
+    function pixMoveSlimes(lv, dt, hx, hy, chase) {
+      const { TW } = PIX;
+      const dist = pixDistances(lv, hx, hy);
+      lv.slimes.forEach(s => {
+        s.ph += dt;
+        s.t += dt * s.speed * (chase ? 1.4 : 1);
+        if (s.t < 1) return;
+        s.prevX = s.ax; s.prevY = s.ay;
+        s.ax = s.bx; s.ay = s.by;
+        s.t = 0;
+        const options = [];
+        [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => {
+          const nx = s.ax + dx, ny = s.ay + dy;
+          if (lv.open[ny * TW + nx]) options.push([nx, ny]);
+        });
+        let pick = null;
+        const here = dist[s.ay * TW + s.ax];
+        if (chase) {
+          options.forEach(o => {
+            const d = dist[o[1] * TW + o[0]];
+            if (d >= 0 && d < here && (!pick || d < dist[pick[1] * TW + pick[0]])) pick = o;
+          });
+        } else {
+          const ahead = options.filter(o => !(o[0] === s.prevX && o[1] === s.prevY));
+          const pool = ahead.length ? ahead : options;
+          if (Math.random() < 0.7) {
+            pool.forEach(o => {
+              const d = dist[o[1] * TW + o[0]];
+              if (!pick || d > dist[pick[1] * TW + pick[0]]) pick = o;
+            });
+          } else {
+            pick = pool[Math.floor(Math.random() * pool.length)];
+          }
+        }
+        if (!pick) pick = [s.ax, s.ay];
+        s.bx = pick[0]; s.by = pick[1];
+      });
+    }
+
+    /** Where on the route the muncher should be right now (in tiles). */
+    function pixTarget(st, lv, now) {
+      const last = lv.route.length - 1;
+      if (st.finished) return last;
+      const per = individualTimeSeconds;
+      if (!(per > 0)) return 0;
+      const rem = timeRemainingSeconds;
+      // Between two timer ticks the time runs on smoothly.
+      const frac = timerInterval !== null && rem > 0 ? Math.min(1, (now - st.lastTickAt) / 1000) : 0;
+      const used = Math.max(0, Math.min(1, (per - rem + frac) / per));
+      return used * last;
+    }
+
+    function pixEatenCount(lv, pos) {
+      let n = 0, g = 0;
+      lv.pellets.forEach(p => { if (p.at <= pos) { n++; if (p.gem) g++; } });
+      return { n, g };
+    }
+
+    function pixUpdateStats(st, lv) {
+      const eaten = pixEatenCount(lv, st.shown);
+      let score = 0;
+      for (let k = 0; k < st.idx; k++) score += st.levels[k].maxScore;
+      score += (eaten.n - eaten.g) * PIX_PELLET_POINTS + eaten.g * PIX_GEM_POINTS;
+      if (st.finished) score = st.levels.reduce((a, l) => a + l.maxScore, 0);
+      const key = st.idx + ':' + eaten.n + ':' + score;
+      if (key === st.statsKey) return;
+      st.statsKey = key;
+      const gemEl = document.getElementById('pixGems');
+      const scoreEl = document.getElementById('pixScore');
+      const shownN = st.finished ? lv.pellets.length : eaten.n;
+      if (gemEl) gemEl.textContent = shownN + '/' + lv.pellets.length;
+      if (scoreEl) {
+        scoreEl.textContent = score.toLocaleString(currentLang === 'de' ? 'de-DE' : 'en-GB');
+        const stat = document.getElementById('pixScoreStat');
+        if (stat && !prefersReducedMotion()) {
+          stat.classList.remove('is-bump');
+          void stat.offsetWidth;
+          stat.classList.add('is-bump');
+        }
+      }
+    }
+
+    function pixSpawnCrumbs(st, x, y, col, many) {
+      for (let k = 0; k < (many ? 10 : 4); k++) {
+        const a = Math.random() * Math.PI * 2;
+        const v = 40 + Math.random() * (many ? 90 : 50);
+        st.particles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40,
+                            life: 0.45 + Math.random() * 0.25, col, g: 260 });
+      }
+    }
+
+    /** One animation frame of the maze. */
+    function pixFrame(now) {
+      pixRaf = null;
+      const st = pixState;
+      const canvas = document.getElementById('pixCanvas');
+      if (!st || viewMode !== VIEW_MODE_PIXEL || !canvas || canvas.offsetParent === null) return;
+      const ctx = canvas.getContext('2d');
+      const { T, TW, TH } = PIX;
+      const reduced = prefersReducedMotion();
+      const dt = Math.min(0.1, Math.max(0, (now - (st.lastFrame || now)) / 1000));
+      st.lastFrame = now;
+      st.clock += dt;
+      const lastLevel = st.levels.length - 1;
+
+      // --- Which level is on screen ---------------------------------------
+      if (st.finished && st.mode !== 'won') {
+        if (st.idx !== lastLevel) { st.idx = lastLevel; st.particles = []; }
+        st.mode = 'won';
+        st.modeT = 0;
+      }
+      const want = st.finished ? lastLevel : Math.max(0, Math.min(lastLevel, activeIndex));
+      if (st.mode === 'play' && want !== st.idx) {
+        if (want === st.idx + 1 && !reduced) {
+          st.mode = 'exit';
+          st.modeT = 0;
+          st.shrink = 0;
+          st.nextIdx = want;
+        } else {
+          st.idx = want;
+          st.shown = 0;
+          st.particles = [];
+        }
+      }
+      if (st.mode === 'exit' && want !== st.nextIdx) {
+        // Stepped back (or on) during the hand-over: cut straight to it.
+        st.mode = 'play';
+        st.idx = want;
+        st.shown = 0;
+        st.particles = [];
+      }
+
+      let lv = st.levels[st.idx];
+      const last = lv.route.length - 1;
+      st.modeT += dt;
+
+      // --- Where the muncher is -------------------------------------------
+      const before = st.shown;
+      if (st.mode === 'exit' || st.mode === 'won') {
+        st.shown = reduced ? last : Math.min(last, st.shown + dt * Math.max(14, (last - st.shown) * 3));
+      } else if (st.mode === 'play') {
+        const target = pixTarget(st, lv, now);
+        const diff = target - st.shown;
+        if (reduced || diff < -0.5) {
+          st.shown = target;
+        } else if (diff > 0) {
+          const rate = individualTimeSeconds > 0 ? last / individualTimeSeconds : 1;
+          st.shown = Math.min(target, st.shown + dt * Math.max(rate * 1.05, diff * 2.5));
+        }
+      }
+      const moving = st.shown - before > 0.0005;
+      st.hopAmp = reduced ? 0 : Math.max(0, Math.min(1, st.hopAmp + (moving ? dt * 6 : -dt * 4)));
+
+      // Crumbs for every crystal eaten in this frame.
+      if (!reduced && st.mode !== 'wipe' && st.mode !== 'drop') {
+        const from = Math.floor(before), to = Math.floor(st.shown);
+        if (to > from) {
+          lv.pellets.forEach(p => {
+            if (p.at > from && p.at <= to) {
+              pixSpawnCrumbs(st, p.x * T + 8, p.y * T + 8, p.gem ? '#2bd4e8' : PIX_BIOMES[lv.biome].pellet, p.gem);
+              if (p.gem) playSound('pixGem');
+            }
+          });
+        }
+      }
+
+      // Hand-over to the next level: into the stairs, pixel wipe, drop in.
+      if (st.mode === 'exit' && st.shown >= last) {
+        st.shrink = Math.min(1, st.shrink + dt / 0.35);
+        if (st.shrink >= 1) { st.mode = 'wipe'; st.modeT = 0; st.swapped = false; }
+      }
+      if (st.mode === 'wipe' && st.modeT >= 0.3 && !st.swapped) {
+        st.swapped = true;
+        st.idx = st.nextIdx;
+        st.shown = 0;
+        st.particles = [];
+        lv = st.levels[st.idx];
+      }
+      if (st.mode === 'wipe' && st.modeT >= 0.6) { st.mode = 'drop'; st.modeT = 0; }
+      if (st.mode === 'drop' && st.modeT >= 0.35) { st.mode = 'play'; st.modeT = 0; }
+
+      // --- Draw --------------------------------------------------------------
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(lv.bg, 0, 0);
+      const route = lv.route;
+      const lvLast = route.length - 1;
+      const i = Math.max(0, Math.min(lvLast, Math.floor(st.shown)));
+      const f = Math.max(0, Math.min(1, st.shown - i));
+      const a = route[i], b = route[Math.min(lvLast, i + 1)];
+      const hx = (a[0] + (b[0] - a[0]) * f) * T + 8;
+      const hy = (a[1] + (b[1] - a[1]) * f) * T + 8;
+      if (b[0] !== a[0] || b[1] !== a[1]) st.dir = [b[0] - a[0], b[1] - a[1]];
+      const late = !st.finished && timeRemainingSeconds < 0 && st.mode === 'play';
+      const used = lvLast > 0 ? st.shown / lvLast : 0;
+
+      // Exit glows once the end of the level is near.
+      if (used > 0.8 && st.mode !== 'won') {
+        const pulse = 0.45 + 0.4 * Math.sin(st.clock * 6);
+        ctx.fillStyle = `rgba(242, 201, 76, ${reduced ? 0.7 : pulse.toFixed(2)})`;
+        const [ex, ey] = lv.exit;
+        ctx.fillRect(ex * T, ey * T, T, 2);
+        ctx.fillRect(ex * T, ey * T + 14, T, 2);
+        ctx.fillRect(ex * T, ey * T, 2, T);
+        ctx.fillRect(ex * T + 14, ey * T, 2, T);
+      }
+
+      // Crystals still waiting.
+      const pelletCol = PIX_BIOMES[lv.biome].pellet;
+      const showAll = st.mode === 'drop' || (st.mode === 'wipe' && st.swapped);
+      lv.pellets.forEach(p => {
+        if (!showAll && p.at <= st.shown) return;
+        if (st.mode === 'won') return;
+        const px = p.x * T, py = p.y * T;
+        if (p.gem) {
+          const tw = !reduced && Math.sin(st.clock * 4 + p.at) > 0.7;
+          ctx.fillStyle = '#1593a3';
+          ctx.fillRect(px + 6, py + 3, 4, 10);
+          ctx.fillRect(px + 3, py + 6, 10, 4);
+          ctx.fillStyle = '#2bd4e8';
+          ctx.fillRect(px + 6, py + 5, 4, 6);
+          ctx.fillRect(px + 5, py + 6, 6, 4);
+          ctx.fillStyle = tw ? '#ffffff' : '#bff6ff';
+          ctx.fillRect(px + 6, py + 6, 2, 2);
+        } else {
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+          ctx.fillRect(px + 7, py + 8, 4, 4);
+          ctx.fillStyle = pelletCol;
+          ctx.fillRect(px + 6, py + 6, 4, 4);
+        }
+      });
+
+      // Treasure chest when everything is done.
+      if (st.mode === 'won') {
+        const [ex, ey] = lv.exit;
+        const cx = ex * T, cy = ey * T;
+        ctx.fillStyle = '#5b3412'; ctx.fillRect(cx + 1, cy + 5, 14, 10);
+        ctx.fillStyle = '#8a5523'; ctx.fillRect(cx + 2, cy + 6, 12, 8);
+        ctx.fillStyle = '#ffd23f'; ctx.fillRect(cx + 2, cy + 2, 12, 4);
+        ctx.fillStyle = '#fff3a0'; ctx.fillRect(cx + 4, cy + 2, 2, 2);
+        ctx.fillStyle = '#d4a017'; ctx.fillRect(cx + 1, cy + 9, 14, 2); ctx.fillRect(cx + 7, cy + 8, 2, 4);
+        if (!reduced && Math.random() < dt * 14) {
+          st.particles.push({ x: cx + 2 + Math.random() * 12, y: cy + 2, vx: (Math.random() - 0.5) * 50,
+                              vy: -60 - Math.random() * 60, life: 0.7, col: Math.random() < 0.5 ? '#ffd23f' : '#ffffff', g: 120 });
+        }
+      }
+
+      // Slimes.
+      const heroTile = [Math.round(hx / T - 0.5), Math.round(hy / T - 0.5)];
+      if (!reduced && (st.mode === 'play' || st.mode === 'exit')) {
+        pixMoveSlimes(lv, dt, heroTile[0], heroTile[1], late);
+      }
+      if (st.mode !== 'won') {
+        lv.slimes.forEach(s => {
+          const k = Math.min(1, s.t);
+          const sx = (s.ax + (s.bx - s.ax) * k) * T + 8;
+          const sy = (s.ay + (s.by - s.ay) * k) * T + 8;
+          pixDrawSlime(ctx, sx, sy, !reduced && Math.sin(s.ph * 8) > 0, late, st.season);
+        });
+      }
+
+      // The muncher.
+      let scale = 1, lift = 0;
+      let drawX = hx, drawY = hy;
+      if (st.mode === 'exit' && st.shown >= lvLast) scale = 1 - st.shrink;
+      if (st.mode === 'wipe') scale = 0;
+      if (st.mode === 'drop') lift = -Math.round((1 - st.modeT / 0.35) * 40 / 2) * 2;
+      if (st.mode === 'won') {
+        const [px, py] = route[Math.max(0, lvLast - 1)];
+        drawX = px * T + 8; drawY = py * T + 8;
+        lift = reduced ? 0 : -Math.round(Math.abs(Math.sin(st.clock * 5)) * 3) * 2;
+      } else if (st.mode !== 'drop') {
+        lift = -Math.round(Math.sin(Math.PI * f) * 2.5 * st.hopAmp) * 2;
+      }
+      const chomp = moving && Math.floor(st.shown * 2) % 2 === 0;
+      const shake = late && !reduced ? (Math.floor(st.clock * 20) % 2 ? 1 : -1) : 0;
+      if (scale > 0) {
+        pixDrawHero(ctx, drawX + shake, drawY, {
+          dir: st.mode === 'won' ? [lv.exit[0] - Math.round(drawX / T - 0.5), lv.exit[1] - Math.round(drawY / T - 0.5)] : st.dir,
+          chomp: chomp || st.mode === 'won',
+          lift, scale: scale === 1 ? null : scale,
+          cols: st.heroCols,
+          sweat: late ? (reduced ? 1 : (st.clock * 3) % 3) : 0
+        });
+      }
+
+      // Particles.
+      st.particles = st.particles.filter(p => (p.life -= dt) > 0);
+      st.particles.forEach(p => {
+        p.vy += p.g * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        ctx.fillStyle = p.col;
+        ctx.fillRect(Math.round(p.x / 2) * 2, Math.round(p.y / 2) * 2, 2, 2);
+      });
+
+      // Winter: pixel snow.
+      if (st.season === 'winter' && !reduced) {
+        if (!st.snow) {
+          st.snow = Array.from({ length: 36 }, () => ({ x: Math.random() * TW * T, y: Math.random() * TH * T, v: 18 + Math.random() * 22 }));
+        }
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        st.snow.forEach(fl => {
+          fl.y += fl.v * dt;
+          fl.x += Math.sin(st.clock + fl.v) * 6 * dt;
+          if (fl.y > TH * T) { fl.y = -2; fl.x = Math.random() * TW * T; }
+          ctx.fillRect(Math.round(fl.x / 2) * 2, Math.round(fl.y / 2) * 2, 2, 2);
+        });
+      }
+
+      // Pixel wipe between two levels: blocks cover the old level, then reveal
+      // the new one.
+      if (st.mode === 'wipe') {
+        const p = Math.min(1, st.modeT / 0.6);
+        const cover = p < 0.5 ? p * 2 : (1 - p) * 2;
+        const n = Math.floor(cover * st.wipeOrder.length);
+        ctx.fillStyle = '#0b0c10';
+        for (let k = 0; k < n; k++) {
+          const id = st.wipeOrder[k];
+          ctx.fillRect((id % TW) * T, Math.floor(id / TW) * T, T, T);
+        }
+      }
+
+      pixUpdateStats(st, lv);
+      pixRaf = requestAnimationFrame(pixFrame);
+    }
+
+    function pixEnsureLoop() {
+      if (pixRaf === null && pixState) pixRaf = requestAnimationFrame(pixFrame);
+    }
+
+    function pixFormatWait(sec) {
+      const s = Math.max(0, Math.round(sec));
+      return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    }
+
+    /**
+     * Per timer tick: chain of levels, head, delay chip and the queue with the
+     * estimated start of everyone still waiting.
+     *
+     * @param {boolean} [atEnd] - All levels are done; show the treasure room.
+     */
+    function updatePixView(atEnd) {
+      if (viewMode !== VIEW_MODE_PIXEL || !pixState) return;
+      const st = pixState;
+      if (atEnd) st.finished = true;
+      if (timeRemainingSeconds !== st.lastRem) {
+        st.lastRem = timeRemainingSeconds;
+        st.lastTickAt = performance.now();
+      }
+      st.heroCols = pixHeroColours();
+      st.season = getActiveSeason();
+      const n = st.levels.length;
+      const cur = st.finished ? n : Math.max(0, Math.min(n - 1, activeIndex));
+      const late = !st.finished && timeRemainingSeconds < 0;
+
+      // Chain
+      st.nodeEls.forEach((el, k) => {
+        el.classList.toggle('is-done', k < cur);
+        el.classList.toggle('is-current', k === cur);
+        el.classList.toggle('is-next', !st.finished && k === cur + 1);
+      });
+      st.linkEls.forEach((el, k) => el.classList.toggle('is-done', k < cur));
+      const chain = document.getElementById('pixChain');
+      const node = st.nodeEls[cur];
+      if (chain && node && st.chainAt !== cur) {
+        st.chainAt = cur;
+        chain.scrollLeft = Math.max(0, node.offsetLeft - chain.clientWidth / 2 + node.offsetWidth / 2);
+      }
+
+      // Head
+      const label = document.getElementById('pixHeadLabel');
+      const nameEl = document.getElementById('pixHeadName');
+      const count = document.getElementById('pixCount');
+      const delay = document.getElementById('pixDelay');
+      if (st.finished) setText(label, 'pixDone');
+      else setText(label, 'pixLevel', { n: cur + 1, biome: t('pixB_' + PIX_BIOMES[st.levels[cur].biome].key) });
+      const now = st.finished ? t('pixTreasure') : currentShuffledList[cur];
+      if (nameEl && nameEl.textContent !== now) {
+        nameEl.textContent = now;
+        nameEl.classList.remove('is-changing');
+        void nameEl.offsetWidth;
+        nameEl.classList.add('is-changing');
+      }
+      if (count) count.textContent = Math.min(cur + 1, n) + ' / ' + n;
+      if (delay) {
+        delay.classList.toggle('is-on', late);
+        if (late) delay.textContent = '+' + pixFormatWait(-timeRemainingSeconds);
+      }
+      const stage = document.getElementById('pixStage');
+      if (stage) stage.classList.toggle('is-late', late);
+
+      // Queue: everyone still waiting, with "in m:ss" and the clock time.
+      const queue = document.getElementById('pixQueue');
+      const qHead = document.getElementById('pixQueueHead');
+      if (queue) {
+        queue.innerHTML = '';
+        if (qHead) qHead.style.display = st.finished ? 'none' : 'flex';
+        if (!st.finished) {
+          const per = Math.floor((totalDailyTimeMinutes * 60) / n);
+          const rem = timerInterval !== null ? Math.max(0, timeRemainingSeconds) : per;
+          const nowMs = Date.now();
+          for (let k = cur + 1; k < n; k++) {
+            const wait = rem + (k - cur - 1) * per;
+            const li = document.createElement('li');
+            li.className = 'pix-q-row' + (k === cur + 1 ? ' is-next' : '');
+            const lvEl = document.createElement('span');
+            lvEl.className = 'pix-q-lv';
+            lvEl.style.setProperty('--pix-node', PIX_BIOMES[st.levels[k].biome].chip);
+            lvEl.textContent = 'L' + (k + 1);
+            const nm = document.createElement('span');
+            nm.className = 'pix-q-name';
+            nm.textContent = currentShuffledList[k];
+            const eta = document.createElement('span');
+            eta.className = 'pix-q-eta';
+            eta.textContent = wait <= 0 ? t('pixNow') : t('pixIn', { t: pixFormatWait(wait) });
+            const clock = document.createElement('span');
+            clock.className = 'pix-q-clock';
+            const at = new Date(nowMs + wait * 1000);
+            clock.textContent = String(at.getHours()).padStart(2, '0') + ':' + String(at.getMinutes()).padStart(2, '0');
+            li.append(lvEl, nm, eta, clock);
+            queue.appendChild(li);
+          }
+          if (cur >= n - 1) {
+            const li = document.createElement('li');
+            li.className = 'pix-q-empty';
+            li.textContent = t('pixLastLevel');
+            queue.appendChild(li);
+          }
+        }
+      }
+      pixEnsureLoop();
+    }
+
+    /** Builds the round: all levels, the chain and the first frame. */
+    function displayPixTeam(list) {
+      currentShuffledList = list.filter(name => name.trim() !== '');
+      showView(VIEW_MODE_PIXEL);
+      applySeason();
+      const chain = document.getElementById('pixChain');
+      const queue = document.getElementById('pixQueue');
+      if (chain) chain.innerHTML = '';
+      if (queue) queue.innerHTML = '';
+
+      if (currentShuffledList.length === 0) {
+        activeIndex = -1;
+        pixState = null;
+        const canvas = document.getElementById('pixCanvas');
+        if (canvas) {
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#0b0c10';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = '#c9cdd8';
+          ctx.font = 'bold 14px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(t('noActiveParticipants'), canvas.width / 2, canvas.height / 2);
+        }
+        setNextButtonVisible(false);
+        return;
+      }
+
+      activeIndex = 0;
+      const levels = currentShuffledList.map((name, k) => buildPixLevel(name, k));
+      const nodeEls = [], linkEls = [];
+      levels.concat([null]).forEach((lv, k) => {
+        if (k > 0) {
+          const link = document.createElement('span');
+          link.className = 'pix-link';
+          chain.appendChild(link);
+          linkEls.push(link);
+        }
+        const node = document.createElement('span');
+        node.className = 'pix-node' + (lv ? '' : ' is-goal');
+        if (lv) node.style.setProperty('--pix-node', PIX_BIOMES[lv.biome].chip);
+        node.title = lv ? currentShuffledList[k] : t('pixTreasure');
+        const num = document.createElement('span');
+        num.className = 'pix-node-n';
+        num.textContent = lv ? String(k + 1) : '★';
+        node.appendChild(num);
+        chain.appendChild(node);
+        nodeEls.push(node);
+      });
+      const order = Array.from({ length: PIX.TW * PIX.TH }, (_, k) => k);
+      shuffle(order);
+
+      if (pixRaf !== null) { cancelAnimationFrame(pixRaf); pixRaf = null; }
+      pixState = {
+        levels, nodeEls, linkEls, idx: 0, shown: 0, mode: 'play', modeT: 0,
+        shrink: 0, nextIdx: 0, swapped: false, wipeOrder: order,
+        dir: [1, 0], hopAmp: 0, particles: [], clock: 0, lastFrame: 0,
+        lastRem: null, lastTickAt: performance.now(), finished: false,
+        chainAt: -1, statsKey: '', heroCols: pixHeroColours(), season: getActiveSeason(), snow: null
+      };
+      announceSpeaker(currentShuffledList[0], 0, currentShuffledList.length);
+      setNextButtonVisible(true);
+      updatePixView();
+    }
+
     // --- Focus View Module ---
 
     // Hourglass geometry, matching the clip paths in the SVG markup.
@@ -8469,6 +9647,8 @@
         displayLineTeam(list);
       } else if (viewMode === VIEW_MODE_VAC) {
         displayVacTeam(list);
+      } else if (viewMode === VIEW_MODE_PIXEL) {
+        displayPixTeam(list);
       } else if (viewMode === VIEW_MODE_FOCUS) {
         displayFocusTeam(list);
       } else {
