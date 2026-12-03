@@ -10,6 +10,22 @@ den Cache-Namen und löst im laufenden Betrieb das „Neue Version verfügbar“
 aus. **Merkregel:** Bei jeder Änderung, die ausgeliefert wird, `CACHE_VERSION`
 hochzählen *und* hier einen Eintrag ergänzen.
 
+## [v29] – 2026-12-03
+
+### Geändert
+- **Pixel-Labyrinth – das Team spukt mit:** Alle, die noch warten, laufen als
+  Schleimgeister mit eigener Farbe und Namensschild durchs Labyrinth; die
+  nächste Person trägt ein gelbes Schild. Sie weichen dem Mampfer aus und
+  erwischen ihn nie – auch bei Überziehung kommen sie höchstens bis auf zwei
+  Felder heran.
+- **Pixel-Labyrinth – Power-Perle beim Wechsel:** Auf der Treppe liegt eine
+  pulsierende Power-Perle. Beim Wechsel frisst der Mampfer sie, alle Geister
+  werden blau und fliehen, und der Geist der Person, die jetzt dran ist, wird
+  zu ihm gesaugt und verschluckt (+200 Punkte, Name als Einblendung). Danach
+  geht es die Treppe hinunter.
+- Große Kristalle lassen die Geister nur noch kurz erschrecken; gefressen wird
+  nur noch beim Wechsel.
+
 ## [v28] – 2026-12-03
 
 ### Geändert
