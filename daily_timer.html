@@ -2979,8 +2979,7 @@
     .pix-q-row.is-current .pix-q-eta { color: var(--ln-colour-hi); }
     .pix-q-row.is-done { color: #6c7180; background: #1f2126; }
     .pix-q-row.is-done .pix-q-lv { filter: saturate(0.3) brightness(0.7); }
-    .pix-q-row.is-done .pix-q-name { text-decoration: line-through; text-decoration-color: rgba(123, 214, 90, 0.6); }
-    .pix-q-row.is-done .pix-q-eta { color: #7bd65a; }
+    .pix-q-row.is-done .pix-q-eta { color: #6c7180; }
 
     /* ===================================================================
        Focus view (view: focus)
@@ -4126,6 +4125,7 @@
         pixQueue: 'Level-Liste',
         pixQueueWhen: 'Status',
         pixCleared: '✓ geschafft',
+        pixTimeUp: 'Zeit um!',
         pixRunning: '▶ läuft',
         pixOvertime: '⚠ Überzeit',
         pixIn: 'in {t}',
@@ -4211,7 +4211,7 @@
         helpTitle: 'So funktioniert es',
         helpIntro: 'Lege in Sekunden eine faire, zufällige Reihenfolge für die Wortbeiträge in deinem Daily fest – mit einem Timer, der die Zeit gleichmäßig auf alle verteilt.',
         helpUsageTitle: 'Auf einen Blick',
-        helpList: '<li><span class="help-ico">✅</span><div class="help-text"><b>Anwesenheit</b>Hake oben ab, wer heute dabei ist. Abgewählte Personen (Urlaub, krank) werden übersprungen.</div></li><li><span class="help-ico">🎲</span><div class="help-text"><b>Reihenfolge würfeln</b>Tippe auf „Würfeln": Die App erstellt eine zufällige Reihenfolge der aktiven Personen und startet den Timer.</div></li><li><span class="help-ico">⏱️</span><div class="help-text"><b>Timer</b>Die Gesamtdauer wird gleichmäßig aufgeteilt. Wird die Zeit knapp, färbt sich der Timer – erst gelb, dann rot.</div></li><li><span class="help-ico">👉</span><div class="help-text"><b>Weiter zur nächsten Person</b>Tippe auf „Nächster Teilnehmer" oder drücke die Leertaste.</div></li><li><span class="help-ico">↩️</span><div class="help-text"><b>Einen Schritt zurück</b>Strg oder Umschalt + Leertaste springt zur vorherigen Person.</div></li><li><span class="help-ico">🎰</span><div class="help-text"><b>Slotmaschinen-Ansicht</b>Lust auf Show? In den Einstellungen schaltest du auf die animierte Slotmaschine um.</div></li><li><span class="help-ico">🚗</span><div class="help-text"><b>Roadtrip-Ansicht</b>Ein E-Auto fährt die Daily-Strecke ab, die Batterie zeigt die Redezeit. Ist sie leer, kommt die Schildkröte.</div></li><li><span class="help-ico">🎡</span><div class="help-text"><b>Glücksrad-Ansicht</b>Ein buntes Rad mit allen Namen dreht sich und lost nacheinander aus, wer dran ist.</div></li><li><span class="help-ico">🃏</span><div class="help-text"><b>Kartenspiel-Ansicht</b>Für jeden Sprecher fliegt eine bunte Namenskarte auf den Stapel. Sonderkarten sorgen für Spaß – „Aussetzen" verschiebt jemanden ans Ende, der Rest ist nur Show.</div></li><li><span class="help-ico">🚉</span><div class="help-text"><b>Abfahrtstafel-Ansicht</b>Wie am Bahnhof: Pro Klick klappert eine Zeile durch und rastet auf dem nächsten Sprecher ein – die ganze Reihenfolge bleibt dabei sichtbar.</div></li><li><span class="help-ico">🚇</span><div class="help-text"><b>Linienplan-Ansicht</b>Die Reihenfolge als Strecke: Jede Person ist eine Haltestelle, der Zug fährt während der Redezeit zur nächsten. So sieht man immer, wie weit das Daily ist.</div></li><li><span class="help-ico">🤖</span><div class="help-text"><b>Saugroboter-Ansicht</b>Jede Person ist ein Raum im Büro – mal groß, mal klein, mit Schreibtischen, Sofas und Pflanzen. Der Roboter saugt den Raum in Bahnen ab und fährt dabei um die Möbel herum – so lange, wie die Person Redezeit hat – und rollt dann durch die Tür in den nächsten Raum. Oben zählen die gesaugten Quadratmeter mit; am Ende parkt er an der Ladestation.</div></li><li><span class="help-ico">👾</span><div class="help-text"><b>Pixel-Labyrinth-Ansicht</b>Jede Person ist ein Level in einer klötzchenhaften Pixelwelt – Wiese, Höhle, Wüste, Schneefeld … Der kleine Würfel-Mampfer hüpft durch die Gänge und futtert die Kristalle, so lange die Person Redezeit hat; am Ende springt er die Treppe hinunter ins nächste Level. Alle, die noch warten, laufen als bunte Schleimgeister mit Namensschild durchs Labyrinth – die nächste Person mit gelbem Schild. Normalerweise weichen sie ihm aus und berühren ihn nie. Gegen Ende des Levels frisst er die pinke Power-Perle: Dann werden die Geister blau und verwundbar, und der Geist der Person, die als Nächstes dran ist, läuft ihm in die Arme und wird gefressen. Beim Wechsel beginnt einfach die nächste Welt. Oben zeigt die Level-Kette, wo die Runde steht, unten die Level-Liste mit allen Namen und dem Countdown, wann du dran bist. Läuft die Zeit über, werden die Schleimlinge rot und nehmen die Verfolgung auf.</div></li><li><span class="help-ico">⏳</span><div class="help-text"><b>Fokus-Ansicht</b>Bewusst ruhig: ein großer Name und eine Sanduhr, die abläuft. Kein Bunt, keine Animation nebenbei.</div></li><li><span class="help-ico">🔊</span><div class="help-text"><b>Sounds</b>Jede Ansicht hat ihren eigenen Klang – Glücksrad-Klackern, Slotmaschine, Kartenwurf, Fallblatt-Tafel. In den Einstellungen einschaltbar, ab Werk aus.</div></li><li><span class="help-ico">🎨</span><div class="help-text"><b>Farbthema</b>In den Einstellungen wählst du einen Grundton – klassisch Blau, eine der Voreinstellungen oder eine eigene Farbe. Alle Flächen, Verläufe und Schatten werden daraus berechnet.</div></li><li><span class="help-ico">⚙️</span><div class="help-text"><b>Einstellungen</b>Namen, Dauer, Ansicht, Farbe und Sprache jederzeit anpassen. Mit <b>Esc</b> schließt du die Dialoge.</div></li>',
+        helpList: '<li><span class="help-ico">✅</span><div class="help-text"><b>Anwesenheit</b>Hake oben ab, wer heute dabei ist. Abgewählte Personen (Urlaub, krank) werden übersprungen.</div></li><li><span class="help-ico">🎲</span><div class="help-text"><b>Reihenfolge würfeln</b>Tippe auf „Würfeln": Die App erstellt eine zufällige Reihenfolge der aktiven Personen und startet den Timer.</div></li><li><span class="help-ico">⏱️</span><div class="help-text"><b>Timer</b>Die Gesamtdauer wird gleichmäßig aufgeteilt. Wird die Zeit knapp, färbt sich der Timer – erst gelb, dann rot.</div></li><li><span class="help-ico">👉</span><div class="help-text"><b>Weiter zur nächsten Person</b>Tippe auf „Nächster Teilnehmer" oder drücke die Leertaste.</div></li><li><span class="help-ico">↩️</span><div class="help-text"><b>Einen Schritt zurück</b>Strg oder Umschalt + Leertaste springt zur vorherigen Person.</div></li><li><span class="help-ico">🎰</span><div class="help-text"><b>Slotmaschinen-Ansicht</b>Lust auf Show? In den Einstellungen schaltest du auf die animierte Slotmaschine um.</div></li><li><span class="help-ico">🚗</span><div class="help-text"><b>Roadtrip-Ansicht</b>Ein E-Auto fährt die Daily-Strecke ab, die Batterie zeigt die Redezeit. Ist sie leer, kommt die Schildkröte.</div></li><li><span class="help-ico">🎡</span><div class="help-text"><b>Glücksrad-Ansicht</b>Ein buntes Rad mit allen Namen dreht sich und lost nacheinander aus, wer dran ist.</div></li><li><span class="help-ico">🃏</span><div class="help-text"><b>Kartenspiel-Ansicht</b>Für jeden Sprecher fliegt eine bunte Namenskarte auf den Stapel. Sonderkarten sorgen für Spaß – „Aussetzen" verschiebt jemanden ans Ende, der Rest ist nur Show.</div></li><li><span class="help-ico">🚉</span><div class="help-text"><b>Abfahrtstafel-Ansicht</b>Wie am Bahnhof: Pro Klick klappert eine Zeile durch und rastet auf dem nächsten Sprecher ein – die ganze Reihenfolge bleibt dabei sichtbar.</div></li><li><span class="help-ico">🚇</span><div class="help-text"><b>Linienplan-Ansicht</b>Die Reihenfolge als Strecke: Jede Person ist eine Haltestelle, der Zug fährt während der Redezeit zur nächsten. So sieht man immer, wie weit das Daily ist.</div></li><li><span class="help-ico">🤖</span><div class="help-text"><b>Saugroboter-Ansicht</b>Jede Person ist ein Raum im Büro – mal groß, mal klein, mit Schreibtischen, Sofas und Pflanzen. Der Roboter saugt den Raum in Bahnen ab und fährt dabei um die Möbel herum – so lange, wie die Person Redezeit hat – und rollt dann durch die Tür in den nächsten Raum. Oben zählen die gesaugten Quadratmeter mit; am Ende parkt er an der Ladestation.</div></li><li><span class="help-ico">👾</span><div class="help-text"><b>Pixel-Labyrinth-Ansicht</b>Jede Person ist ein Level in einer klötzchenhaften Pixelwelt – Wiese, Höhle, Wüste, Schneefeld … Der kleine Würfel-Mampfer hüpft durch die Gänge und futtert die Kristalle, so lange die Person Redezeit hat; am Ende springt er die Treppe hinunter ins nächste Level. Alle, die noch warten, laufen als bunte Schleimgeister mit Namensschild durchs Labyrinth – die nächste Person mit gelbem Schild. Sie dürfen ihm nahe kommen, drehen aber ab, bevor sie ihn berühren. Gegen Ende des Levels frisst er die pinke Power-Perle: Dann werden die Geister blau und verwundbar, und der Geist der Person, die als Nächstes dran ist, läuft ihm in die Arme und wird gefressen. Beim Wechsel beginnt einfach die nächste Welt. Ist die Zeit abgelaufen, werden die Geister rot, holen ihn am Ausgang ein – und er zerplatzt. Oben zeigt die Level-Kette, wo die Runde steht, unten die Level-Liste mit allen Namen und dem Countdown, wann du dran bist. Läuft die Zeit über, werden die Schleimlinge rot und nehmen die Verfolgung auf.</div></li><li><span class="help-ico">⏳</span><div class="help-text"><b>Fokus-Ansicht</b>Bewusst ruhig: ein großer Name und eine Sanduhr, die abläuft. Kein Bunt, keine Animation nebenbei.</div></li><li><span class="help-ico">🔊</span><div class="help-text"><b>Sounds</b>Jede Ansicht hat ihren eigenen Klang – Glücksrad-Klackern, Slotmaschine, Kartenwurf, Fallblatt-Tafel. In den Einstellungen einschaltbar, ab Werk aus.</div></li><li><span class="help-ico">🎨</span><div class="help-text"><b>Farbthema</b>In den Einstellungen wählst du einen Grundton – klassisch Blau, eine der Voreinstellungen oder eine eigene Farbe. Alle Flächen, Verläufe und Schatten werden daraus berechnet.</div></li><li><span class="help-ico">⚙️</span><div class="help-text"><b>Einstellungen</b>Namen, Dauer, Ansicht, Farbe und Sprache jederzeit anpassen. Mit <b>Esc</b> schließt du die Dialoge.</div></li>',
         alertPickOne: 'Bitte wähle mindestens einen Teilnehmer aus!',
         alertError: 'Ein Fehler ist aufgetreten: {msg}\nBitte Seite neu laden oder Cache leeren.',
         errorNotice: 'Es ist ein Fehler aufgetreten ({msg}) – das Daily läuft weiter.',
@@ -4249,6 +4249,7 @@
         pixQueue: 'Level list',
         pixQueueWhen: 'Status',
         pixCleared: '✓ cleared',
+        pixTimeUp: 'Time\'s up!',
         pixRunning: '▶ playing',
         pixOvertime: '⚠ overtime',
         pixIn: 'in {t}',
@@ -4334,7 +4335,7 @@
         helpTitle: 'How it works',
         helpIntro: 'Set a fair, random speaking order for your daily in seconds – with a timer that splits the time evenly across everyone.',
         helpUsageTitle: 'At a glance',
-        helpList: '<li><span class="help-ico">✅</span><div class="help-text"><b>Attendance</b>Tick who is in today. Unticked people (vacation, sick) are skipped.</div></li><li><span class="help-ico">🎲</span><div class="help-text"><b>Roll the order</b>Tap “Roll” and the app builds a random order of the active people and starts the timer.</div></li><li><span class="help-ico">⏱️</span><div class="help-text"><b>Timer</b>The total time is split evenly. As it runs low the timer changes colour – yellow, then red.</div></li><li><span class="help-ico">👉</span><div class="help-text"><b>Next person</b>Tap “Next participant” or press the spacebar.</div></li><li><span class="help-ico">↩️</span><div class="help-text"><b>Step back</b>Ctrl or Shift + Space jumps to the previous person.</div></li><li><span class="help-ico">🎰</span><div class="help-text"><b>Slot machine view</b>Want a bit of show? Switch to the animated slot machine in the settings.</div></li><li><span class="help-ico">🚗</span><div class="help-text"><b>Roadtrip view</b>An EV drives the daily route while the battery shows the speaking time. When it is empty, the turtle appears.</div></li><li><span class="help-ico">🎡</span><div class="help-text"><b>Wheel of fortune view</b>A colourful wheel with every name spins and draws who is up next, one by one.</div></li><li><span class="help-ico">🃏</span><div class="help-text"><b>Card game view</b>A colourful name card is thrown onto the pile for each speaker. Special cards add fun – “Skip” moves someone to the end, the rest are just for show.</div></li><li><span class="help-ico">🚉</span><div class="help-text"><b>Departure board view</b>Like a railway station: each click sends a row clattering until it settles on the next speaker – with the whole running order staying on screen.</div></li><li><span class="help-ico">🚇</span><div class="help-text"><b>Line map view</b>The running order as a route: every person is a stop and the train travels to the next one while they speak, so you can always see how far along the daily is.</div></li><li><span class="help-ico">🤖</span><div class="help-text"><b>Robot vacuum view</b>Every person is a room in the office – big or small, with desks, sofas and plants. The robot vacuums the room in lanes and drives around the furniture for as long as that person has speaking time, then rolls through the door into the next room. The cleaned square metres count up at the top; in the end it parks at the charging dock.</div></li><li><span class="help-ico">👾</span><div class="help-text"><b>Pixel maze view</b>Every person is one level of a blocky pixel world – meadow, cave, desert, snowfield … The little cube muncher hops through the corridors and gobbles the crystals for as long as that person has speaking time, then jumps down the stairs into the next level. Everyone still waiting roams the maze as a colourful slime ghost with a name tag – the person up next in yellow. Normally they dodge him and never touch him. Late in the level he eats the pink power pearl: the ghosts turn blue and vulnerable, and the ghost of whoever is up next runs into him and gets gobbled. On hand-over the next world simply starts. The level chain on top shows where the round stands, the level list below keeps every name with a countdown to your turn. In overtime the slimes turn red and give chase.</div></li><li><span class="help-ico">⏳</span><div class="help-text"><b>Focus view</b>Deliberately quiet: one large name and an hourglass running out. No colour, no side show.</div></li><li><span class="help-ico">🔊</span><div class="help-text"><b>Sounds</b>Every view has its own voice – the wheel’s clatter, the slot machine, cards landing, the departure board. Switch it on in the settings; it ships off.</div></li><li><span class="help-ico">🎨</span><div class="help-text"><b>Colour theme</b>Pick a base colour in the settings – classic blue, one of the presets, or your own. Every surface, gradient and shadow is derived from it.</div></li><li><span class="help-ico">⚙️</span><div class="help-text"><b>Settings</b>Adjust names, duration, view, colour and language anytime. Press <b>Esc</b> to close the dialogs.</div></li>',
+        helpList: '<li><span class="help-ico">✅</span><div class="help-text"><b>Attendance</b>Tick who is in today. Unticked people (vacation, sick) are skipped.</div></li><li><span class="help-ico">🎲</span><div class="help-text"><b>Roll the order</b>Tap “Roll” and the app builds a random order of the active people and starts the timer.</div></li><li><span class="help-ico">⏱️</span><div class="help-text"><b>Timer</b>The total time is split evenly. As it runs low the timer changes colour – yellow, then red.</div></li><li><span class="help-ico">👉</span><div class="help-text"><b>Next person</b>Tap “Next participant” or press the spacebar.</div></li><li><span class="help-ico">↩️</span><div class="help-text"><b>Step back</b>Ctrl or Shift + Space jumps to the previous person.</div></li><li><span class="help-ico">🎰</span><div class="help-text"><b>Slot machine view</b>Want a bit of show? Switch to the animated slot machine in the settings.</div></li><li><span class="help-ico">🚗</span><div class="help-text"><b>Roadtrip view</b>An EV drives the daily route while the battery shows the speaking time. When it is empty, the turtle appears.</div></li><li><span class="help-ico">🎡</span><div class="help-text"><b>Wheel of fortune view</b>A colourful wheel with every name spins and draws who is up next, one by one.</div></li><li><span class="help-ico">🃏</span><div class="help-text"><b>Card game view</b>A colourful name card is thrown onto the pile for each speaker. Special cards add fun – “Skip” moves someone to the end, the rest are just for show.</div></li><li><span class="help-ico">🚉</span><div class="help-text"><b>Departure board view</b>Like a railway station: each click sends a row clattering until it settles on the next speaker – with the whole running order staying on screen.</div></li><li><span class="help-ico">🚇</span><div class="help-text"><b>Line map view</b>The running order as a route: every person is a stop and the train travels to the next one while they speak, so you can always see how far along the daily is.</div></li><li><span class="help-ico">🤖</span><div class="help-text"><b>Robot vacuum view</b>Every person is a room in the office – big or small, with desks, sofas and plants. The robot vacuums the room in lanes and drives around the furniture for as long as that person has speaking time, then rolls through the door into the next room. The cleaned square metres count up at the top; in the end it parks at the charging dock.</div></li><li><span class="help-ico">👾</span><div class="help-text"><b>Pixel maze view</b>Every person is one level of a blocky pixel world – meadow, cave, desert, snowfield … The little cube muncher hops through the corridors and gobbles the crystals for as long as that person has speaking time, then jumps down the stairs into the next level. Everyone still waiting roams the maze as a colourful slime ghost with a name tag – the person up next in yellow. They may come close, but turn away before they touch him. Late in the level he eats the pink power pearl: the ghosts turn blue and vulnerable, and the ghost of whoever is up next runs into him and gets gobbled. On hand-over the next world simply starts. When the time is up, the ghosts turn red, catch him at the exit – and he bursts. The level chain on top shows where the round stands, the level list below keeps every name with a countdown to your turn. In overtime the slimes turn red and give chase.</div></li><li><span class="help-ico">⏳</span><div class="help-text"><b>Focus view</b>Deliberately quiet: one large name and an hourglass running out. No colour, no side show.</div></li><li><span class="help-ico">🔊</span><div class="help-text"><b>Sounds</b>Every view has its own voice – the wheel’s clatter, the slot machine, cards landing, the departure board. Switch it on in the settings; it ships off.</div></li><li><span class="help-ico">🎨</span><div class="help-text"><b>Colour theme</b>Pick a base colour in the settings – classic blue, one of the presets, or your own. Every surface, gradient and shadow is derived from it.</div></li><li><span class="help-ico">⚙️</span><div class="help-text"><b>Settings</b>Adjust names, duration, view, colour and language anytime. Press <b>Esc</b> to close the dialogs.</div></li>',
         alertPickOne: 'Please select at least one participant!',
         alertError: 'An error occurred: {msg}\nPlease reload the page or clear the cache.',
         errorNotice: 'Something went wrong ({msg}) – the daily keeps running.',
@@ -4800,7 +4801,12 @@
         [523.25, 659.25, 783.99, 1046.5].forEach((f, i) =>
           tone({ freq: f, dur: 0.08, gain: 0.08, type: 'square', delay: i * 0.06 }));
       },
-      /** The power pearl on the stairs: a fast rising sweep. */
+      /** Time is up and the ghosts got him: a wet pop, then a falling wail. */
+      pixPop: () => {
+        noiseBurst({ freq: 600, filter: 'lowpass', dur: 0.18, gain: 0.2 });
+        tone({ freq: 660, to: 110, dur: 0.6, gain: 0.08, type: 'square', delay: 0.08 });
+      },
+      /** The power pearl: a fast rising sweep. */
       pixPower: () => {
         tone({ freq: 330, to: 1320, dur: 0.25, gain: 0.07, type: 'square' });
       },
@@ -8376,7 +8382,7 @@
                       homeX: x, homeY: y, gone: 0, person,
                       tag: pixShortName(list[person]),
                       cols: PIX_SLIME_COLOURS[person % PIX_SLIME_COLOURS.length],
-                      speed: 1.4 + rnd() * 0.7, ph: rnd() * 6 });
+                      speed: 1.8 + rnd() * 0.8, ph: rnd() * 6 });
       }
 
       const lv = {
@@ -8573,50 +8579,113 @@
       return dist;
     }
 
+    /** Pixel position of a point on the route (tiles, fractional). */
+    function pixRoutePos(route, pos) {
+      const T = PIX.T, last = route.length - 1;
+      const i = Math.max(0, Math.min(last, Math.floor(pos)));
+      const f = Math.max(0, Math.min(1, pos - i));
+      const a = route[i], b = route[Math.min(last, i + 1)];
+      return [(a[0] + (b[0] - a[0]) * f) * T + 8, (a[1] + (b[1] - a[1]) * f) * T + 8];
+    }
+
+    function pixSlimePos(s) {
+      const T = PIX.T, k = Math.min(1, s.t);
+      return [(s.ax + (s.bx - s.ax) * k) * T + 8, (s.ay + (s.by - s.ay) * k) * T + 8];
+    }
+
+    // Closest a ghost and the muncher come in normal play (centre to centre,
+    // the sprites are 16 px wide): a few pixels of air, never contact.
+    const PIX_KEEP_OFF = 15;
+
     /**
-     * Ghosts walk from tile to tile, and they play by the rules:
-     * - Normally they never touch the muncher. They live on the loops of the
-     *   maze (never in a dead end, where he could corner them), keep at least
-     *   two tiles away and, once he comes near, flee faster than he walks.
-     * - In overtime they turn red and close in – but stop two tiles short.
-     * - After the power pearl they are vulnerable: blue, slower, fleeing. Only
-     *   the ghost of the person up next is drawn to him through the corridors
-     *   and gets eaten – that person is up next.
+     * Would stepping the muncher to route position `to` bring him closer to a
+     * ghost than PIX_KEEP_OFF? Then he waits a moment – the ghost turns away.
      */
-    function pixMoveSlimes(st, lv, dt, hx, hy, o) {
-      const { TW } = PIX;
-      const dist = pixDistances(lv, hx, hy);
+    function pixHeroBlocked(st, lv, from, to) {
+      if (st.power > 1) return false;
+      const [x0, y0] = pixRoutePos(lv.route, from);
+      const [x1, y1] = pixRoutePos(lv.route, to);
+      return lv.slimes.some(s => {
+        if (s.gone > 0) return false;
+        const [sx, sy] = pixSlimePos(s);
+        const dNew = Math.hypot(sx - x1, sy - y1);
+        return dNew < PIX_KEEP_OFF && dNew < Math.hypot(sx - x0, sy - y0);
+      });
+    }
+
+    /**
+     * Ghosts walk from tile to tile at their own steady pace and play by the
+     * rules of the game:
+     * - Normally they roam the loops of the maze (no dead ends). They may come
+     *   within a few pixels of the muncher, but they never touch him: a ghost
+     *   about to get closer than that turns round on the spot.
+     * - After the power pearl they are vulnerable: blue, a little slower,
+     *   shying away. Only the ghost of the person up next heads for him – and
+     *   gets eaten.
+     * - When the time is up they turn red and all go for him.
+     */
+    function pixMoveSlimes(st, lv, dt, hero, o) {
+      const { T, TW } = PIX;
+      const ht = [Math.round(hero[0] / T - 0.5), Math.round(hero[1] / T - 0.5)];
+      const dist = pixDistances(lv, ht[0], ht[1]);
       const nextUp = st.idx + 1;
+      // The stretch of route he is about to walk: ghosts give way and do not
+      // turn into it if they have any other choice.
+      const path = new Set();
+      const from = Math.floor(st.shown);
+      for (let k = from; k <= Math.min(lv.route.length - 1, from + 12); k++) {
+        path.add(lv.route[k][1] * TW + lv.route[k][0]);
+      }
+      // In the last second of the power phase they already keep off again.
+      const keepOff = o.avoid && st.power <= 1;
       lv.slimes.forEach(s => {
         s.ph += dt;
         if (s.gone > 0) return;
-        const victim = o.powered && s.person === nextUp;
-        const here = dist[s.ay * TW + s.ax];
-        let speed = s.speed;
-        if (victim) speed = Math.max(3, o.rate * 1.3, here / 5);
-        else if (o.powered) speed = Math.max(s.speed * 0.8, o.rate * 1.25);
-        else if (o.chase) speed = s.speed * 1.4;
-        else if (here <= 7) speed = Math.max(s.speed, o.rate * 1.5 + 1);
-        s.t += dt * speed;
+        const victim = o.powered && st.power > 1 && s.person === nextUp;
+        // A steady pace of their own; with a very short speaking time the whole
+        // game simply runs faster.
+        const base = s.speed * Math.max(1, (o.rate || 0) / 3);
+        const speed = victim ? base * 1.3 : o.powered ? base * 0.75 : o.chase ? base * 1.3 : base;
+        const step = dt * speed;
+        if (keepOff) {
+          // Turn away instead of bumping into him.
+          const [cx, cy] = pixSlimePos(s);
+          const save = s.t;
+          s.t = Math.min(1, s.t + step);
+          const [nx, ny] = pixSlimePos(s);
+          s.t = save;
+          const dNew = Math.hypot(nx - hero[0], ny - hero[1]);
+          if (dNew < PIX_KEEP_OFF && dNew < Math.hypot(cx - hero[0], cy - hero[1])) {
+            if (s.ax === s.bx && s.ay === s.by) return;   // standing still: just wait
+            [s.ax, s.bx] = [s.bx, s.ax];
+            [s.ay, s.by] = [s.by, s.ay];
+            s.t = 1 - Math.min(1, s.t);
+            return;
+          }
+        }
+        s.t += step;
         if (s.t < 1) return;
         s.prevX = s.ax; s.prevY = s.ay;
         s.ax = s.bx; s.ay = s.by;
         s.t = 0;
+        const free = !victim && !o.chase && o.avoid;
         const options = [];
         [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => {
           const nx = s.ax + dx, ny = s.ay + dy;
           const id = ny * TW + nx;
           if (!lv.open[id]) return;
-          if (!victim && (!lv.core[id] || dist[id] < 2)) return;
+          if (free && (!lv.core[id] || dist[id] < 1)) return;
+          if (!o.avoid && !o.chase && !lv.core[id]) return;
           options.push([nx, ny, dist[id]]);
         });
+        if (free) {
+          const clear = options.filter(p => !path.has(p[1] * TW + p[0]));
+          if (clear.length) options.splice(0, options.length, ...clear);
+        }
         let pick = null;
-        const now = dist[s.ay * TW + s.ax];
-        if (victim) {
+        if (victim || o.chase) {
           options.forEach(p => { if (!pick || p[2] < pick[2]) pick = p; });
-        } else if (o.chase) {
-          options.forEach(p => { if (p[2] < now && (!pick || p[2] < pick[2])) pick = p; });
-        } else if (o.powered || now <= 7) {
+        } else if (o.powered) {
           options.forEach(p => { if (!pick || p[2] > pick[2]) pick = p; });
         } else {
           const ahead = options.filter(p => !(p[0] === s.prevX && p[1] === s.prevY));
@@ -8688,6 +8757,7 @@
       st.particles = [];
       st.popups = [];
       st.power = 0;
+      st.popped = null;
       pixResetLevel(st.levels[k]);
     }
 
@@ -8745,13 +8815,16 @@
       const rate = individualTimeSeconds > 0 ? last / individualTimeSeconds : 1;
       if (st.mode === 'won') {
         st.shown = reduced ? last : Math.min(last, st.shown + dt * Math.max(8, (last - st.shown) * 2));
-      } else if (st.mode === 'play') {
+      } else if (st.mode === 'play' && !st.popped) {
         const target = pixTarget(st, lv, now);
         const diff = target - st.shown;
-        if (reduced || diff < -0.5) {
+        if (diff < -0.5) {
           st.shown = target;
         } else if (diff > 0) {
-          st.shown = Math.min(target, st.shown + dt * Math.max(rate * 1.05, diff * 2.5));
+          // Behind schedule (he waited for a ghost)? Catch up a little faster,
+          // but still walking.
+          const to = Math.min(target, st.shown + dt * Math.min(Math.max(rate * 1.05, diff * 2), rate * 1.8 + 1.5));
+          if (!pixHeroBlocked(st, lv, st.shown, to)) st.shown = to;
         }
       }
       const moving = st.shown - before > 0.0005;
@@ -8786,11 +8859,11 @@
       const heroTile = [Math.round(hx / T - 0.5), Math.round(hy / T - 0.5)];
 
       // --- Slime ghosts -------------------------------------------------------
-      if (st.mode === 'play') st.power = Math.max(0, st.power - dt);
-      const powered = st.power > 0;
       const late = !st.finished && timeRemainingSeconds < 0 && st.mode === 'play';
+      if (st.mode === 'play') st.power = late ? 0 : Math.max(0, st.power - dt);
+      const powered = st.power > 0;
       if (st.mode === 'play') {
-        pixMoveSlimes(st, lv, dt, heroTile[0], heroTile[1], { chase: late && !powered, powered, rate });
+        pixMoveSlimes(st, lv, dt, [hx, hy], { chase: late && !st.popped, powered, avoid: !st.popped && !late, rate });
         lv.slimes.forEach(s => {
           // Eaten ghosts (not the next speaker) come back home after a while,
           // but never right next to the muncher.
@@ -8893,9 +8966,24 @@
               st.popups.push({ x: sx, y: sy - 6, life: 1.1, text: isNext ? s.tag + '!' : '+' + PIX_SLIME_POINTS });
               return;
             }
-            // Must never happen – counted so tests can check it.
-            st.touches = (st.touches || 0) + 1;
-            canvas.dataset.touches = String(st.touches);
+            if (late && !st.popped) {
+              // Time is up and the ghosts got him: he bursts.
+              st.popped = [hx, hy];
+              playSound('pixPop');
+              const c = st.heroCols;
+              if (!reduced) {
+                for (let k = 0; k < 3; k++) {
+                  pixSpawnCrumbs(st, hx, hy, c.B, true);
+                  pixSpawnCrumbs(st, hx, hy, c.L, true);
+                }
+                pixSpawnCrumbs(st, hx, hy, '#ffffff', true);
+              }
+              st.popups.push({ x: hx, y: hy - 8, life: 1.6, text: t('pixTimeUp') });
+            } else if (!late) {
+              // Must never happen – counted so tests can check it.
+              st.touches = (st.touches || 0) + 1;
+              canvas.dataset.touches = String(st.touches);
+            }
           }
           const flash = powered && st.power < 2 && Math.floor(st.clock * 6) % 2 === 0;
           pixDrawSlime(ctx, sx, sy, !reduced && Math.sin(s.ph * 8) > 0, late && !powered, st.season,
@@ -8907,7 +8995,19 @@
       // The muncher.
       let lift = 0;
       let drawX = hx, drawY = hy;
-      const hidden = st.mode === 'wipe' && st.swapped;
+      const hidden = (st.mode === 'wipe' && st.swapped) || !!st.popped;
+      if (st.popped) {
+        // What is left of him: a splat on the floor.
+        const [px, py] = st.popped;
+        const c = st.heroCols;
+        const x0 = Math.round(px / 2) * 2, y0 = Math.round(py / 2) * 2;
+        ctx.fillStyle = c.D;
+        [[-6, -2, 12, 6], [-2, -6, 4, 12], [-8, 2, 4, 2], [6, -4, 2, 4], [-4, 6, 2, 2], [4, 4, 4, 2]]
+          .forEach(([x, y, w, h]) => ctx.fillRect(x0 + x, y0 + y, w, h));
+        ctx.fillStyle = c.B;
+        ctx.fillRect(x0 - 4, y0 - 2, 8, 4);
+        ctx.fillRect(x0 - 2, y0 - 4, 4, 8);
+      }
       if (st.mode === 'drop') lift = -Math.round((1 - st.modeT / 0.35) * 40 / 2) * 2;
       else if (st.mode === 'won' && st.shown >= last) {
         const [px, py] = route[Math.max(0, last - 1)];
@@ -8917,7 +9017,7 @@
         lift = -Math.round(Math.sin(Math.PI * f) * 2.5 * st.hopAmp) * 2;
       }
       const chomp = moving && Math.floor(st.shown * 2) % 2 === 0;
-      const shake = late && !reduced ? (Math.floor(st.clock * 20) % 2 ? 1 : -1) : 0;
+      const shake = late && !st.popped && !reduced ? (Math.floor(st.clock * 20) % 2 ? 1 : -1) : 0;
       if (!hidden && powered && st.mode === 'play' && !reduced) {
         const r = 11 + Math.round(Math.sin(st.clock * 10)) * 2;
         ctx.fillStyle = 'rgba(255, 95, 162, 0.28)';

@@ -10,6 +10,22 @@ den Cache-Namen und löst im laufenden Betrieb das „Neue Version verfügbar“
 aus. **Merkregel:** Bei jeder Änderung, die ausgeliefert wird, `CACHE_VERSION`
 hochzählen *und* hier einen Eintrag ergänzen.
 
+## [v31] – 2026-12-03
+
+### Geändert
+- **Pixel-Labyrinth – Geister ohne Fluchtsprints:** Die Geister laufen in
+  ihrem eigenen, gleichmäßigen Tempo und halten keinen großen Abstand mehr.
+  Sie dürfen bis auf wenige Pixel herankommen; bevor sie den Mampfer berühren
+  würden, drehen sie ab. Läuft ein Geist direkt vor ihm her, wartet der
+  Mampfer kurz und holt die Zeit danach wieder auf. Die Geister machen seinen
+  nächsten Wegabschnitt nach Möglichkeit frei.
+- **Pixel-Labyrinth – Zeit abgelaufen:** Bei Überziehung werden die Geister
+  rot, laufen zum Mampfer am Ausgang und erwischen ihn – er zerplatzt („Zeit
+  um!“), zurück bleibt ein Fleck. Mit der nächsten Person startet die neue
+  Welt wieder mit einem heilen Mampfer.
+- **Pixel-Labyrinth – Level-Liste:** Wer schon dran war, wird nur noch
+  ausgegraut, nicht mehr durchgestrichen.
+
 ## [v30] – 2026-12-03
 
 ### Geändert
