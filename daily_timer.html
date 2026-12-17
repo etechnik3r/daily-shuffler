@@ -10166,7 +10166,8 @@
         const boxTop = XM_STAGE.y - XM_BOX.h * XM_STAGE.s;
         const restY = boxTop - 46;
         const y = xmLerp(boxTop, restY, Math.min(1, e));
-        const sc = Math.max(0.05, e);
+        // The spring may overshoot, but a wide tag must not hit the picture's edge.
+        const sc = Math.max(0.05, Math.min(e, Math.max(1, (XM.W - 12) / st.tagW)));
         const cx = xmClamp(XM_STAGE.x, st.tagW / 2 + 6, XM.W - st.tagW / 2 - 6);
         st.tag.style.display = '';
         st.tag.setAttribute('transform', 'translate(' + cx.toFixed(1) + ' ' + y.toFixed(1) + ') scale(' + sc.toFixed(3) + ')');

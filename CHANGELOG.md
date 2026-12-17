@@ -10,6 +10,12 @@ den Cache-Namen und löst im laufenden Betrieb das „Neue Version verfügbar“
 aus. **Merkregel:** Bei jeder Änderung, die ausgeliefert wird, `CACHE_VERSION`
 hochzählen *und* hier einen Eintrag ergänzen.
 
+## [v37] – 2026-12-17
+
+### Behoben (nach Prüfrunde 4)
+- **Bescherung:** Ein sehr breites Namensschild federt beim Herausspringen
+  nicht mehr über den Bildrand hinaus.
+
 ## [v36] – 2026-12-17
 
 ### Behoben (nach Prüfrunde 3)
