@@ -10,6 +10,27 @@ den Cache-Namen und löst im laufenden Betrieb das „Neue Version verfügbar“
 aus. **Merkregel:** Bei jeder Änderung, die ausgeliefert wird, `CACHE_VERSION`
 hochzählen *und* hier einen Eintrag ergänzen.
 
+## [v33] – 2026-12-17
+
+### Neu
+- **Weihnachts-Ansicht „Bescherung“:** Jede Person ist ein Geschenk mit
+  eigenem Papier; derselbe Name bekommt jeden Tag dasselbe. Während jemand
+  redet, fliegt der Weihnachtsmann mit Schlitten und zwei Rentieren eine
+  Route über den Nachthimmel. Die Route füllt sich golden, so wie die
+  Redezeit vergeht. Unter dem Schlitten hängt das Geschenk der Person, die
+  als Nächstes dran ist, mit Namensschild. Beim Wechsel lässt er es fallen:
+  Es landet im Schnee, der Deckel fliegt weg, und das große Namensschild
+  springt heraus. Ausgepackte Geschenke wandern unter den Baum.
+- Bei Überziehung dreht der Schlitten Schleifen über der Bühne („Zeit um!“),
+  die Route wird rot, Rudolphs Nase blinkt.
+- Oben „Im Schlitten: …“ mit der nächsten Person, unten die Geschenkliste mit
+  allen Namen, Status und Countdown.
+- Am Ende fliegt der Schlitten zum Mond, der Stern auf dem Baum leuchtet,
+  ein Banner wünscht frohe Weihnachten.
+- Eigene Klänge (Schlittenglocken, Landung im Schnee, Auspacken), wie immer
+  nur bei eingeschalteten Sounds. Bei reduzierter Bewegung fallen Flug,
+  Schneefall und Funkeln weg; Stand und Namen bleiben vollständig sichtbar.
+
 ## [v32] – 2026-12-03
 
 ### Geändert
