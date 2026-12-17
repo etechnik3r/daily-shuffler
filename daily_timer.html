@@ -3131,6 +3131,10 @@
     @media (min-width: 900px) {
       #xmasContainer { max-width: 620px; }
     }
+    /* Low laptop windows: head and sky must fit on screen together. */
+    @media (min-width: 900px) and (max-height: 820px) {
+      #xmasContainer { max-width: 520px; }
+    }
     .xm-display { background: var(--xm-night); border-color: #ffffff; }
     /* Read from across the room: the head name may wrap instead of being cut. */
     .xm-display .line-head-name {
@@ -9579,9 +9583,9 @@
     const XM = { W: 340, H: 300 };
     // The route ends right above the stage, so the drop point needs no extra
     // explanation: what falls from there lands where the name appears.
-    const XM_ROUTE = 'M 46 98 C 84 34, 192 12, 256 38 S 292 112, 196 112';
+    const XM_ROUTE = 'M 48 110 C 86 54, 192 34, 256 58 S 292 118, 196 116';
     const XM_STAGE = { x: 196, y: 286, s: 1.5 };
-    const XM_DROP = { x: 196, y: 112 };
+    const XM_DROP = { x: 196, y: 116 };
     const XM_EXIT = { x: 400, y: 14 };
     const XM_ENTRY = { x: -80, y: 120 };
     const XM_MOON = { x: 262, y: 54 };
@@ -9703,9 +9707,9 @@
       // Flight route: dashed ahead, glowing behind the sleigh.
       const route = svgEl('path', { d: XM_ROUTE, class: 'xm-route', fill: 'none' }, svg);
       st.progressEl = svgEl('path', { d: XM_ROUTE, class: 'xm-progress', fill: 'none', pathLength: 1000, 'stroke-dasharray': '0 1000' }, svg);
-      const mark = svgEl('g', { class: 'xm-drop', transform: 'translate(' + XM_DROP.x + ' ' + XM_DROP.y + ')' }, svg);
-      svgEl('circle', { class: 'xm-drop-ring', r: 9 }, mark);
-      svgEl('path', { d: 'M-4 14 L0 19 L4 14', class: 'xm-drop-arrow' }, mark);
+      st.dropMark = svgEl('g', { class: 'xm-drop', transform: 'translate(' + XM_DROP.x + ' ' + XM_DROP.y + ')' }, svg);
+      svgEl('circle', { class: 'xm-drop-ring', r: 9 }, st.dropMark);
+      svgEl('path', { d: 'M-4 14 L0 19 L4 14', class: 'xm-drop-arrow' }, st.dropMark);
       st.routeLen = route.getTotalLength ? route.getTotalLength() : 0;
       st.lut = [];
       for (let i = 0; i <= 200; i++) {
@@ -10094,7 +10098,7 @@
           xmSetGift(st, k, { x: stagePose.x, y: stagePose.y, s: stagePose.s, r: stagePose.r || 0, sy: stageSquash }, stageOpen, st.frontLayer);
           continue;
         }
-        if (k !== cargoIdx) xmSetGift(st, k, null);
+        if (k !== cargoIdx || !(sleigh && sleigh.x > 24 && sleigh.x < XM.W - 10 && sleigh.y > 8)) xmSetGift(st, k, null);
       }
 
       // Sleigh pose: lean into the direction of travel, turn round when going left.
@@ -10121,7 +10125,8 @@
       }
 
       // Cargo hangs on a rope under the sleigh and sways with the flight.
-      if (sleigh && cargoIdx >= 0 && cargoIdx < n) {
+      const inPicture = sleigh && sleigh.x > 24 && sleigh.x < XM.W - 10 && sleigh.y > 8;
+      if (sleigh && cargoIdx >= 0 && cargoIdx < n && inPicture) {
         const sway = reduced ? 0 : Math.sin(st.clock * 2.3) * 0.12 - xmClamp((sleigh.x - (st.cargoLastX || sleigh.x)) * 0.05, -0.3, 0.3);
         st.cargoLastX = sleigh.x;
         const pivot = { x: sleigh.x - 7 * sl.flip * sleighScale, y: sleigh.y + 5 * sleighScale };
@@ -10138,7 +10143,7 @@
         st.cargoTag.setAttribute('transform', 'translate(' + xmClamp(cargoPose.x, half, XM.W - half).toFixed(1) + ' ' + (cargoPose.y + 11).toFixed(1) + ')');
       } else {
         st.rope.style.display = 'none';
-        if (A && A.type === 'drop' && stagePose && !reduced && (now - A.t0) / 1000 < A.land) {
+        if (A && A.type === 'drop' && stagePose && !reduced && (now - A.t0) / 1000 < A.rel + (A.land - A.rel) * 0.45) {
           st.cargoTag.style.display = '';
           st.cargoTag.setAttribute('transform', 'translate(' + stagePose.x.toFixed(1) + ' ' + (stagePose.y + 11).toFixed(1) + ')');
           xmSetCargoTag(st, st.names[A.cur]);
@@ -10173,6 +10178,7 @@
 
       st.treeStar.classList.toggle('is-lit', st.finished && (!A || A.lit));
       sl.outer.classList.toggle('is-home', st.finished && !A);
+      st.dropMark.style.display = st.finished ? 'none' : '';
       st.banner.style.display = bannerU > 0 ? '' : 'none';
       if (bannerU > 0) {
         const e = reduced ? 1 : xmBack(bannerU);
@@ -11008,7 +11014,18 @@
         card: cardThrowButton,
         flap: flapDrawButton
       }[viewMode] || document.getElementById('nextParticipantButton');
-      if (target && target.offsetParent !== null && !target.disabled) target.focus();
+      if (!target || target.offsetParent === null || target.disabled) return;
+      if (viewMode === VIEW_MODE_XMAS) {
+        // The sleigh is the clock here: keep its head and sky on screen
+        // instead of scrolling down to the button below the gift list.
+        target.focus({ preventScroll: true });
+        const box = document.getElementById('xmasContainer');
+        if (box && box.getBoundingClientRect().top < 0 || box && box.getBoundingClientRect().top > window.innerHeight * 0.4) {
+          box.scrollIntoView({ block: 'start', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+        }
+        return;
+      }
+      target.focus();
     }
 
     function displayTeam(list) {

@@ -10,6 +10,19 @@ den Cache-Namen und löst im laufenden Betrieb das „Neue Version verfügbar“
 aus. **Merkregel:** Bei jeder Änderung, die ausgeliefert wird, `CACHE_VERSION`
 hochzählen *und* hier einen Eintrag ergänzen.
 
+## [v35] – 2026-12-17
+
+### Geändert (nach Prüfrunde 2)
+- **Bescherung – alles Wichtige im Bild:** Nach dem Würfeln springt die Seite
+  nicht mehr nach unten zum Weiter-Knopf, sondern legt den Kopf der Ansicht
+  an den oberen Rand. Kopf mit Restzeit, Himmel und Schlitten sind so auch
+  auf Laptop-Fenstern zu sehen; bei niedrigen Fenstern wird die Ansicht
+  etwas schmaler.
+- Die Flugroute liegt tiefer, die Rentiere stoßen nicht mehr oben an.
+  Geschenk und Namensschild am Schlitten erscheinen erst, wenn der Schlitten
+  im Bild ist, und das kleine Schild verschwindet beim Fallen, bevor es das
+  große Schild berührt. Der Abwurf-Ring ist im Schlussbild weg.
+
 ## [v34] – 2026-12-17
 
 ### Geändert (nach Prüfrunde 1)
