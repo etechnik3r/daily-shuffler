@@ -3126,7 +3126,25 @@
       --xm-night: #0d1630;
       --xm-gold: #f6d36b;
     }
+    /* The picture carries the names, so on a shared meeting screen it gets
+       more room than the plain column of the other views. */
+    @media (min-width: 900px) {
+      #xmasContainer { max-width: 620px; }
+    }
     .xm-display { background: var(--xm-night); border-color: #ffffff; }
+    /* Read from across the room: the head name may wrap instead of being cut. */
+    .xm-display .line-head-name {
+      font-size: 1.5em;
+      line-height: 1.08;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+    .xm-clock { font-size: 1.25em; padding: 3px 9px; }
+    .xm-sleigh.is-home { opacity: 0.9; }
+    .xm-list.is-compact .xm-row { padding: 3px 8px; margin-top: 3px; font-size: 0.86em; }
     .xm-next { background: #132049; }
     .xm-next .vac-next-label { color: var(--xm-gold); opacity: 1; }
     .xm-next-ico { flex: 0 0 auto; display: inline-flex; width: 26px; height: 14px; }
@@ -3184,7 +3202,7 @@
     .xm-fx.is-star { fill: #ffe066; }
     .xm-fx.is-snow { fill: #ffffff; }
     .xm-banner-bg { fill: #b3122f; stroke: var(--xm-gold); stroke-width: 2; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45)); }
-    .xm-banner-title { fill: #ffffff; font-size: 21px; font-weight: 900; text-anchor: middle; dominant-baseline: central; }
+    .xm-banner-title { fill: #ffffff; font-size: 18.5px; font-weight: 900; text-anchor: middle; dominant-baseline: central; }
     .xm-banner-sub { fill: #ffe9a8; font-size: 11px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
 
     .xm-list-head {
@@ -3881,11 +3899,11 @@
           </svg>
         </span>
         <div class="line-head-text">
-          <span id="xmHeadLabel" class="line-head-label" data-i18n="xmNow">Jetzt dran</span>
+          <span id="xmHeadLabel" class="line-head-label"></span>
           <span id="xmHeadName" class="line-head-name"></span>
         </div>
         <div class="line-head-side">
-          <span id="xmCount" class="line-clock"></span>
+          <span id="xmCount" class="line-clock xm-clock"></span>
           <span id="xmDelay" class="line-delay"></span>
         </div>
       </div>
@@ -4323,10 +4341,11 @@
         viewVac: 'Saugroboter-Ansicht',
         viewPix: 'Pixel-Labyrinth-Ansicht',
         viewXmas: 'Weihnachts-Ansicht (Bescherung)',
-        xmNow: 'Jetzt dran',
+        xmNow: 'Jetzt dran · {n} von {total}',
         xmDone: 'Bescherung beendet',
         xmMerry: 'Frohe Weihnachten!',
         xmAllOpen: 'Alle {n} Geschenke ausgepackt',
+        xmAllOpen1: 'Das Geschenk ist ausgepackt',
         xmSleigh: 'Im Schlitten',
         xmSleighLast: 'leer, das ist das letzte Geschenk',
         xmList: 'Geschenkliste',
@@ -4462,10 +4481,11 @@
         viewVac: 'Robot vacuum view',
         viewPix: 'Pixel maze view',
         viewXmas: 'Christmas view (gift drop)',
-        xmNow: 'Up now',
+        xmNow: 'Up now · {n} of {total}',
         xmDone: 'All gifts handed out',
         xmMerry: 'Merry Christmas!',
         xmAllOpen: 'All {n} gifts unwrapped',
+        xmAllOpen1: 'The gift is unwrapped',
         xmSleigh: 'In the sleigh',
         xmSleighLast: 'empty, this is the last gift',
         xmList: 'Gift list',
@@ -9559,7 +9579,7 @@
     const XM = { W: 340, H: 300 };
     // The route ends right above the stage, so the drop point needs no extra
     // explanation: what falls from there lands where the name appears.
-    const XM_ROUTE = 'M 14 92 C 64 30, 196 10, 282 42 S 322 118, 196 112';
+    const XM_ROUTE = 'M 46 98 C 84 34, 192 12, 256 38 S 292 112, 196 112';
     const XM_STAGE = { x: 196, y: 286, s: 1.5 };
     const XM_DROP = { x: 196, y: 112 };
     const XM_EXIT = { x: 400, y: 14 };
@@ -9585,10 +9605,10 @@
     ];
     // Places under the tree, front row first; [x, y, scale].
     const XM_PILE = [
-      [64, 290, 0.6], [98, 291, 0.58], [30, 289, 0.58], [132, 292, 0.56],
-      [48, 276, 0.54], [82, 277, 0.54], [116, 278, 0.52], [16, 275, 0.5],
-      [64, 264, 0.5], [98, 265, 0.48], [32, 263, 0.48], [128, 266, 0.46],
-      [48, 253, 0.45], [82, 254, 0.45], [112, 255, 0.43], [20, 252, 0.43]
+      [60, 293, 0.72], [94, 294, 0.72], [26, 292, 0.7], [128, 295, 0.7],
+      [42, 277, 0.64], [74, 278, 0.64], [106, 279, 0.62], [14, 276, 0.6], [136, 280, 0.6],
+      [58, 263, 0.58], [90, 264, 0.58], [28, 262, 0.56], [120, 265, 0.56],
+      [44, 251, 0.52], [74, 252, 0.52], [104, 253, 0.5]
     ];
     const XM_BOX = { w: 40, h: 28, lidW: 44, lidH: 8 };
 
@@ -9619,7 +9639,7 @@
 
     function xmPilePose(k) {
       const base = XM_PILE[k % XM_PILE.length];
-      return { x: base[0], y: base[1] - 15 * Math.floor(k / XM_PILE.length), s: base[2], r: 0 };
+      return { x: base[0], y: base[1] - 18 * Math.floor(k / XM_PILE.length), s: base[2], r: 0 };
     }
 
     /** Builds the static night scene once per round. */
@@ -9735,7 +9755,7 @@
       // Stage tag: the one big name in the picture.
       st.tag = svgEl('g', { class: 'xm-tag' }, svg);
       st.tagString = svgEl('path', { class: 'xm-tag-string' }, st.tag);
-      st.tagBg = svgEl('rect', { class: 'xm-tag-bg', y: -19, height: 38, rx: 7 }, st.tag);
+      st.tagBg = svgEl('rect', { class: 'xm-tag-bg', y: -23, height: 46, rx: 8 }, st.tag);
       st.tagHole = svgEl('circle', { class: 'xm-tag-hole', r: 2.6, cy: 0 }, st.tag);
       st.tagText = svgEl('text', { class: 'xm-tag-text', x: 0, y: 1 }, st.tag);
 
@@ -9762,7 +9782,7 @@
       }
 
       st.banner = svgEl('g', { class: 'xm-banner' }, svg);
-      svgEl('path', { d: 'M-128 -26 H128 L116 0 L128 26 H-128 L-116 0 Z', class: 'xm-banner-bg' }, st.banner);
+      svgEl('path', { d: 'M-112 -26 H112 L101 0 L112 26 H-112 L-101 0 Z', class: 'xm-banner-bg' }, st.banner);
       st.bannerTitle = svgEl('text', { class: 'xm-banner-title', x: 0, y: -4 }, st.banner);
       st.bannerSub = svgEl('text', { class: 'xm-banner-sub', x: 0, y: 15 }, st.banner);
     }
@@ -9889,7 +9909,7 @@
     function xmSetTag(st, name) {
       st.tagName = name;
       st.tagText.textContent = name;
-      let size = 21;
+      let size = 27;
       st.tagText.style.fontSize = size + 'px';
       let w = 0;
       const shown = st.tag.style.display;
@@ -9897,8 +9917,8 @@
       try { w = st.tagText.getComputedTextLength(); } catch (e) { w = 0; }
       st.tag.style.display = shown;
       if (!w) w = name.length * size * 0.58;
-      const maxW = 236;
-      if (w > maxW) { size = Math.max(12, Math.floor(size * maxW / w)); st.tagText.style.fontSize = size + 'px'; w = w * size / 21; }
+      const maxW = 250;
+      if (w > maxW) { const was = size; size = Math.max(13, Math.floor(size * maxW / w)); st.tagText.style.fontSize = size + 'px'; w = w * size / was; }
       const tw = Math.max(70, w + 40);
       st.tagW = tw;
       st.tagBg.setAttribute('x', (-tw / 2).toFixed(1));
@@ -9919,6 +9939,7 @@
       if (!w) w = (name || '').length * 6;
       st.cargoTagBg.setAttribute('x', (-(w / 2) - 7).toFixed(1));
       st.cargoTagBg.setAttribute('width', (w + 14).toFixed(1));
+      st.cargoTagW = w + 14;
     }
 
     function xmBurst(st, x, y, kind) {
@@ -9952,7 +9973,7 @@
     }
 
     function xmStartFinale(st) {
-      st.anim = { type: 'finale', t0: performance.now(), from: st.sleighPos || XM_DROP, prev: st.names.length - 1, end: 2.6, lit: false };
+      st.anim = { type: 'finale', t0: performance.now(), from: st.sleighPos || XM_DROP, prev: st.names.length - 1, end: 3.6, lit: false };
       st.tag.style.display = 'none';
     }
 
@@ -9992,8 +10013,9 @@
         // Time is up: loop the loop above the stage, waiting to drop.
         flight = { x: XM_DROP.x + Math.sin(st.clock * 1.6) * 30, y: XM_DROP.y - 10 + Math.sin(st.clock * 3.2) * 9 };
       }
-      let sleigh = st.finished ? null : flight;
-      let sleighScale = XM_SLEIGH_S;
+      // After the last gift the sleigh rests as a small silhouette on the moon.
+      let sleigh = st.finished ? { x: XM_MOON.x, y: XM_MOON.y + (reduced ? 0 : Math.sin(st.clock * 1.4) * 1.5) } : flight;
+      let sleighScale = st.finished ? XM_SLEIGH_S * 0.42 : XM_SLEIGH_S;
       let sleighOpacity = 1;
       let cargoIdx = !st.finished && cur + 1 < n ? cur + 1 : -1;
       let cargoPose = null;
@@ -10052,15 +10074,14 @@
               prevPose = { x: xmLerp(XM_STAGE.x, to.x, e), y: xmLerp(XM_STAGE.y, to.y, e) - Math.sin(Math.PI * e) * 34, s: xmLerp(XM_STAGE.s, to.s, e), r: Math.sin(Math.PI * e) * -14 };
             }
           }
-          const u = xmClamp(a / 2.0, 0, 1);
+          const u = xmClamp(a / 2.8, 0, 1);
           if (u < 1) {
             const e = xmEaseInOut(u);
-            sleigh = { x: xmLerp(A.from.x, XM_MOON.x, e), y: xmLerp(A.from.y, XM_MOON.y, e) - Math.sin(Math.PI * e) * 30 };
-            sleighScale = XM_SLEIGH_S * (1 - 0.8 * e);
-            sleighOpacity = 1 - xmClamp((u - 0.75) / 0.25, 0, 1);
+            sleigh = { x: xmLerp(A.from.x, XM_MOON.x, e), y: xmLerp(A.from.y, XM_MOON.y, e) - Math.sin(Math.PI * e) * 34 };
+            sleighScale = XM_SLEIGH_S * (1 - 0.58 * e);
           }
-          if (a > 0.9 && !A.lit) { A.lit = true; if (!reduced) xmBurst(st, 66, 96, 'star'); }
-          bannerU = xmClamp((a - 1.0) / 0.6, 0, 1);
+          if (a > 1.2 && !A.lit) { A.lit = true; if (!reduced) xmBurst(st, 66, 96, 'star'); }
+          bannerU = xmClamp((a - 1.6) / 0.6, 0, 1);
         }
         if (a >= A.end) st.anim = null;
       }
@@ -10097,7 +10118,6 @@
         st.sleighPos = sleigh;
       } else {
         sl.outer.style.display = 'none';
-        if (st.finished) st.sleighPos = null;
       }
 
       // Cargo hangs on a rope under the sleigh and sways with the flight.
@@ -10114,7 +10134,8 @@
         st.rope.setAttribute('x2', top.x.toFixed(1)); st.rope.setAttribute('y2', (top.y + 2).toFixed(1));
         xmSetCargoTag(st, st.names[cargoIdx]);
         st.cargoTag.style.display = '';
-        st.cargoTag.setAttribute('transform', 'translate(' + cargoPose.x.toFixed(1) + ' ' + (cargoPose.y + 11).toFixed(1) + ')');
+        const half = (st.cargoTagW || 40) / 2 + 4;
+        st.cargoTag.setAttribute('transform', 'translate(' + xmClamp(cargoPose.x, half, XM.W - half).toFixed(1) + ' ' + (cargoPose.y + 11).toFixed(1) + ')');
       } else {
         st.rope.style.display = 'none';
         if (A && A.type === 'drop' && stagePose && !reduced && (now - A.t0) / 1000 < A.land) {
@@ -10130,14 +10151,14 @@
       if (tagShow && cur < n) {
         const e = reduced ? 1 : xmBack(tagSpring);
         const boxTop = XM_STAGE.y - XM_BOX.h * XM_STAGE.s;
-        const restY = boxTop - 42;
+        const restY = boxTop - 46;
         const y = xmLerp(boxTop, restY, Math.min(1, e));
         const sc = Math.max(0.05, e);
         const cx = xmClamp(XM_STAGE.x, st.tagW / 2 + 6, XM.W - st.tagW / 2 - 6);
         st.tag.style.display = '';
         st.tag.setAttribute('transform', 'translate(' + cx.toFixed(1) + ' ' + y.toFixed(1) + ') scale(' + sc.toFixed(3) + ')');
         const sway = reduced ? 0 : Math.sin(st.clock * 1.8) * 1.2;
-        st.tagString.setAttribute('d', 'M' + (XM_STAGE.x - cx).toFixed(1) + ' 19 Q ' + (XM_STAGE.x - cx + sway * 3).toFixed(1) + ' ' + ((boxTop - y) / sc / 2 + 10).toFixed(1) + ' ' + (XM_STAGE.x - cx).toFixed(1) + ' ' + ((boxTop - y) / sc).toFixed(1));
+        st.tagString.setAttribute('d', 'M' + (XM_STAGE.x - cx).toFixed(1) + ' 23 Q ' + (XM_STAGE.x - cx + sway * 3).toFixed(1) + ' ' + ((boxTop - y) / sc / 2 + 10).toFixed(1) + ' ' + (XM_STAGE.x - cx).toFixed(1) + ' ' + ((boxTop - y) / sc).toFixed(1));
       } else {
         st.tag.style.display = 'none';
       }
@@ -10151,12 +10172,13 @@
       }
 
       st.treeStar.classList.toggle('is-lit', st.finished && (!A || A.lit));
+      sl.outer.classList.toggle('is-home', st.finished && !A);
       st.banner.style.display = bannerU > 0 ? '' : 'none';
       if (bannerU > 0) {
         const e = reduced ? 1 : xmBack(bannerU);
-        st.banner.setAttribute('transform', 'translate(170 160) scale(' + Math.max(0.05, e).toFixed(3) + ')');
+        st.banner.setAttribute('transform', 'translate(214 142) scale(' + Math.max(0.05, e).toFixed(3) + ')');
         st.bannerTitle.textContent = t('xmMerry');
-        st.bannerSub.textContent = t('xmAllOpen', { n: n });
+        st.bannerSub.textContent = n === 1 ? t('xmAllOpen1') : t('xmAllOpen', { n: n });
       }
 
       // Waving snowman arm, sparkles, snowfall.
@@ -10230,7 +10252,7 @@
       const count = document.getElementById('xmCount');
       const delay = document.getElementById('xmDelay');
       if (st.finished) setText(label, 'xmDone');
-      else setText(label, 'xmNow');
+      else setText(label, 'xmNow', { n: cur + 1, total: n });
       const now = st.finished ? t('xmMerry') : st.names[cur];
       if (nameEl && nameEl.textContent !== now) {
         nameEl.textContent = now;
@@ -10238,7 +10260,13 @@
         void nameEl.offsetWidth;
         nameEl.classList.add('is-changing');
       }
-      if (count) count.textContent = Math.min(cur + 1, n) + ' / ' + n;
+      if (count) {
+        // The speaker's remaining time, so the scene works without the pill
+        // above (which scrolls out of sight on smaller screens).
+        const showClock = !st.finished && !late;
+        count.style.display = showClock ? '' : 'none';
+        if (showClock) count.textContent = pixFormatWait(timerInterval !== null ? timeRemainingSeconds : individualTimeSeconds);
+      }
       if (delay) {
         delay.classList.toggle('is-on', late);
         if (late) delay.textContent = '+' + pixFormatWait(-timeRemainingSeconds);
@@ -10260,6 +10288,8 @@
       if (list) {
         if (list.children.length !== n) {
           list.innerHTML = '';
+          // Big teams: tighter rows, so stage and list fit on one screen.
+          list.classList.toggle('is-compact', n > 9);
           for (let k = 0; k < n; k++) {
             const w = XM_WRAPS[st.wraps[k]];
             const li = document.createElement('li');
@@ -10271,6 +10301,7 @@
             const nm = document.createElement('span');
             nm.className = 'xm-name';
             nm.textContent = st.names[k];
+            nm.title = st.names[k];
             const eta = document.createElement('span');
             eta.className = 'xm-eta';
             li.append(ico, nm, eta);

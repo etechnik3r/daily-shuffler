@@ -10,6 +10,21 @@ den Cache-Namen und löst im laufenden Betrieb das „Neue Version verfügbar“
 aus. **Merkregel:** Bei jeder Änderung, die ausgeliefert wird, `CACHE_VERSION`
 hochzählen *und* hier einen Eintrag ergänzen.
 
+## [v34] – 2026-12-17
+
+### Geändert (nach Prüfrunde 1)
+- **Bescherung – besser lesbar aus der Ferne:** Die Ansicht wird ab 900 px
+  Fensterbreite bis 620 px breit, das Namensschild auf der Bühne ist größer,
+  der Name im Kopf bricht bei Bedarf in eine zweite Zeile um statt
+  abgeschnitten zu werden.
+- **Restzeit im Kopf:** Rechts oben steht die verbleibende Redezeit; „1 von 7“
+  wandert in die Zeile darüber.
+- **Schluss:** Das Banner sitzt im freien Himmel rechts vom Baum, der Flug zum
+  Mond dauert länger und der Schlitten bleibt als kleine Silhouette vor dem
+  Mond. „Das Geschenk ist ausgepackt“ bei nur einer Person.
+- Größerer, geordneter Geschenkehaufen; Route und Namensschild des
+  Schlittens bleiben ganz im Bild; kompaktere Liste ab zehn Personen.
+
 ## [v33] – 2026-12-17
 
 ### Neu
