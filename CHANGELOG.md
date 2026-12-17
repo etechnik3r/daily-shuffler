@@ -10,6 +10,18 @@ den Cache-Namen und löst im laufenden Betrieb das „Neue Version verfügbar“
 aus. **Merkregel:** Bei jeder Änderung, die ausgeliefert wird, `CACHE_VERSION`
 hochzählen *und* hier einen Eintrag ergänzen.
 
+## [v36] – 2026-12-17
+
+### Behoben (nach Prüfrunde 3)
+- **Bescherung:** Auch wenn die Ansicht erst in den Einstellungen gewählt wird,
+  rückt die Seite nach dem Würfeln so, dass die ganze Bühne im Bild ist.
+- Sehr lange Namen passen aufs Bühnenschild (Schrift wird kleiner und zur Not
+  etwas gestaucht); am Schlitten werden sie nach 18 Zeichen gekürzt.
+- Bei reduzierter Bewegung schaut der Schlitten immer in Flugrichtung und
+  ragt nicht mehr aus dem Bild.
+- Text bei der letzten Person: „Im Schlitten: nichts mehr, das ist das
+  letzte Geschenk“.
+
 ## [v35] – 2026-12-17
 
 ### Geändert (nach Prüfrunde 2)

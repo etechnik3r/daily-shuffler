@@ -4351,7 +4351,7 @@
         xmAllOpen: 'Alle {n} Geschenke ausgepackt',
         xmAllOpen1: 'Das Geschenk ist ausgepackt',
         xmSleigh: 'Im Schlitten',
-        xmSleighLast: 'leer, das ist das letzte Geschenk',
+        xmSleighLast: 'nichts mehr, das ist das letzte Geschenk',
         xmList: 'Geschenkliste',
         xmListWhen: 'Status',
         xmOpened: '✓ ausgepackt',
@@ -4491,7 +4491,7 @@
         xmAllOpen: 'All {n} gifts unwrapped',
         xmAllOpen1: 'The gift is unwrapped',
         xmSleigh: 'In the sleigh',
-        xmSleighLast: 'empty, this is the last gift',
+        xmSleighLast: 'nothing left, this is the last gift',
         xmList: 'Gift list',
         xmListWhen: 'Status',
         xmOpened: '✓ unwrapped',
@@ -9914,6 +9914,8 @@
       st.tagName = name;
       st.tagText.textContent = name;
       let size = 27;
+      st.tagText.removeAttribute('textLength');
+      st.tagText.removeAttribute('lengthAdjust');
       st.tagText.style.fontSize = size + 'px';
       let w = 0;
       const shown = st.tag.style.display;
@@ -9922,7 +9924,9 @@
       st.tag.style.display = shown;
       if (!w) w = name.length * size * 0.58;
       const maxW = 250;
-      if (w > maxW) { const was = size; size = Math.max(13, Math.floor(size * maxW / w)); st.tagText.style.fontSize = size + 'px'; w = w * size / was; }
+      if (w > maxW) { const was = size; size = Math.max(14, Math.floor(size * maxW / w)); st.tagText.style.fontSize = size + 'px'; w = w * size / was; }
+      // Very long names: squeeze the letters a little rather than run off the tag.
+      if (w > maxW) { st.tagText.setAttribute('textLength', String(maxW)); st.tagText.setAttribute('lengthAdjust', 'spacingAndGlyphs'); w = maxW; }
       const tw = Math.max(70, w + 40);
       st.tagW = tw;
       st.tagBg.setAttribute('x', (-tw / 2).toFixed(1));
@@ -9934,7 +9938,7 @@
     function xmSetCargoTag(st, name) {
       if (st.cargoName === name) return;
       st.cargoName = name;
-      st.cargoTagText.textContent = name || '';
+      st.cargoTagText.textContent = name && name.length > 18 ? name.slice(0, 17) + '…' : (name || '');
       let w = 0;
       const shown = st.cargoTag.style.display;
       st.cargoTag.style.display = '';
@@ -10106,7 +10110,11 @@
       if (sleigh) {
         const last = st.sleighPos || sleigh;
         const vx = sleigh.x - last.x, vy = sleigh.y - last.y;
-        if (Math.abs(vx) > 0.04) sl.flip = vx < 0 ? -1 : 1;
+        if (Math.abs(vx) + Math.abs(vy) > 25 || (reduced && !st.finished)) {
+          // A jump, not a flight: face along the route at this point.
+          const ahead = xmRoutePoint(st, p + 0.01), back = xmRoutePoint(st, p - 0.01);
+          sl.flip = ahead.x - back.x < 0 ? -1 : 1;
+        } else if (Math.abs(vx) > 0.04) sl.flip = vx < 0 ? -1 : 1;
         const target = Math.abs(vx) + Math.abs(vy) > 0.03 ? xmClamp(Math.atan2(vy, Math.abs(vx)) * 180 / Math.PI, -24, 24) : 0;
         sl.ang = reduced ? 0 : xmLerp(sl.ang, target, 0.12);
         sl.outer.style.display = '';
@@ -11020,7 +11028,10 @@
         // instead of scrolling down to the button below the gift list.
         target.focus({ preventScroll: true });
         const box = document.getElementById('xmasContainer');
-        if (box && box.getBoundingClientRect().top < 0 || box && box.getBoundingClientRect().top > window.innerHeight * 0.4) {
+        const stageEl = document.getElementById('xmSvg');
+        const top = box ? box.getBoundingClientRect().top : 0;
+        const stageBottom = stageEl ? stageEl.getBoundingClientRect().bottom : 0;
+        if (box && (top < -1 || (top > 1 && stageBottom > window.innerHeight))) {
           box.scrollIntoView({ block: 'start', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
         }
         return;
