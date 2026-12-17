@@ -10,6 +10,15 @@ den Cache-Namen und löst im laufenden Betrieb das „Neue Version verfügbar“
 aus. **Merkregel:** Bei jeder Änderung, die ausgeliefert wird, `CACHE_VERSION`
 hochzählen *und* hier einen Eintrag ergänzen.
 
+## [v38] – 2026-12-17
+
+### Neu
+- **Im Dezember startet die Bescherung:** Beim ersten Öffnen im Dezember
+  schaltet die App einmal auf die Weihnachts-Ansicht und merkt sich die
+  bisherige Ansicht. Wer im Dezember auf eine andere umstellt, behält sie.
+  Im Januar kommt die gemerkte Ansicht von selbst zurück, sofern noch die
+  Weihnachts-Ansicht eingestellt ist.
+
 ## [v37] – 2026-12-17
 
 ### Behoben (nach Prüfrunde 4)

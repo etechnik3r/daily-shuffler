@@ -4127,6 +4127,10 @@
     const STORAGE_KEY = 'dailyTeamNames';
     const TOTAL_TIME_KEY = 'dailyTotalTime';
     const VIEW_MODE_KEY = 'dailyViewMode';
+    // December default (see applyDecemberDefault): the year it was applied in,
+    // and the view that was set before.
+    const XMAS_AUTO_KEY = 'dailyXmasAutoYear';
+    const XMAS_BEFORE_KEY = 'dailyViewBeforeXmas';
     const VIEW_MODE_CLASSIC = 'classic';
     const VIEW_MODE_SLOT = 'slot';
     const VIEW_MODE_EV = 'ev';
@@ -11510,6 +11514,37 @@
      * Bootstraps the application state by pulling existing configuration from local storage.
      * Provides fallback to standard configuration in case of corrupted local data.
      */
+    /**
+     * December opens with the Christmas view (Bastian, 17.12.2026): once per
+     * year on the first visit in December, remembering the view used before.
+     * Whoever switches away in December keeps their choice; in January the
+     * remembered view comes back, unless someone picked another one meanwhile.
+     *
+     * @param {string} mode - The stored view.
+     * @returns {string} The view to start with.
+     */
+    function applyDecemberDefault(mode) {
+      try {
+        const now = new Date();
+        const year = String(now.getFullYear());
+        if (now.getMonth() === 11) {
+          if (localStorage.getItem(XMAS_AUTO_KEY) === year) return mode;
+          localStorage.setItem(XMAS_AUTO_KEY, year);
+          if (mode === VIEW_MODE_XMAS) return mode;
+          localStorage.setItem(XMAS_BEFORE_KEY, mode);
+          return VIEW_MODE_XMAS;
+        }
+        const before = localStorage.getItem(XMAS_BEFORE_KEY);
+        if (before !== null) {
+          localStorage.removeItem(XMAS_BEFORE_KEY);
+          if (mode === VIEW_MODE_XMAS && ALL_VIEW_MODES.indexOf(before) !== -1) return before;
+        }
+      } catch (e) {
+        /* blocked storage: simply keep the stored view */
+      }
+      return mode;
+    }
+
     function loadInitialConfig() {
       const storedNames = localStorage.getItem(STORAGE_KEY);
       
@@ -11554,6 +11589,7 @@
       } else {
         viewMode = VIEW_MODE_CLASSIC;
       }
+      viewMode = applyDecemberDefault(viewMode);
       setViewMode(viewMode);
     }
 
