@@ -3126,27 +3126,98 @@
       --xm-night: #0d1630;
       --xm-gold: #f6d36b;
     }
-    /* The picture carries the names, so on a shared meeting screen it gets
-       more room than the plain column of the other views. */
+    /* While a round runs the view has to fit on one screen: title and buttons
+       share a row, the pill above is dropped (the clock sits big in the head)
+       and the picture takes whatever height is left. */
+    body.view-xmas {
+      display: grid;
+      grid-template-columns: 1fr repeat(3, auto) 1fr;
+      justify-items: center;
+      align-items: center;
+      align-content: start;
+      box-sizing: border-box; /* padding counts, or the page is always too tall */
+      gap: 8px;
+      padding-top: 10px;
+      padding-bottom: 10px;
+      /* everything around the picture: toolbar, head, "next" strip, button */
+      --xm-chrome: 254px;
+      --xm-stage-w: max(260px, calc((100vh - var(--xm-chrome)) * 340 / 300));
+    }
+    @supports (height: 100dvh) {
+      body.view-xmas { --xm-stage-w: max(260px, calc((100dvh - var(--xm-chrome)) * 340 / 300)); }
+    }
+    body.view-xmas > * { grid-column: 1 / -1; }
+    body.view-xmas > h1 { font-size: 1.2em; margin: 0; }
+    body.view-xmas > #timerContainer { display: none; }
+    body.view-xmas > .control-buttons-container { display: contents; }
+    body.view-xmas > #shuffleButton,
+    body.view-xmas #editButton,
+    body.view-xmas #helpButton {
+      grid-column: auto;
+      width: auto;
+      margin: 0;
+      padding: 8px 12px;
+      font-size: 0.86em;
+      white-space: nowrap;
+    }
+    body.view-xmas > #shuffleButton { grid-column-start: 2; }
+    body.view-xmas > #xmasContainer { margin: 0; }
+    /* Small screens: the list may run below the fold, the button never does. */
+    body.view-xmas > #nextParticipantButton { position: sticky; bottom: 8px; z-index: 5; margin: 0; }
     @media (min-width: 900px) {
-      #xmasContainer { max-width: 620px; }
+      body.view-xmas { grid-template-columns: 1fr repeat(4, auto) 1fr; --xm-chrome: 238px; --xm-side-w: 320px; }
+      body.view-xmas > h1 { grid-column: 2; margin-right: 16px; }
+      body.view-xmas > #shuffleButton { grid-column-start: 3; }
+      /* Picture left, gift list right. */
+      #xmasContainer { width: auto; max-width: 100%; }
+      .xm-display { display: grid; grid-template-columns: min(var(--xm-stage-w), 900px, 100vw - var(--xm-side-w) - 60px) var(--xm-side-w); }
+      .xm-display > .line-head, .xm-display > .xm-next { grid-column: 1 / -1; }
+      .xm-side { position: relative; }
+      .xm-side-in { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: thin; }
     }
-    /* Low laptop windows: head and sky must fit on screen together. */
-    @media (min-width: 900px) and (max-height: 820px) {
-      #xmasContainer { max-width: 520px; }
+    @media (min-width: 1300px) and (min-height: 800px) {
+      body.view-xmas { --xm-chrome: 262px; --xm-side-w: 400px; }
+      .xm-display { font-size: 1.22em; }
     }
+    @media (min-width: 600px) and (max-width: 899px) {
+      #xmasContainer { max-width: 480px; }
+    }
+    .xm-side { background: var(--xm-night); }
     .xm-display { background: var(--xm-night); border-color: #ffffff; }
     /* Read from across the room: the head name may wrap instead of being cut. */
     .xm-display .line-head-name {
       font-size: 1.5em;
-      line-height: 1.08;
+      line-height: 1.2;
       white-space: normal;
       overflow-wrap: anywhere;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
     }
-    .xm-clock { font-size: 1.25em; padding: 3px 9px; }
+    /* The one clock of this view, readable from across the room. */
+    .xm-clock {
+      padding: 2px 14px 3px;
+      border-radius: 10px;
+      font-size: 2.5em;
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      background: rgba(8, 16, 42, 0.82);
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+    @media (max-width: 480px) {
+      body.view-xmas { column-gap: 5px; }
+      body.view-xmas > #shuffleButton,
+      body.view-xmas #editButton,
+      body.view-xmas #helpButton { padding: 8px 9px; font-size: 0.8em; }
+      .xm-clock { font-size: 1.85em; padding: 2px 10px 3px; }
+      .xm-display .line-head { gap: 8px; padding-left: 10px; padding-right: 10px; }
+      .xm-display .line-head-label { letter-spacing: 0.04em; white-space: nowrap; }
+    }
+    .xm-clock.is-soon { color: #ffd447; }
+    .xm-clock.is-low { color: #ff9d5c; }
+    .xm-clock.is-late { color: #ffffff; background: #d11f2a; }
+    .xm-display .line-head { padding-top: 7px; padding-bottom: 9px; }
     .xm-sleigh.is-home { opacity: 0.9; }
     .xm-list.is-compact .xm-row { padding: 3px 8px; margin-top: 3px; font-size: 0.86em; }
     .xm-next { background: #132049; }
@@ -3190,8 +3261,9 @@
     .xm-stage.is-late .xm-drop-ring, .xm-stage.is-late .xm-drop-arrow { stroke: #ff5a63; }
     .xm-nose { fill: #ff2b2b; }
     .xm-nose-glow { fill: #ff2b2b; opacity: 0.35; }
-    .xm-stage.is-late .xm-nose-glow { animation: xm-nose 0.5s steps(2, jump-none) infinite; opacity: 0.8; }
-    @keyframes xm-nose { 50% { opacity: 0.05; } }
+    .xm-stage.is-late .xm-nose-glow { animation: xm-nose 1.8s ease-in-out infinite; opacity: 0.8; }
+    @keyframes xm-nose { 50% { opacity: 0.2; } }
+    .xm-rein { fill: none; stroke: #6b4526; stroke-width: 0.9; }
     .xm-gift-shadow { fill: rgba(20, 35, 80, 0.28); }
     .xm-rope { stroke: #e9dcc0; stroke-width: 0.9; }
     .xm-cargo-tag rect { fill: rgba(8, 14, 34, 0.9); stroke: var(--xm-gold); stroke-width: 0.9; }
@@ -3275,8 +3347,8 @@
     }
     .xm-row.is-current .xm-name { font-weight: 900; }
     .xm-row.is-current .xm-eta { color: #9a6b00; }
-    .xm-stage.is-late ~ .xm-list .xm-row.is-current { border-color: #e0242f; }
-    .xm-stage.is-late ~ .xm-list .xm-row.is-current .xm-eta { color: #c41a24; }
+    .xm-stage.is-late ~ .xm-side .xm-row.is-current { border-color: #e0242f; }
+    .xm-stage.is-late ~ .xm-side .xm-row.is-current .xm-eta { color: #c41a24; }
     .xm-row.is-next { border-color: rgba(246, 211, 107, 0.55); border-style: dashed; }
     .xm-row.is-done { color: #93a0bf; background: #111a37; }
     .xm-row.is-done .xm-eta { color: #93a0bf; }
@@ -3907,8 +3979,7 @@
           <span id="xmHeadName" class="line-head-name"></span>
         </div>
         <div class="line-head-side">
-          <span id="xmCount" class="line-clock xm-clock"></span>
-          <span id="xmDelay" class="line-delay"></span>
+          <span id="xmCount" class="line-clock xm-clock" role="timer" aria-live="off"></span>
         </div>
       </div>
       <div class="vac-next xm-next" id="xmNext">
@@ -3926,11 +3997,13 @@
       <div class="xm-stage" id="xmStage">
         <svg id="xmSvg" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true"></svg>
       </div>
+      <div class="xm-side"><div class="xm-side-in">
       <div class="xm-list-head">
         <span data-i18n="xmList">Geschenkliste</span>
         <span data-i18n="xmListWhen">Status</span>
       </div>
       <ul class="xm-list" id="xmList"></ul>
+      </div></div>
     </div>
   </div>
 
@@ -4363,6 +4436,7 @@
         xmLate: '⏰ überzogen',
         xmIn: 'in {t}',
         xmInSleigh: 'als Nächstes · in {t}',
+        xmInSleighNow: 'als Nächstes · gleich',
         xmTimeUp: 'Zeit um!',
         pixLevel: 'Level {n} · {biome}',
         pixDone: 'Alle Level geschafft',
@@ -4458,7 +4532,7 @@
         helpTitle: 'So funktioniert es',
         helpIntro: 'Lege in Sekunden eine faire, zufällige Reihenfolge für die Wortbeiträge in deinem Daily fest – mit einem Timer, der die Zeit gleichmäßig auf alle verteilt.',
         helpUsageTitle: 'Auf einen Blick',
-        helpList: '<li><span class="help-ico">✅</span><div class="help-text"><b>Anwesenheit</b>Hake oben ab, wer heute dabei ist. Abgewählte Personen (Urlaub, krank) werden übersprungen.</div></li><li><span class="help-ico">🎲</span><div class="help-text"><b>Reihenfolge würfeln</b>Tippe auf „Würfeln": Die App erstellt eine zufällige Reihenfolge der aktiven Personen und startet den Timer.</div></li><li><span class="help-ico">⏱️</span><div class="help-text"><b>Timer</b>Die Gesamtdauer wird gleichmäßig aufgeteilt. Wird die Zeit knapp, färbt sich der Timer – erst gelb, dann rot.</div></li><li><span class="help-ico">👉</span><div class="help-text"><b>Weiter zur nächsten Person</b>Tippe auf „Nächster Teilnehmer" oder drücke die Leertaste.</div></li><li><span class="help-ico">↩️</span><div class="help-text"><b>Einen Schritt zurück</b>Strg oder Umschalt + Leertaste springt zur vorherigen Person.</div></li><li><span class="help-ico">🎰</span><div class="help-text"><b>Slotmaschinen-Ansicht</b>Lust auf Show? In den Einstellungen schaltest du auf die animierte Slotmaschine um.</div></li><li><span class="help-ico">🚗</span><div class="help-text"><b>Roadtrip-Ansicht</b>Ein E-Auto fährt die Daily-Strecke ab, die Batterie zeigt die Redezeit. Ist sie leer, kommt die Schildkröte.</div></li><li><span class="help-ico">🎡</span><div class="help-text"><b>Glücksrad-Ansicht</b>Ein buntes Rad mit allen Namen dreht sich und lost nacheinander aus, wer dran ist.</div></li><li><span class="help-ico">🃏</span><div class="help-text"><b>Kartenspiel-Ansicht</b>Für jeden Sprecher fliegt eine bunte Namenskarte auf den Stapel. Sonderkarten sorgen für Spaß – „Aussetzen" verschiebt jemanden ans Ende, der Rest ist nur Show.</div></li><li><span class="help-ico">🚉</span><div class="help-text"><b>Abfahrtstafel-Ansicht</b>Wie am Bahnhof: Pro Klick klappert eine Zeile durch und rastet auf dem nächsten Sprecher ein – die ganze Reihenfolge bleibt dabei sichtbar.</div></li><li><span class="help-ico">🚇</span><div class="help-text"><b>Linienplan-Ansicht</b>Die Reihenfolge als Strecke: Jede Person ist eine Haltestelle, der Zug fährt während der Redezeit zur nächsten. So sieht man immer, wie weit das Daily ist.</div></li><li><span class="help-ico">🤖</span><div class="help-text"><b>Saugroboter-Ansicht</b>Jede Person ist ein Raum im Büro – mal groß, mal klein, mit Schreibtischen, Sofas und Pflanzen. Der Roboter saugt den Raum in Bahnen ab und fährt dabei um die Möbel herum – so lange, wie die Person Redezeit hat – und rollt dann durch die Tür in den nächsten Raum. Oben zählen die gesaugten Quadratmeter mit; am Ende parkt er an der Ladestation.</div></li><li><span class="help-ico">👾</span><div class="help-text"><b>Pixel-Labyrinth-Ansicht</b>Jede Person ist ein Level in einer klötzchenhaften Pixelwelt – Wiese, Höhle, Wüste, Schneefeld … Der kleine Würfel-Mampfer hüpft durch die Gänge und futtert die Kristalle, so lange die Person Redezeit hat; am Ende springt er die Treppe hinunter ins nächste Level. Alle, die noch warten, laufen als bunte Schleimgeister mit Namensschild durchs Labyrinth – die nächste Person mit gelbem Schild. Sie dürfen ihm nahe kommen, drehen aber ab, bevor sie ihn berühren. Gegen Ende des Levels frisst er die pinke Power-Perle: Dann werden die Geister blau und verwundbar, und der Geist der Person, die als Nächstes dran ist, läuft ihm in die Arme und wird gefressen. Beim Wechsel beginnt einfach die nächste Welt. Ist die Zeit abgelaufen, werden die Geister rot, holen ihn am Ausgang ein – und er zerplatzt. Oben zeigt die Level-Kette, wo die Runde steht, unten die Level-Liste mit allen Namen und dem Countdown, wann du dran bist. Läuft die Zeit über, werden die Schleimlinge rot und nehmen die Verfolgung auf.</div></li><li><span class="help-ico">🎅</span><div class="help-text"><b>Weihnachts-Ansicht (Bescherung)</b>Jede Person ist ein Geschenk. Während jemand redet, fliegt der Weihnachtsmann mit dem Schlitten seine Route über den Nachthimmel; die Route füllt sich golden, so wie die Redezeit vergeht. Unter dem Schlitten baumelt schon das Geschenk der Person, die als Nächstes dran ist, mit Namensschild. Beim Wechsel lässt er es fallen: Es landet vorne im Schnee, der Deckel fliegt weg und das große Namensschild springt heraus. Ausgepackte Geschenke wandern unter den Baum. Ist die Zeit um, dreht der Schlitten ungeduldig Schleifen über der Bühne. Unten steht die Geschenkliste mit allen Namen und dem Countdown bis zu deinem Einsatz.</div></li><li><span class="help-ico">⏳</span><div class="help-text"><b>Fokus-Ansicht</b>Bewusst ruhig: ein großer Name und eine Sanduhr, die abläuft. Kein Bunt, keine Animation nebenbei.</div></li><li><span class="help-ico">🔊</span><div class="help-text"><b>Sounds</b>Jede Ansicht hat ihren eigenen Klang – Glücksrad-Klackern, Slotmaschine, Kartenwurf, Fallblatt-Tafel. In den Einstellungen einschaltbar, ab Werk aus.</div></li><li><span class="help-ico">🎨</span><div class="help-text"><b>Farbthema</b>In den Einstellungen wählst du einen Grundton – klassisch Blau, eine der Voreinstellungen oder eine eigene Farbe. Alle Flächen, Verläufe und Schatten werden daraus berechnet.</div></li><li><span class="help-ico">⚙️</span><div class="help-text"><b>Einstellungen</b>Namen, Dauer, Ansicht, Farbe und Sprache jederzeit anpassen. Mit <b>Esc</b> schließt du die Dialoge.</div></li>',
+        helpList: '<li><span class="help-ico">✅</span><div class="help-text"><b>Anwesenheit</b>Hake oben ab, wer heute dabei ist. Abgewählte Personen (Urlaub, krank) werden übersprungen.</div></li><li><span class="help-ico">🎲</span><div class="help-text"><b>Reihenfolge würfeln</b>Tippe auf „Würfeln": Die App erstellt eine zufällige Reihenfolge der aktiven Personen und startet den Timer.</div></li><li><span class="help-ico">⏱️</span><div class="help-text"><b>Timer</b>Die Gesamtdauer wird gleichmäßig aufgeteilt. Wird die Zeit knapp, färbt sich der Timer – erst gelb, dann rot.</div></li><li><span class="help-ico">👉</span><div class="help-text"><b>Weiter zur nächsten Person</b>Tippe auf „Nächster Teilnehmer" oder drücke die Leertaste.</div></li><li><span class="help-ico">↩️</span><div class="help-text"><b>Einen Schritt zurück</b>Strg oder Umschalt + Leertaste springt zur vorherigen Person.</div></li><li><span class="help-ico">🎰</span><div class="help-text"><b>Slotmaschinen-Ansicht</b>Lust auf Show? In den Einstellungen schaltest du auf die animierte Slotmaschine um.</div></li><li><span class="help-ico">🚗</span><div class="help-text"><b>Roadtrip-Ansicht</b>Ein E-Auto fährt die Daily-Strecke ab, die Batterie zeigt die Redezeit. Ist sie leer, kommt die Schildkröte.</div></li><li><span class="help-ico">🎡</span><div class="help-text"><b>Glücksrad-Ansicht</b>Ein buntes Rad mit allen Namen dreht sich und lost nacheinander aus, wer dran ist.</div></li><li><span class="help-ico">🃏</span><div class="help-text"><b>Kartenspiel-Ansicht</b>Für jeden Sprecher fliegt eine bunte Namenskarte auf den Stapel. Sonderkarten sorgen für Spaß – „Aussetzen" verschiebt jemanden ans Ende, der Rest ist nur Show.</div></li><li><span class="help-ico">🚉</span><div class="help-text"><b>Abfahrtstafel-Ansicht</b>Wie am Bahnhof: Pro Klick klappert eine Zeile durch und rastet auf dem nächsten Sprecher ein – die ganze Reihenfolge bleibt dabei sichtbar.</div></li><li><span class="help-ico">🚇</span><div class="help-text"><b>Linienplan-Ansicht</b>Die Reihenfolge als Strecke: Jede Person ist eine Haltestelle, der Zug fährt während der Redezeit zur nächsten. So sieht man immer, wie weit das Daily ist.</div></li><li><span class="help-ico">🤖</span><div class="help-text"><b>Saugroboter-Ansicht</b>Jede Person ist ein Raum im Büro – mal groß, mal klein, mit Schreibtischen, Sofas und Pflanzen. Der Roboter saugt den Raum in Bahnen ab und fährt dabei um die Möbel herum – so lange, wie die Person Redezeit hat – und rollt dann durch die Tür in den nächsten Raum. Oben zählen die gesaugten Quadratmeter mit; am Ende parkt er an der Ladestation.</div></li><li><span class="help-ico">👾</span><div class="help-text"><b>Pixel-Labyrinth-Ansicht</b>Jede Person ist ein Level in einer klötzchenhaften Pixelwelt – Wiese, Höhle, Wüste, Schneefeld … Der kleine Würfel-Mampfer hüpft durch die Gänge und futtert die Kristalle, so lange die Person Redezeit hat; am Ende springt er die Treppe hinunter ins nächste Level. Alle, die noch warten, laufen als bunte Schleimgeister mit Namensschild durchs Labyrinth – die nächste Person mit gelbem Schild. Sie dürfen ihm nahe kommen, drehen aber ab, bevor sie ihn berühren. Gegen Ende des Levels frisst er die pinke Power-Perle: Dann werden die Geister blau und verwundbar, und der Geist der Person, die als Nächstes dran ist, läuft ihm in die Arme und wird gefressen. Beim Wechsel beginnt einfach die nächste Welt. Ist die Zeit abgelaufen, werden die Geister rot, holen ihn am Ausgang ein – und er zerplatzt. Oben zeigt die Level-Kette, wo die Runde steht, unten die Level-Liste mit allen Namen und dem Countdown, wann du dran bist. Läuft die Zeit über, werden die Schleimlinge rot und nehmen die Verfolgung auf.</div></li><li><span class="help-ico">🎅</span><div class="help-text"><b>Weihnachts-Ansicht (Bescherung)</b>Jede Person ist ein Geschenk. Während jemand redet, fliegt der Weihnachtsmann mit dem Schlitten seine Route über den Nachthimmel; die Route füllt sich golden, so wie die Redezeit vergeht. Unter dem Schlitten baumelt schon das Geschenk der Person, die als Nächstes dran ist, mit Namensschild. Beim Wechsel lässt er es fallen: Es landet vorne im Schnee, der Deckel fliegt weg und das große Namensschild springt heraus. Ausgepackte Geschenke wandern unter den Baum. Ist die Zeit um, wartet der Schlitten schwebend über der Bühne und die große Uhr zählt rot weiter. Daneben (auf dem Handy darunter) steht die Geschenkliste mit allen Namen und dem Countdown bis zu deinem Einsatz.</div></li><li><span class="help-ico">⏳</span><div class="help-text"><b>Fokus-Ansicht</b>Bewusst ruhig: ein großer Name und eine Sanduhr, die abläuft. Kein Bunt, keine Animation nebenbei.</div></li><li><span class="help-ico">🔊</span><div class="help-text"><b>Sounds</b>Jede Ansicht hat ihren eigenen Klang – Glücksrad-Klackern, Slotmaschine, Kartenwurf, Fallblatt-Tafel. In den Einstellungen einschaltbar, ab Werk aus.</div></li><li><span class="help-ico">🎨</span><div class="help-text"><b>Farbthema</b>In den Einstellungen wählst du einen Grundton – klassisch Blau, eine der Voreinstellungen oder eine eigene Farbe. Alle Flächen, Verläufe und Schatten werden daraus berechnet.</div></li><li><span class="help-ico">⚙️</span><div class="help-text"><b>Einstellungen</b>Namen, Dauer, Ansicht, Farbe und Sprache jederzeit anpassen. Mit <b>Esc</b> schließt du die Dialoge.</div></li>',
         alertPickOne: 'Bitte wähle mindestens einen Teilnehmer aus!',
         alertError: 'Ein Fehler ist aufgetreten: {msg}\nBitte Seite neu laden oder Cache leeren.',
         errorNotice: 'Es ist ein Fehler aufgetreten ({msg}) – das Daily läuft weiter.',
@@ -4503,6 +4577,7 @@
         xmLate: '⏰ overtime',
         xmIn: 'in {t}',
         xmInSleigh: 'next · in {t}',
+        xmInSleighNow: 'next · any moment',
         xmTimeUp: "Time's up!",
         pixLevel: 'Level {n} · {biome}',
         pixDone: 'All levels cleared',
@@ -4598,7 +4673,7 @@
         helpTitle: 'How it works',
         helpIntro: 'Set a fair, random speaking order for your daily in seconds – with a timer that splits the time evenly across everyone.',
         helpUsageTitle: 'At a glance',
-        helpList: '<li><span class="help-ico">✅</span><div class="help-text"><b>Attendance</b>Tick who is in today. Unticked people (vacation, sick) are skipped.</div></li><li><span class="help-ico">🎲</span><div class="help-text"><b>Roll the order</b>Tap “Roll” and the app builds a random order of the active people and starts the timer.</div></li><li><span class="help-ico">⏱️</span><div class="help-text"><b>Timer</b>The total time is split evenly. As it runs low the timer changes colour – yellow, then red.</div></li><li><span class="help-ico">👉</span><div class="help-text"><b>Next person</b>Tap “Next participant” or press the spacebar.</div></li><li><span class="help-ico">↩️</span><div class="help-text"><b>Step back</b>Ctrl or Shift + Space jumps to the previous person.</div></li><li><span class="help-ico">🎰</span><div class="help-text"><b>Slot machine view</b>Want a bit of show? Switch to the animated slot machine in the settings.</div></li><li><span class="help-ico">🚗</span><div class="help-text"><b>Roadtrip view</b>An EV drives the daily route while the battery shows the speaking time. When it is empty, the turtle appears.</div></li><li><span class="help-ico">🎡</span><div class="help-text"><b>Wheel of fortune view</b>A colourful wheel with every name spins and draws who is up next, one by one.</div></li><li><span class="help-ico">🃏</span><div class="help-text"><b>Card game view</b>A colourful name card is thrown onto the pile for each speaker. Special cards add fun – “Skip” moves someone to the end, the rest are just for show.</div></li><li><span class="help-ico">🚉</span><div class="help-text"><b>Departure board view</b>Like a railway station: each click sends a row clattering until it settles on the next speaker – with the whole running order staying on screen.</div></li><li><span class="help-ico">🚇</span><div class="help-text"><b>Line map view</b>The running order as a route: every person is a stop and the train travels to the next one while they speak, so you can always see how far along the daily is.</div></li><li><span class="help-ico">🤖</span><div class="help-text"><b>Robot vacuum view</b>Every person is a room in the office – big or small, with desks, sofas and plants. The robot vacuums the room in lanes and drives around the furniture for as long as that person has speaking time, then rolls through the door into the next room. The cleaned square metres count up at the top; in the end it parks at the charging dock.</div></li><li><span class="help-ico">👾</span><div class="help-text"><b>Pixel maze view</b>Every person is one level of a blocky pixel world – meadow, cave, desert, snowfield … The little cube muncher hops through the corridors and gobbles the crystals for as long as that person has speaking time, then jumps down the stairs into the next level. Everyone still waiting roams the maze as a colourful slime ghost with a name tag – the person up next in yellow. They may come close, but turn away before they touch him. Late in the level he eats the pink power pearl: the ghosts turn blue and vulnerable, and the ghost of whoever is up next runs into him and gets gobbled. On hand-over the next world simply starts. When the time is up, the ghosts turn red, catch him at the exit – and he bursts. The level chain on top shows where the round stands, the level list below keeps every name with a countdown to your turn. In overtime the slimes turn red and give chase.</div></li><li><span class="help-ico">🎅</span><div class="help-text"><b>Christmas view (gift drop)</b>Every person is a gift. While someone speaks, Santa flies his sleigh along a route across the night sky; the route fills up in gold as the speaking time runs. Dangling below the sleigh is already the gift of whoever is up next, with a name tag. On hand-over he drops it: it lands in the snow up front, the lid flies off and the big name tag springs out. Unwrapped gifts move under the tree. When the time is up, the sleigh loops impatiently above the stage. The gift list below keeps every name with a countdown to your turn.</div></li><li><span class="help-ico">⏳</span><div class="help-text"><b>Focus view</b>Deliberately quiet: one large name and an hourglass running out. No colour, no side show.</div></li><li><span class="help-ico">🔊</span><div class="help-text"><b>Sounds</b>Every view has its own voice – the wheel’s clatter, the slot machine, cards landing, the departure board. Switch it on in the settings; it ships off.</div></li><li><span class="help-ico">🎨</span><div class="help-text"><b>Colour theme</b>Pick a base colour in the settings – classic blue, one of the presets, or your own. Every surface, gradient and shadow is derived from it.</div></li><li><span class="help-ico">⚙️</span><div class="help-text"><b>Settings</b>Adjust names, duration, view, colour and language anytime. Press <b>Esc</b> to close the dialogs.</div></li>',
+        helpList: '<li><span class="help-ico">✅</span><div class="help-text"><b>Attendance</b>Tick who is in today. Unticked people (vacation, sick) are skipped.</div></li><li><span class="help-ico">🎲</span><div class="help-text"><b>Roll the order</b>Tap “Roll” and the app builds a random order of the active people and starts the timer.</div></li><li><span class="help-ico">⏱️</span><div class="help-text"><b>Timer</b>The total time is split evenly. As it runs low the timer changes colour – yellow, then red.</div></li><li><span class="help-ico">👉</span><div class="help-text"><b>Next person</b>Tap “Next participant” or press the spacebar.</div></li><li><span class="help-ico">↩️</span><div class="help-text"><b>Step back</b>Ctrl or Shift + Space jumps to the previous person.</div></li><li><span class="help-ico">🎰</span><div class="help-text"><b>Slot machine view</b>Want a bit of show? Switch to the animated slot machine in the settings.</div></li><li><span class="help-ico">🚗</span><div class="help-text"><b>Roadtrip view</b>An EV drives the daily route while the battery shows the speaking time. When it is empty, the turtle appears.</div></li><li><span class="help-ico">🎡</span><div class="help-text"><b>Wheel of fortune view</b>A colourful wheel with every name spins and draws who is up next, one by one.</div></li><li><span class="help-ico">🃏</span><div class="help-text"><b>Card game view</b>A colourful name card is thrown onto the pile for each speaker. Special cards add fun – “Skip” moves someone to the end, the rest are just for show.</div></li><li><span class="help-ico">🚉</span><div class="help-text"><b>Departure board view</b>Like a railway station: each click sends a row clattering until it settles on the next speaker – with the whole running order staying on screen.</div></li><li><span class="help-ico">🚇</span><div class="help-text"><b>Line map view</b>The running order as a route: every person is a stop and the train travels to the next one while they speak, so you can always see how far along the daily is.</div></li><li><span class="help-ico">🤖</span><div class="help-text"><b>Robot vacuum view</b>Every person is a room in the office – big or small, with desks, sofas and plants. The robot vacuums the room in lanes and drives around the furniture for as long as that person has speaking time, then rolls through the door into the next room. The cleaned square metres count up at the top; in the end it parks at the charging dock.</div></li><li><span class="help-ico">👾</span><div class="help-text"><b>Pixel maze view</b>Every person is one level of a blocky pixel world – meadow, cave, desert, snowfield … The little cube muncher hops through the corridors and gobbles the crystals for as long as that person has speaking time, then jumps down the stairs into the next level. Everyone still waiting roams the maze as a colourful slime ghost with a name tag – the person up next in yellow. They may come close, but turn away before they touch him. Late in the level he eats the pink power pearl: the ghosts turn blue and vulnerable, and the ghost of whoever is up next runs into him and gets gobbled. On hand-over the next world simply starts. When the time is up, the ghosts turn red, catch him at the exit – and he bursts. The level chain on top shows where the round stands, the level list below keeps every name with a countdown to your turn. In overtime the slimes turn red and give chase.</div></li><li><span class="help-ico">🎅</span><div class="help-text"><b>Christmas view (gift drop)</b>Every person is a gift. While someone speaks, Santa flies his sleigh along a route across the night sky; the route fills up in gold as the speaking time runs. Dangling below the sleigh is already the gift of whoever is up next, with a name tag. On hand-over he drops it: it lands in the snow up front, the lid flies off and the big name tag springs out. Unwrapped gifts move under the tree. When the time is up, the sleigh hovers above the stage and the big clock counts on in red. The gift list next to it (below on phones) keeps every name with a countdown to your turn.</div></li><li><span class="help-ico">⏳</span><div class="help-text"><b>Focus view</b>Deliberately quiet: one large name and an hourglass running out. No colour, no side show.</div></li><li><span class="help-ico">🔊</span><div class="help-text"><b>Sounds</b>Every view has its own voice – the wheel’s clatter, the slot machine, cards landing, the departure board. Switch it on in the settings; it ships off.</div></li><li><span class="help-ico">🎨</span><div class="help-text"><b>Colour theme</b>Pick a base colour in the settings – classic blue, one of the presets, or your own. Every surface, gradient and shadow is derived from it.</div></li><li><span class="help-ico">⚙️</span><div class="help-text"><b>Settings</b>Adjust names, duration, view, colour and language anytime. Press <b>Esc</b> to close the dialogs.</div></li>',
         alertPickOne: 'Please select at least one participant!',
         alertError: 'An error occurred: {msg}\nPlease reload the page or clear the cache.',
         errorNotice: 'Something went wrong ({msg}) – the daily keeps running.',
@@ -9585,14 +9660,21 @@
     // tag springs out. Unwrapped gifts end up under the tree.
 
     const XM = { W: 340, H: 300 };
-    // The route ends right above the stage, so the drop point needs no extra
-    // explanation: what falls from there lands where the name appears.
-    const XM_ROUTE = 'M 48 110 C 86 54, 192 34, 256 58 S 292 118, 196 116';
+    // The flight is one coherent lap: in from the left, over the tree, past the
+    // moon, round the bend towards the viewer and back to the stage, then on to
+    // the left and out. The high part of the lap is the far one (drawn smaller).
+    // It ends right above the stage: what falls there lands where the name shows.
     const XM_STAGE = { x: 196, y: 286, s: 1.5 };
-    const XM_DROP = { x: 196, y: 116 };
-    const XM_EXIT = { x: 400, y: 14 };
-    const XM_ENTRY = { x: -80, y: 120 };
+    const XM_DROP = { x: 196, y: 106 };
     const XM_MOON = { x: 262, y: 54 };
+    const XM_ENTRY = 'M -130 150 C -76 150, 0 138, 46 104';
+    const XM_ROUTE = 'M 46 104 C 92 70, 150 38, 222 38 C 322 38, 330 106, 240 106 L 196 106';
+    const XM_EXIT = 'M 196 106 C 130 106, 40 92, -140 20';
+    const XM_INTRO = 'M 440 72 C 370 82, 290 106, 196 106';
+    const XM_HOME = 'M 196 106 C 126 106, 92 94, 100 64 C 108 34, 180 48, 250 58';
+    const XM_HOME_LEAD = 'M 250 58 C 290 63, 320 64, 360 64';
+    // Sleigh and reindeer trail each other on the path like a train.
+    const XM_TEAM = [0, 42, 70];
     const XM_CARGO_S = 0.55;
     const XM_SLEIGH_S = 0.92;
     // Wrapping paper per colleague: fixed festive colours (like the wheel and
@@ -9709,17 +9791,17 @@
       svgEl('path', { d: 'M0 236 Q 90 214 180 226 T 340 222', fill: 'none', stroke: '#ffffff', 'stroke-width': 1.5, opacity: 0.8 }, svg);
 
       // Flight route: dashed ahead, glowing behind the sleigh.
-      const route = svgEl('path', { d: XM_ROUTE, class: 'xm-route', fill: 'none' }, svg);
+      svgEl('path', { d: XM_ROUTE, class: 'xm-route', fill: 'none' }, svg);
       st.progressEl = svgEl('path', { d: XM_ROUTE, class: 'xm-progress', fill: 'none', pathLength: 1000, 'stroke-dasharray': '0 1000' }, svg);
       st.dropMark = svgEl('g', { class: 'xm-drop', transform: 'translate(' + XM_DROP.x + ' ' + XM_DROP.y + ')' }, svg);
       svgEl('circle', { class: 'xm-drop-ring', r: 9 }, st.dropMark);
       svgEl('path', { d: 'M-4 14 L0 19 L4 14', class: 'xm-drop-arrow' }, st.dropMark);
-      st.routeLen = route.getTotalLength ? route.getTotalLength() : 0;
-      st.lut = [];
-      for (let i = 0; i <= 200; i++) {
-        const pt = st.routeLen ? route.getPointAtLength(st.routeLen * i / 200) : { x: 14 + i, y: 92 };
-        st.lut.push({ x: pt.x, y: pt.y });
-      }
+      const entry = xmSamplePath(XM_ENTRY), lap = xmSamplePath(XM_ROUTE), exit = xmSamplePath(XM_EXIT);
+      st.lap = { pts: entry.concat(lap, exit), start: entry.length, end: entry.length + lap.length };
+      const intro = xmSamplePath(XM_INTRO);
+      st.introPath = { pts: intro.concat(exit), start: 0, end: intro.length };
+      st.homePts = xmSamplePath(XM_HOME);
+      st.homeLead = xmSamplePath(XM_HOME_LEAD);
 
       // The tree, with lights and a star that lights up at the end.
       const tree = svgEl('g', { transform: 'translate(66 0)' }, svg);
@@ -9795,16 +9877,19 @@
       st.bannerSub = svgEl('text', { class: 'xm-banner-sub', x: 0, y: 15 }, st.banner);
     }
 
-    /** Santa, the sleigh and two reindeer, facing right. */
+    /**
+     * Santa in the sleigh and two reindeer, each its own group facing right, so
+     * the team can bend round a curve one after the other.
+     */
     function xmBuildSleigh(svg) {
       const outer = svgEl('g', { class: 'xm-sleigh' }, svg);
-      const g = svgEl('g', {}, outer);
       const legs = [];
-      [70, 42].forEach((ox, idx) => {
-        const deer = svgEl('g', {}, g);
-        [[ox + 6, 0], [ox + 4, 1.4], [ox - 6, 2.1], [ox - 7.5, 3.5]].forEach(([lx, ph]) => {
-          const leg = svgEl('path', { d: 'M' + lx + ' -10 l0 9', stroke: '#6e4420', 'stroke-width': 2, 'stroke-linecap': 'round', fill: 'none' }, deer);
-          legs.push({ el: leg, x: lx, ph });
+      const ox = 0;
+      const deers = [0, 1].map(idx => {
+        const deer = svgEl('g', {}, outer);
+        [[6, 0], [4, 0.7], [-6, 2.6], [-7.5, 3.3]].forEach(([lx, ph]) => {
+          const leg = svgEl('path', { d: 'M' + lx + ' -10 l0 9', stroke: '#6e4420', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', fill: 'none' }, deer);
+          legs.push({ el: leg, x: lx, ph: ph + idx * 1.3 });
         });
         svgEl('ellipse', { cx: ox, cy: -12, rx: 10, ry: 4.8, fill: '#8b5a2b' }, deer);
         svgEl('ellipse', { cx: ox + 1, cy: -10, rx: 7, ry: 2.2, fill: '#b07d4a' }, deer);
@@ -9822,8 +9907,10 @@
         } else {
           svgEl('circle', { cx: ox + 18.2, cy: -22, r: 1.4, fill: '#2a1a0d' }, deer);
         }
+        return deer;
       });
-      svgEl('path', { d: 'M16 -8 L34 -12 M52 -13 L62 -13 M8 -12 Q30 -22 56 -16', stroke: '#5b3a1e', 'stroke-width': 0.9, fill: 'none' }, g);
+      const reins = svgEl('path', { class: 'xm-rein' }, outer);
+      const g = svgEl('g', {}, outer);
       svgEl('path', { d: 'M-30 6 L10 6 Q18 6 19 -1', stroke: '#f2c94c', 'stroke-width': 2.2, 'stroke-linecap': 'round', fill: 'none' }, g);
       svgEl('path', { d: 'M-20 0 L-20 6 M4 0 L4 6', stroke: '#f2c94c', 'stroke-width': 1.6 }, g);
       svgEl('ellipse', { cx: -24, cy: -17, rx: 7.5, ry: 8.5, fill: '#8a5a2e' }, g);
@@ -9845,7 +9932,9 @@
       svgEl('path', { d: 'M-32 -16 Q-34 -2 -24 0 L10 0 Q16 0 16 -6 L16 -10 L6 -10 Q4 -4 -2 -4 L-22 -4 Q-27 -8 -26 -16 Z', fill: '#c8102e', stroke: '#8f0c21', 'stroke-width': 1 }, g);
       svgEl('path', { d: 'M-27 -2 L12 -2', stroke: '#f2c94c', 'stroke-width': 1.1 }, g);
       svgEl('circle', { cx: -29, cy: -16, r: 2.2, fill: '#f2c94c' }, g);
-      return { outer, g, legs, flip: 1, ang: 0 };
+      // segs[0] is the sleigh, then the reindeer from back to front.
+      const segs = [g, deers[1], deers[0]].map(el => ({ el, x: 0, y: 0, s: 1, fx: null, ang: 0 }));
+      return { outer, segs, legs, reins, gait: 0, speed: 0, lastS: null, lastPath: null };
     }
 
     /** One gift: box and lid, both at their own origin (bottom centre). */
@@ -9870,11 +9959,88 @@
       return { g, body, lid, inside, key: '', lidKey: '', layer: null };
     }
 
-    /** Where the sleigh is at speaking progress u (0..1) along the route. */
-    function xmRoutePoint(st, u) {
-      const f = xmClamp(u, 0, 1) * (st.lut.length - 1);
-      const i = Math.floor(f), a = st.lut[i], b = st.lut[Math.min(st.lut.length - 1, i + 1)];
+    /** An SVG path as points one unit apart, so an index is a distance. */
+    function xmSamplePath(d) {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      el.setAttribute('d', d);
+      const len = el.getTotalLength(), n = Math.max(1, Math.round(len)), pts = [];
+      for (let i = 0; i < n; i++) { const q = el.getPointAtLength(len * i / n); pts.push({ x: q.x, y: q.y }); }
+      return pts;
+    }
+
+    function xmPointAt(pts, s) {
+      const f = xmClamp(s, 0, pts.length - 1), i = Math.floor(f);
+      const a = pts[i], b = pts[Math.min(pts.length - 1, i + 1)];
       return { x: xmLerp(a.x, b.x, f - i), y: xmLerp(a.y, b.y, f - i) };
+    }
+
+    /** Far (high up) is smaller than near: the lap is a circle seen at an angle. */
+    const xmDepth = y => xmLerp(0.8, 1, xmClamp((y - 38) / 68, 0, 1));
+
+    /**
+     * Puts sleigh and reindeer on the path, every one at its own distance and
+     * with its own heading. In the bend each of them turns in the plane of the
+     * lap: it gets shorter towards the viewer and comes round to the other side.
+     *
+     * @param {object} sl - The team from xmBuildSleigh().
+     * @param {Array} pts - Path points, one unit apart.
+     * @param {number} s - Distance of the sleigh along the path.
+     * @param {number} [size] - Fixed size instead of the depth scale.
+     * @param {number} dt - Seconds since the last frame; 0 snaps into place.
+     */
+    function xmPlaceTeam(sl, pts, s, size, dt, clock) {
+      const jump = sl.lastS === null || sl.lastPath !== pts;
+      const v = jump || dt <= 0 ? 0 : Math.abs(s - sl.lastS) / dt;
+      sl.speed = jump ? 0 : xmLerp(sl.speed, v, Math.min(1, dt * 8));
+      sl.lastS = s; sl.lastPath = pts;
+      const size0 = size || xmDepth(xmPointAt(pts, s).y);
+      sl.segs.forEach((seg, i) => {
+        const at = s + XM_TEAM[i] * XM_SLEIGH_S * size0;
+        const p = xmPointAt(pts, at), a = xmPointAt(pts, at - 5), b = xmPointAt(pts, at + 5);
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const c = dx / (Math.hypot(dx, dy * 1.7) || 1);
+        // Never paper-thin at rest; the change of side itself passes quickly.
+        const side = Math.abs(c) < 0.1 && seg.side ? seg.side : (c < 0 ? -1 : 1);
+        seg.side = side;
+        const fx = side * Math.max(0.55, Math.abs(c));
+        const lean = xmClamp(Math.atan2(dy, Math.abs(dx) + 4) * 26, -15, 15) * Math.abs(c);
+        const k = dt <= 0 || seg.fx === null ? 1 : 1 - Math.exp(-dt * (5 + sl.speed * 0.06));
+        seg.turn = xmLerp(seg.fx === null ? fx : seg.turn, fx, k);
+        seg.fx = (seg.turn < 0 ? -1 : 1) * Math.max(0.32, Math.abs(seg.turn));
+        seg.ang = xmLerp(seg.ang, lean, k);
+        seg.s = XM_SLEIGH_S * (size || xmDepth(p.y));
+        seg.x = p.x;
+        seg.y = p.y + (dt > 0 ? Math.sin(clock * 1.7 - i * 0.9) * 1.1 * seg.s : 0);
+        seg.el.setAttribute('transform', 'translate(' + seg.x.toFixed(2) + ' ' + seg.y.toFixed(2) + ') scale(' + (seg.s * seg.fx).toFixed(3) + ' ' + seg.s.toFixed(3) + ') rotate(' + seg.ang.toFixed(1) + ')');
+      });
+      // Reins, tied to wherever the three of them are right now.
+      const tie = (seg, x, y) => {
+        const r = seg.ang * Math.PI / 180, cs = Math.cos(r), sn = Math.sin(r);
+        return { x: seg.x + (x * cs - y * sn) * seg.s * seg.fx, y: seg.y + (x * sn + y * cs) * seg.s };
+      };
+      const line = (a, b, sag) => 'M' + a.x.toFixed(1) + ' ' + a.y.toFixed(1) + ' Q' + ((a.x + b.x) / 2).toFixed(1) + ' ' + ((a.y + b.y) / 2 + sag).toFixed(1) + ' ' + b.x.toFixed(1) + ' ' + b.y.toFixed(1);
+      const [sg, d2, d1] = sl.segs;
+      sl.reins.setAttribute('d', [
+        line(tie(sg, 15, -8), tie(d2, -8, -11), 1), line(tie(sg, 8.6, -12.4), tie(d2, 5, -16), 2),
+        line(tie(d2, 4, -12), tie(d1, -8, -11), 1), line(tie(d2, 5, -16), tie(d1, 5, -16), 2)
+      ].join(' '));
+      if (dt > 0) {
+        // Canter: a calm tread while hovering, faster the faster they fly.
+        sl.gait += dt * (4 + Math.min(10, sl.speed * 0.05));
+        sl.legs.forEach(L => {
+          const th = Math.sin(sl.gait + L.ph) * 0.55, sh = th - 0.25 - 0.55 * Math.max(0, Math.cos(sl.gait + L.ph));
+          const kx = L.x + Math.sin(th) * 4.6, ky = -10 + Math.cos(th) * 4.6;
+          L.el.setAttribute('d', 'M' + L.x + ' -10 L' + kx.toFixed(2) + ' ' + ky.toFixed(2) + ' L' + (kx + Math.sin(sh) * 4.6).toFixed(2) + ' ' + (ky + Math.cos(sh) * 4.6).toFixed(2));
+        });
+      }
+    }
+
+    /** The way home: rest of the lap, a turn over the tree, on to the moon. */
+    function xmBuildHome(st) {
+      const s = st.sleighS;
+      const rest = s !== null && s < st.lap.end ? st.lap.pts.slice(Math.max(0, Math.floor(s)), st.lap.end) : [];
+      const way = rest.concat(st.homePts);
+      st.home = { pts: way.concat(st.homeLead), end: way.length };
     }
 
     function xmSetGift(st, k, pose, open, layer) {
@@ -9969,23 +10135,27 @@
 
     /** Starts the hand-over: fly to the drop point, release, unwrap. */
     function xmStartDrop(st, newCur, prevCur, intro) {
-      const from = intro ? XM_ENTRY : (st.sleighPos || XM_DROP);
-      const dist = Math.hypot(from.x - XM_DROP.x, from.y - XM_DROP.y);
-      const d1 = intro ? 1.1 : xmClamp(dist / 260, 0.25, 0.7);
+      const lap = st.lap;
+      const path = intro ? st.introPath : lap;
+      // Pressed again while the sleigh is already leaving: next one from the left.
+      const from = intro ? 0 : (st.sleighS !== null && st.sleighS <= lap.end ? st.sleighS : 0);
+      const d1 = intro ? 1.2 : xmClamp((path.end - from) / 330, 0.2, 1.3);
       const rel = d1 + 0.15;
       const land = rel + 0.6;
       const open = land + 0.2;
       st.anim = {
-        type: 'drop', t0: performance.now(), from, cur: newCur, prev: prevCur,
-        d1, rel, land, open, tag: open + 0.12, re: rel + 0.95, end: Math.max(open + 1.0, rel + 1.95),
-        landed: false, opened: false, prevFrom: st.stagePose
+        type: 'drop', t0: performance.now(), path, from, cur: newCur, prev: prevCur,
+        d1, rel, land, open, tag: open + 0.12, re: rel + 1.25, end: Math.max(open + 1.0, rel + 2.75),
+        landed: false, opened: false
       };
       st.tag.style.display = 'none';
       if (newCur >= 0 && newCur < st.names.length) xmSetTag(st, st.names[newCur]);
     }
 
     function xmStartFinale(st) {
-      st.anim = { type: 'finale', t0: performance.now(), from: st.sleighPos || XM_DROP, prev: st.names.length - 1, end: 3.6, lit: false };
+      xmBuildHome(st);
+      const fly = xmClamp(st.home.end / 110, 2.6, 4.2);
+      st.anim = { type: 'finale', t0: performance.now(), fly, prev: st.names.length - 1, end: fly + 0.4, lit: false };
       st.tag.style.display = 'none';
     }
 
@@ -10019,16 +10189,14 @@
       if (st.finished) p = 1;
       st.progressEl.setAttribute('stroke-dasharray', (p * 1000).toFixed(1) + ' 1000');
 
-      // Where the sleigh would be without a hand-over going on.
-      let flight = xmRoutePoint(st, p);
-      if (late && !reduced) {
-        // Time is up: loop the loop above the stage, waiting to drop.
-        flight = { x: XM_DROP.x + Math.sin(st.clock * 1.6) * 30, y: XM_DROP.y - 10 + Math.sin(st.clock * 3.2) * 9 };
-      }
-      // After the last gift the sleigh rests as a small silhouette on the moon.
-      let sleigh = st.finished ? { x: XM_MOON.x, y: XM_MOON.y + (reduced ? 0 : Math.sin(st.clock * 1.4) * 1.5) } : flight;
-      let sleighScale = st.finished ? XM_SLEIGH_S * 0.42 : XM_SLEIGH_S;
-      let sleighOpacity = 1;
+      // Where the sleigh would be without a hand-over going on. Once the time
+      // is up that is the end of the route: it hovers there, ready to drop.
+      const lap = st.lap;
+      const flightS = xmLerp(lap.start, lap.end, p);
+      if (st.finished && !st.home) xmBuildHome(st);
+      let path = st.finished ? st.home.pts : lap.pts;
+      let along = st.finished ? st.home.end : flightS;
+      let size = st.finished ? 0.42 : 0; // on the moon: a small silhouette
       let cargoIdx = !st.finished && cur + 1 < n ? cur + 1 : -1;
       let cargoPose = null;
       let stageOpen = 1;
@@ -10051,12 +10219,9 @@
               prevPose = { x: xmLerp(XM_STAGE.x, to.x, e), y: xmLerp(XM_STAGE.y, to.y, e) - Math.sin(Math.PI * e) * 34, s: xmLerp(XM_STAGE.s, to.s, e), r: Math.sin(Math.PI * e) * -14 };
             }
           }
-          const dropPos = { x: XM_DROP.x, y: XM_DROP.y };
-          if (a < A.d1) sleigh = { x: xmLerp(A.from.x, dropPos.x, xmEaseInOut(a / A.d1)), y: xmLerp(A.from.y, dropPos.y, xmEaseInOut(a / A.d1)) };
-          else if (a < A.rel + 0.1) sleigh = { x: dropPos.x, y: dropPos.y + Math.sin((a - A.d1) * 9) * 1.5 };
-          else if (a < A.rel + 0.85) { const u = xmEaseIn((a - A.rel - 0.1) / 0.75); sleigh = { x: xmLerp(dropPos.x, XM_EXIT.x, u), y: xmLerp(dropPos.y, XM_EXIT.y, u) }; }
-          else if (a < A.re) sleigh = null;
-          else if (a < A.re + 1.0) { const u = xmEaseOut((a - A.re) / 1.0); sleigh = { x: xmLerp(XM_ENTRY.x, flight.x, u), y: xmLerp(XM_ENTRY.y, flight.y, u) }; }
+          if (a < A.rel + 0.25) { path = A.path.pts; along = xmLerp(A.from, A.path.end, xmEaseInOut(Math.min(1, a / A.d1))); }
+          else if (a < A.re) along = xmLerp(lap.end, lap.pts.length - 1, Math.pow((a - A.rel - 0.25) / (A.re - A.rel - 0.25), 2));
+          else if (a < A.re + 1.5) along = xmLerp(0, flightS, xmEaseOut((a - A.re) / 1.5));
 
           if (a < A.rel) cargoIdx = A.cur;
           else if (a < A.re) cargoIdx = -1;
@@ -10064,8 +10229,8 @@
           if (a < A.rel) stagePose = null;
           else if (a < A.land) {
             const u = (a - A.rel) / (A.land - A.rel);
-            const startY = XM_DROP.y + 30;
-            stagePose = { x: XM_DROP.x, y: xmLerp(startY, XM_STAGE.y, u * u), s: xmLerp(XM_CARGO_S, XM_STAGE.s, xmEaseOut(u)), r: Math.sin(u * Math.PI * 2) * 9 };
+            const c0 = st.cargoPose || { x: XM_DROP.x, y: XM_DROP.y + 40, r: 0 };
+            stagePose = { x: xmLerp(c0.x, XM_STAGE.x, u), y: xmLerp(c0.y, XM_STAGE.y, u * u), s: xmLerp(c0.s || XM_CARGO_S, XM_STAGE.s, u), r: c0.r * (1 - u) + Math.sin(u * Math.PI * 2) * 6 };
           } else {
             const u = xmClamp((a - A.land) / 0.28, 0, 1);
             stageSquash = 1 - 0.2 * Math.sin(Math.PI * u);
@@ -10086,17 +10251,22 @@
               prevPose = { x: xmLerp(XM_STAGE.x, to.x, e), y: xmLerp(XM_STAGE.y, to.y, e) - Math.sin(Math.PI * e) * 34, s: xmLerp(XM_STAGE.s, to.s, e), r: Math.sin(Math.PI * e) * -14 };
             }
           }
-          const u = xmClamp(a / 2.8, 0, 1);
-          if (u < 1) {
-            const e = xmEaseInOut(u);
-            sleigh = { x: xmLerp(A.from.x, XM_MOON.x, e), y: xmLerp(A.from.y, XM_MOON.y, e) - Math.sin(Math.PI * e) * 34 };
-            sleighScale = XM_SLEIGH_S * (1 - 0.58 * e);
-          }
+          const e = xmEaseInOut(xmClamp(a / A.fly, 0, 1));
+          along = st.home.end * e;
+          size = xmLerp(1, 0.42, e);
           if (a > 1.2 && !A.lit) { A.lit = true; if (!reduced) xmBurst(st, 66, 96, 'star'); }
           bannerU = xmClamp((a - 1.6) / 0.6, 0, 1);
         }
+        if (A.type === 'enter' && a < A.end) along = xmLerp(0, flightS, xmEaseOut(a / A.end));
         if (a >= A.end) st.anim = null;
       }
+
+      // Sleigh and reindeer on their path; everything else hangs on them.
+      const sl = st.sleigh;
+      xmPlaceTeam(sl, path, along, size, reduced ? 0 : dt, st.clock);
+      const sleigh = sl.segs[0];
+      const inPicture = sleigh.x > 24 && sleigh.x < XM.W - 10 && sleigh.y > 8;
+      st.sleighS = path === lap.pts ? along : (path === st.introPath.pts ? lap.end : null);
 
       // Gifts
       for (let k = 0; k < n; k++) {
@@ -10106,45 +10276,33 @@
           xmSetGift(st, k, { x: stagePose.x, y: stagePose.y, s: stagePose.s, r: stagePose.r || 0, sy: stageSquash }, stageOpen, st.frontLayer);
           continue;
         }
-        if (k !== cargoIdx || !(sleigh && sleigh.x > 24 && sleigh.x < XM.W - 10 && sleigh.y > 8)) xmSetGift(st, k, null);
-      }
-
-      // Sleigh pose: lean into the direction of travel, turn round when going left.
-      const sl = st.sleigh;
-      if (sleigh) {
-        const last = st.sleighPos || sleigh;
-        const vx = sleigh.x - last.x, vy = sleigh.y - last.y;
-        if (Math.abs(vx) + Math.abs(vy) > 25 || (reduced && !st.finished)) {
-          // A jump, not a flight: face along the route at this point.
-          const ahead = xmRoutePoint(st, p + 0.01), back = xmRoutePoint(st, p - 0.01);
-          sl.flip = ahead.x - back.x < 0 ? -1 : 1;
-        } else if (Math.abs(vx) > 0.04) sl.flip = vx < 0 ? -1 : 1;
-        const target = Math.abs(vx) + Math.abs(vy) > 0.03 ? xmClamp(Math.atan2(vy, Math.abs(vx)) * 180 / Math.PI, -24, 24) : 0;
-        sl.ang = reduced ? 0 : xmLerp(sl.ang, target, 0.12);
-        sl.outer.style.display = '';
-        sl.outer.style.opacity = String(sleighOpacity);
-        sl.outer.setAttribute('transform', 'translate(' + sleigh.x.toFixed(2) + ' ' + sleigh.y.toFixed(2) + ') scale(' + (sleighScale * sl.flip).toFixed(3) + ' ' + sleighScale.toFixed(3) + ') rotate(' + sl.ang.toFixed(1) + ')');
-        if (!reduced) {
-          const gallop = st.clock * 13;
-          sl.legs.forEach(L => {
-            const r = Math.sin(gallop + L.ph) * 32;
-            L.el.setAttribute('transform', 'rotate(' + r.toFixed(1) + ' ' + L.x + ' -10)');
-          });
-        }
-        st.sleighPos = sleigh;
-      } else {
-        sl.outer.style.display = 'none';
+        if (k !== cargoIdx || !inPicture) xmSetGift(st, k, null);
       }
 
       // Cargo hangs on a rope under the sleigh and sways with the flight.
-      const inPicture = sleigh && sleigh.x > 24 && sleigh.x < XM.W - 10 && sleigh.y > 8;
-      if (sleigh && cargoIdx >= 0 && cargoIdx < n && inPicture) {
-        const sway = reduced ? 0 : Math.sin(st.clock * 2.3) * 0.12 - xmClamp((sleigh.x - (st.cargoLastX || sleigh.x)) * 0.05, -0.3, 0.3);
-        st.cargoLastX = sleigh.x;
-        const pivot = { x: sleigh.x - 7 * sl.flip * sleighScale, y: sleigh.y + 5 * sleighScale };
-        const ropeLen = 14;
-        const top = { x: pivot.x + Math.sin(sway) * ropeLen, y: pivot.y + Math.cos(sway) * ropeLen };
-        cargoPose = { x: top.x, y: top.y + XM_BOX.h * XM_CARGO_S + XM_BOX.lidH * XM_CARGO_S, s: XM_CARGO_S, r: sway * 57 };
+      if (cargoIdx >= 0 && cargoIdx < n && inPicture) {
+        // A damped pendulum: it trails behind when they speed up, swings out when
+        // they brake and settles down while they hover.
+        const sw = st.swing;
+        if (reduced) { sw.a = 0; sw.w = 0; } else if (dt > 0) {
+          const vx = sw.x === null ? 0 : xmClamp((sleigh.x - sw.x) / dt, -400, 400);
+          sw.v = xmLerp(sw.v, vx, Math.min(1, dt * 10));
+          const rest = xmClamp(-sw.v * 0.0022, -0.5, 0.5) + Math.sin(st.clock * 0.9) * 0.02;
+          for (let left = dt; left > 0; left -= 0.016) {
+            const h = Math.min(0.016, left);
+            sw.w += (-15 * (sw.a - rest) - 2.2 * sw.w) * h;
+            sw.a += sw.w * h;
+          }
+        }
+        sw.x = sleigh.x;
+        const scale = sleigh.s / XM_SLEIGH_S;
+        const pivot = { x: sleigh.x - 7 * sleigh.fx * sleigh.s, y: sleigh.y + 5 * sleigh.s };
+        const ropeLen = 12 * scale;
+        const cs = XM_CARGO_S * scale;
+        const down = ropeLen + (XM_BOX.h + XM_BOX.lidH) * cs;
+        const top = { x: pivot.x + Math.sin(sw.a) * ropeLen, y: pivot.y + Math.cos(sw.a) * ropeLen };
+        cargoPose = { x: pivot.x + Math.sin(sw.a) * down, y: pivot.y + Math.cos(sw.a) * down, s: cs, r: -sw.a * 57.3 };
+        st.cargoPose = cargoPose;
         xmSetGift(st, cargoIdx, cargoPose, 0, st.frontLayer);
         st.rope.style.display = '';
         st.rope.setAttribute('x1', pivot.x.toFixed(1)); st.rope.setAttribute('y1', pivot.y.toFixed(1));
@@ -10154,6 +10312,7 @@
         const half = (st.cargoTagW || 40) / 2 + 4;
         st.cargoTag.setAttribute('transform', 'translate(' + xmClamp(cargoPose.x, half, XM.W - half).toFixed(1) + ' ' + (cargoPose.y + 11).toFixed(1) + ')');
       } else {
+        st.swing = { a: 0, w: 0, v: 0, x: null };
         st.rope.style.display = 'none';
         if (A && A.type === 'drop' && stagePose && !reduced && (now - A.t0) / 1000 < A.rel + (A.land - A.rel) * 0.45) {
           st.cargoTag.style.display = '';
@@ -10182,11 +10341,11 @@
       }
 
       // "Time's up" bubble rides along with the sleigh.
-      const showBubble = late && sleigh && !A;
+      const showBubble = late && !A;
       st.bubble.style.display = showBubble ? '' : 'none';
       if (showBubble) {
         st.bubbleText.textContent = t('xmTimeUp');
-        st.bubble.setAttribute('transform', 'translate(' + (sleigh.x - 6).toFixed(1) + ' ' + (sleigh.y - 24).toFixed(1) + ')');
+        st.bubble.setAttribute('transform', 'translate(' + (sleigh.x + 8).toFixed(1) + ' ' + (sleigh.y - 33).toFixed(1) + ')');
       }
 
       st.treeStar.classList.toggle('is-lit', st.finished && (!A || A.lit));
@@ -10201,7 +10360,7 @@
       }
 
       // Waving snowman arm, sparkles, snowfall.
-      if (!reduced) st.snowmanArm.setAttribute('transform', 'rotate(' + (Math.sin(st.clock * (late ? 9 : 2)) * (late ? 14 : 6)).toFixed(1) + ' 9 -34)');
+      if (!reduced) st.snowmanArm.setAttribute('transform', 'rotate(' + (Math.sin(st.clock * 2) * (late ? 12 : 6)).toFixed(1) + ' 9 -34)');
       st.particles.forEach(pt => {
         if (pt.life <= 0) return;
         pt.life -= dt;
@@ -10257,7 +10416,8 @@
           if (cur === prev + 1 && !reduced) {
             xmStartDrop(st, cur, prev, false);
           } else {
-            st.anim = null;
+            // Stepping back: a fresh lap for them, in from the left.
+            st.anim = reduced ? null : { type: 'enter', t0: performance.now(), prev: -1, end: 1.6 };
             xmSetTag(st, st.names[cur]);
             st.tag.style.display = '';
           }
@@ -10269,7 +10429,6 @@
       const label = document.getElementById('xmHeadLabel');
       const nameEl = document.getElementById('xmHeadName');
       const count = document.getElementById('xmCount');
-      const delay = document.getElementById('xmDelay');
       if (st.finished) setText(label, 'xmDone');
       else setText(label, 'xmNow', { n: cur + 1, total: n });
       const now = st.finished ? t('xmMerry') : st.names[cur];
@@ -10280,15 +10439,14 @@
         nameEl.classList.add('is-changing');
       }
       if (count) {
-        // The speaker's remaining time, so the scene works without the pill
-        // above (which scrolls out of sight on smaller screens).
-        const showClock = !st.finished && !late;
-        count.style.display = showClock ? '' : 'none';
-        if (showClock) count.textContent = pixFormatWait(timerInterval !== null ? timeRemainingSeconds : individualTimeSeconds);
-      }
-      if (delay) {
-        delay.classList.toggle('is-on', late);
-        if (late) delay.textContent = '+' + pixFormatWait(-timeRemainingSeconds);
+        // The only clock of this view (the pill above is hidden), counting on
+        // as "+0:12" once the time is up.
+        count.style.display = st.finished ? 'none' : '';
+        const left = timerInterval !== null ? timeRemainingSeconds : individualTimeSeconds;
+        count.textContent = late ? '+' + pixFormatWait(-left) : pixFormatWait(left);
+        count.classList.toggle('is-soon', !late && left <= 20 && left > 10);
+        count.classList.toggle('is-low', !late && left <= 10);
+        count.classList.toggle('is-late', late);
       }
       const stage = document.getElementById('xmStage');
       if (stage) stage.classList.toggle('is-late', late);
@@ -10339,9 +10497,16 @@
           else if (running) setText(eta, late ? 'xmLate' : 'xmOpening');
           else {
             const wait = rem + (k - cur - 1) * per;
-            setText(eta, k === cur + 1 ? 'xmInSleigh' : 'xmIn', { t: pixFormatWait(wait) });
+            setText(eta, k === cur + 1 ? (late ? 'xmInSleighNow' : 'xmInSleigh') : 'xmIn', { t: pixFormatWait(wait) });
           }
         });
+        // Big teams scroll inside the side panel: keep the current row in view.
+        const row = list.children[Math.min(cur, n - 1)];
+        const pane = list.parentElement;
+        if (row && st.listCur !== cur && pane.scrollHeight > pane.clientHeight + 1) {
+          pane.scrollTop = row.offsetTop - pane.clientHeight / 3;
+        }
+        st.listCur = cur;
       }
       xmEnsureLoop();
     }
@@ -10373,7 +10538,8 @@
       const st = {
         names: currentShuffledList.slice(), wraps: xmAssignWraps(currentShuffledList), gifts: [],
         cur: 0, anim: null, finished: false, clock: 0, lastFrame: 0,
-        lastRem: null, lastTickAt: performance.now(), sleighPos: null, tagW: 120, cargoName: null
+        lastRem: null, lastTickAt: performance.now(), sleighS: null, home: null, cargoPose: null,
+        swing: { a: 0, w: 0, v: 0, x: null }, tagW: 120, cargoName: null
       };
       xmBuildScene(svg, st);
       st.gifts = st.wraps.map(w => xmBuildGift(w));
@@ -10995,6 +11161,7 @@
       document.querySelectorAll('[data-view]').forEach(el => {
         el.style.display = (el.dataset.view === mode) ? 'block' : 'none';
       });
+      document.body.classList.toggle('view-xmas', mode === VIEW_MODE_XMAS);
     }
 
     /**

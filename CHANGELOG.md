@@ -10,6 +10,26 @@ den Cache-Namen und löst im laufenden Betrieb das „Neue Version verfügbar“
 aus. **Merkregel:** Bei jeder Änderung, die ausgeliefert wird, `CACHE_VERSION`
 hochzählen *und* hier einen Eintrag ergänzen.
 
+## [v39] – 2026-12-22
+
+### Geändert
+- **Bescherung ohne Scrollen:** Titel und Knöpfe stehen während der Runde in
+  einer Zeile, die Geschenkliste sitzt rechts neben dem Bild, und das Bild
+  richtet sich nach der Fensterhöhe. Auf dem Handy bleibt der Weiter-Knopf
+  immer sichtbar.
+- **Eine große Uhr statt zwei:** Die Timer-Pille über der Ansicht entfällt,
+  dafür steht der Countdown groß auf der blauen Fläche im Kopf. Unter 20 und
+  10 Sekunden wechselt er die Farbe, bei Überziehung zählt er rot weiter.
+- **Ruhe bei Überziehung:** Der Schlitten pendelt nicht mehr hin und her,
+  sondern schwebt über der Bühne und wartet. Rudolphs Nase und der
+  winkende Schneemann sind ebenfalls ruhiger.
+- **Realistischerer Flug:** Rentiere und Schlitten fahren die Kurve
+  nacheinander wie ein Gespann, statt als starres Bild umzuklappen. In der
+  Ferne sind sie kleiner. Nach dem Abwurf fliegt der Schlitten vorwärts nach
+  links weiter und kommt von links wieder. Das Geschenk am Seil schwingt
+  beim Beschleunigen und Bremsen gedämpft nach, die Rentiere galoppieren je
+  nach Tempo.
+
 ## [v38] – 2026-12-17
 
 ### Neu
