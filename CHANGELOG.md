@@ -10,6 +10,14 @@ den Cache-Namen und löst im laufenden Betrieb das „Neue Version verfügbar“
 aus. **Merkregel:** Bei jeder Änderung, die ausgeliefert wird, `CACHE_VERSION`
 hochzählen *und* hier einen Eintrag ergänzen.
 
+## [v42] – 2026-12-22
+
+### Behoben
+- Einstellungen, Anleitung und Hinweisbanner waren von der Startseite aus auf
+  breiten Fenstern in eine schmale, verschobene Spalte gequetscht.
+- Titel und Knöpfe erschienen unter Windows in „Arial Black“, der Titel brach
+  dadurch um.
+
 ## [v41] – 2026-12-22
 
 ### Neu
