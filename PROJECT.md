@@ -83,6 +83,12 @@ und `<script>` (Logik). Innerhalb jedes Abschnitts trennen Kommentarbanner
 - **UI-Komponenten:** Buttons, Teilnehmerauswahl, Timer-Pille, Teamliste.
 - **Ansichts-CSS:** je ein Block pro Anzeigemodus (Slotmaschine, EV-Roadtrip,
   Glücksrad, Kartenspiel, Abfahrtstafel, Linienplan, Saugroboter, Pixel-Labyrinth, Weihnachten, Fokus).
+- **Laufende Runde (`body.in-round`, `body.view-<modus>`):** `showView()` setzt
+  die Klassen. Titel und Knöpfe rücken in eine Zeile; `--room` bzw.
+  `--step-room` ist die Resthöhe, aus der jede Ansicht ihre Größe berechnet,
+  `--n` die Personenzahl. Ab 900 px Breite stehen Listen neben der Szene, und
+  Linienplan/Saugroboter werden im Querformat gebaut (`isWideStage()`,
+  Seitenverhältnis in `--stage-ar`). `body.round-over` markiert das Ende.
 - **Saisonale Themes:** Karneval, Ostern, Halloween, Winter – jeweils pro
   Ansicht ergänzt.
 - **Modale Dialoge, PWA-Banner, Einstellungs-Overlay.**
@@ -134,9 +140,9 @@ Jede Ansicht ist ein eigenes View-Modul mit gleichem Vertrag und wird über die
 | `wheel` | Glücksrad | Klassisches Glücksrad auf Ständer in Schrägprojektion (sichtbare Raddicke, Säule und Sockel mit Tiefe), schattierte Scheibe mit Chrom-Pins, Glanz, Chrom-Nabe und von den Pins ausgelenktem Zeiger; per Klick wird gezogen. |
 | `card` | Kartenspiel | Namenskarten fliegen auf den Stapel, mit Sonderkarten. |
 | `flap` | Abfahrtstafel | Fallblatt-Tafel wie am Bahnhof; die ganze Reihenfolge bleibt sichtbar. |
-| `line` | Linienplan | Bunter Stadtplan: die Linie schlängelt sich durch die Stadt, der Zug fährt während der Redezeit zur nächsten Station; Schild mit „Nächster Halt“, Uhr, Verspätung. |
+| `line` | Linienplan | Bunter Stadtplan: die Linie schlängelt sich durch die Stadt, der Zug fährt während der Redezeit zur nächsten Station; Schild mit „Jetzt spricht“, darunter der nächste Halt, Uhr, Verspätung. |
 | `vacuum` | Saugroboter | Büro-Grundriss mit unterschiedlich großen, möblierten Räumen, ein Raum pro Person; der Roboter saugt Bahnen um die Möbel herum (Fortschritt = Redezeit), fährt durch die sich öffnende Tür zum nächsten Raum, am Ende zur Ladestation an der Wand. Live-Zähler für gesaugte m². |
-| `pixel` | Pixel-Labyrinth | Klötzchen-Pixelwelt auf einem Canvas (`image-rendering: pixelated`): ein Level pro Person, Labyrinth per Backtracker, Route = Tiefensuche über den Spannbaum, die auf der Treppe endet (Fortschritt = Redezeit). Würfel-Mampfer in Themenfarbe frisst Kristalle, Schleimlinge weichen aus bzw. jagen bei Überziehung. Level-Kette oben, Warteschlange mit Wartezeit und Uhrzeit unten. |
+| `pixel` | Pixel-Labyrinth | Klötzchen-Pixelwelt auf einem Canvas (`image-rendering: pixelated`): ein Level pro Person, Labyrinth per Backtracker, Route = Tiefensuche über den Spannbaum, die auf der Treppe endet (Fortschritt = Redezeit). Würfel-Mampfer in Themenfarbe frisst Kristalle, Schleimlinge weichen aus bzw. jagen bei Überziehung. Level-Kette und Liste mit Wartezeit rechts (schmale Fenster: ober- und unterhalb). Überlappende Namensschilder werden gestapelt. |
 | `xmas` | Weihnachten (Bescherung) | Nachthimmel als SVG: Der Schlitten fliegt während der Redezeit eine feste Route (Fortschritt = Redezeit, die Route füllt sich golden) und trägt das Geschenk der nächsten Person. Schlitten und Rentiere folgen dem Pfad einzeln (`xmPlaceTeam`), bei Überziehung schweben sie über der Bühne. Die globale Timer-Pille ist hier ausgeblendet (`body.view-xmas`), die Uhr steht groß im Kopf. Beim Wechsel fällt es auf die Bühne, der Deckel fliegt, das Namensschild springt heraus; ausgepackte Geschenke wandern unter den Baum. Papier pro Name fest (Hash). Geschenkliste mit Countdown rechts (schmale Fenster: unten). |
 | `focus` | Fokus | Ruhig: großer Name plus ablaufende Sanduhr. |
 
@@ -155,7 +161,8 @@ eigene Weise:
 - **Timer-Pille:** Zwei Emojis neben der Uhr, pro Ansicht thematisch passend
   (siehe `OVERTIME_ICONS` in `toggleOvertimeIcons`). Die klassische Ansicht
   behält den explodierenden Kopf und den Wecker.
-- **EV:** Statt der Emojis erscheint die Schildkröte im Auto-Bereich.
+- **EV:** Statt der Emojis erscheint die Schildkröte; die Uhr neben der Batterie
+  (`#evTime`) zählt rot mit Pluszeichen weiter. Die Pille ist hier ausgeblendet.
 - **Abfahrtstafel:** Die Zeile der aktuellen Person schlägt von Gelb auf Rot um
   (`is-late`), die Statusspalte wechselt auf **„verspätet“**.
 - **Fokus:** Der Sand färbt sich rot.

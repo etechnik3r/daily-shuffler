@@ -63,6 +63,8 @@
       align-items: center;
       justify-content: flex-start;
       min-height: 100vh;
+      min-height: 100dvh;
+      box-sizing: border-box; /* padding counts, or the page is always too tall */
       margin: 0;
       padding: 20px;
       color: hsl(var(--brand-h), calc(100% * var(--brand-sat)), 24%);
@@ -344,6 +346,11 @@
       z-index: 1;
       color: var(--accent-deep);
     }
+
+    /* Who has spoken steps back and gets a tick. */
+    #teamList li { scroll-margin: 12px 0 80px; }
+    #teamList li.done { opacity: 0.45; font-weight: 500; }
+    #teamList li.done::after { content: '✓'; margin-left: 0.5em; font-weight: 800; }
 
     /* --- Slot Machine View (cabinet) ---
        A real three-reel machine: chrome-trimmed cabinet in the brand hue, a
@@ -936,6 +943,7 @@
     /* Scene frame. overflow:hidden lets the car drive off-screen during the
        boost transition. */
     #evRoadWrap {
+      zoom: var(--ev-zoom, 1); /* the scene is drawn in px, so it scales as a whole */
       position: relative;
       width: 100%;
       height: 122px;
@@ -1255,6 +1263,18 @@
       text-align: left;
       font-variant-numeric: tabular-nums;
     }
+    /* The one clock of this view; red with a plus sign in overtime. */
+    #evTime {
+      min-width: 2.6em;
+      font-weight: 900;
+      font-size: 1.9em;
+      line-height: 1;
+      text-align: center;
+      color: var(--accent-deep);
+      font-variant-numeric: tabular-nums;
+    }
+    #evTime.is-low { color: #c2410c; }
+    #evTime.is-late { color: #fff; background: #d32f2f; border-radius: 8px; padding: 4px 8px; }
     /* Staged warning pictograms next to the SoC display. */
     #evWarnIcons {
       display: inline-flex;
@@ -1810,19 +1830,26 @@
       color: hsl(var(--brand-h), calc(100% * var(--brand-sat)), 27%);
       text-align: center;
     }
+    #cardStatus:empty { display: none; }
+    .card-progress { margin-top: 10px; min-height: 1.3em; text-align: center; line-height: 1.3; color: var(--accent-deep); }
+    .card-progress b { font-size: 1.1em; font-variant-numeric: tabular-nums; }
+    .card-progress span { font-size: 0.95em; opacity: 0.75; }
+    .card-progress span:not(:empty)::before { content: ' · '; }
     /* The discard pile – cards are thrown on top of each other here. */
     .card-pile {
       position: relative;
-      width: 264px;
-      height: 360px;
+      /* --pile-em scales the whole pile; the parts below are given in em. */
+      font-size: var(--pile-em, 16px);
+      width: 16.5em;
+      height: 20.5em;
       margin: 0 auto;
     }
     .play-card {
       position: absolute;
       top: 50%;
       left: 50%;
-      width: 180px;
-      height: 257px;
+      width: 11.25em;
+      height: 16.06em;
       /* Resting transform: centre + the card's own thrown offset/rotation. */
       transform: translate(-50%, -50%) translate(var(--tx, 0), var(--ty, 0)) rotate(var(--rot, 0deg));
       animation: card-throw 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
@@ -1885,6 +1912,7 @@
       font-weight: 800;
       letter-spacing: 0.01em;
     }
+    .pc-name-text { display: inline-block; }
     /* The big central emblem on special cards – deliberately large so the
        special symbols clearly dominate the card. */
     .pc-center.pc-special {
@@ -1900,7 +1928,7 @@
     .pc-emblem {
       display: block;
       width: 78%;
-      max-width: 124px;
+      max-width: 1.52em;
       height: auto;
       aspect-ratio: 1 / 1;
     }
@@ -1914,8 +1942,8 @@
     }
     .pc-corner-icon {
       display: block;
-      width: 26px;
-      height: 26px;
+      width: 0.96em;
+      height: 0.96em;
     }
     /* The four generic deck colours (name cards). */
     .pc-c0 { background: #e4002c; } .pc-c0 .pc-center, .pc-c0 .pc-corner { color: #e4002c; }
@@ -3126,33 +3154,40 @@
       --xm-night: #0d1630;
       --xm-gold: #f6d36b;
     }
-    /* While a round runs the view has to fit on one screen: title and buttons
-       share a row, the pill above is dropped (the clock sits big in the head)
-       and the picture takes whatever height is left. */
-    body.view-xmas {
+    /* ===================================================================
+       Running round (body.in-round, set by showView())
+       A round has to fit on one screen: title and buttons share a row, the
+       clock gets slimmer and every view takes whatever height is left.
+       --room is that height, --step-room the same minus the "next" button.
+       --n is the number of people in the round (set by displayTeam()).
+       =================================================================== */
+    body.in-round {
       display: grid;
       grid-template-columns: 1fr repeat(3, auto) 1fr;
       justify-items: center;
       align-items: center;
       align-content: start;
-      box-sizing: border-box; /* padding counts, or the page is always too tall */
       gap: 8px;
       padding-top: 10px;
       padding-bottom: 10px;
-      /* everything around the picture: toolbar, head, "next" strip, button */
-      --xm-chrome: 254px;
-      --xm-stage-w: max(260px, calc((100vh - var(--xm-chrome)) * 340 / 300));
+      --vh100: 100vh;
+      --bar: 66px;
+      --pill: 56px;
+      --room: calc(var(--vh100) - 36px - var(--bar) - var(--pill));
+      --step-room: calc(var(--room) - 60px);
     }
     @supports (height: 100dvh) {
-      body.view-xmas { --xm-stage-w: max(260px, calc((100dvh - var(--xm-chrome)) * 340 / 300)); }
+      body.in-round { --vh100: 100dvh; }
     }
-    body.view-xmas > * { grid-column: 1 / -1; }
-    body.view-xmas > h1 { font-size: 1.2em; margin: 0; }
-    body.view-xmas > #timerContainer { display: none; }
-    body.view-xmas > .control-buttons-container { display: contents; }
-    body.view-xmas > #shuffleButton,
-    body.view-xmas #editButton,
-    body.view-xmas #helpButton {
+    /* The turning wheel's square box pokes out sideways at some angles. */
+    html { overflow-x: hidden; }
+    body.in-round > * { grid-column: 1 / -1; }
+    body.in-round > h1 { font-size: 1.2em; margin: 0; }
+    body.in-round > [data-view] { margin: 0 !important; }
+    body.in-round > .control-buttons-container { display: contents; }
+    body.in-round > #shuffleButton,
+    body.in-round #editButton,
+    body.in-round #helpButton {
       grid-column: auto;
       width: auto;
       margin: 0;
@@ -3160,14 +3195,148 @@
       font-size: 0.86em;
       white-space: nowrap;
     }
-    body.view-xmas > #shuffleButton { grid-column-start: 2; }
-    body.view-xmas > #xmasContainer { margin: 0; }
-    /* Small screens: the list may run below the fold, the button never does. */
-    body.view-xmas > #nextParticipantButton { position: sticky; bottom: 8px; z-index: 5; margin: 0; }
+    body.in-round > #shuffleButton { grid-column-start: 2; }
+    body.in-round > #timerContainer { margin: 0; }
+    body.in-round #timerDisplay { height: var(--pill); font-size: 2.5rem; }
+    body.in-round #timerDisplay[data-i18n="dailyFinished"] { font-size: 1.5rem; }
+    body.in-round .timer-icon { font-size: 2em; }
+    /* Small screens: a list may run below the fold, the button never does. */
+    body.in-round > #nextParticipantButton { position: sticky; bottom: 8px; z-index: 5; margin: 0; }
+    body.in-round .slot-controls { margin-top: 12px; }
+    @media (max-width: 480px) {
+      body.in-round { column-gap: 5px; }
+      body.in-round > #shuffleButton,
+      body.in-round #editButton,
+      body.in-round #helpButton { padding: 8px 9px; font-size: 0.8em; }
+    }
     @media (min-width: 900px) {
-      body.view-xmas { grid-template-columns: 1fr repeat(4, auto) 1fr; --xm-chrome: 238px; --xm-side-w: 320px; }
-      body.view-xmas > h1 { grid-column: 2; margin-right: 16px; }
-      body.view-xmas > #shuffleButton { grid-column-start: 3; }
+      body.in-round { grid-template-columns: 1fr repeat(4, auto) 1fr; --bar: 36px; }
+      body.in-round > h1 { grid-column: 2; margin-right: 16px; }
+      body.in-round > #shuffleButton { grid-column-start: 3; }
+    }
+    @media (min-width: 900px) and (min-height: 800px) {
+      body.in-round { --pill: 80px; }
+      body.in-round #timerDisplay { font-size: 3.6rem; }
+      body.in-round #timerDisplay[data-i18n="dailyFinished"] { font-size: 1.9rem; }
+      body.in-round .timer-icon { font-size: 2.6em; }
+    }
+
+    /* Classic list: the rows share the height that is left. */
+    body.in-round > #teamList {
+      --row: clamp(34px, calc((var(--step-room) - 20px) / var(--n, 8) - 4px), 68px);
+      padding: 6px 8px;
+      width: 100%;
+      font-size: clamp(1rem, calc(var(--row) * 0.42), 1.75rem);
+    }
+    body.in-round > #teamList li {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      min-height: var(--row);
+      padding: 2px 12px;
+      line-height: 1.1;
+    }
+
+    /* Clock and road trip: the time is shown beside the battery, the pill only
+       returns for the closing message. */
+    body.view-ev:not(.round-over) > #timerContainer { display: none; }
+
+    @media (min-width: 900px) {
+      body.in-round > #teamList { --row: clamp(26px, calc((var(--step-room) - 20px) / var(--n, 8) - 4px), 68px); }
+      /* Machine left, list of drawn names right. */
+      body.in-round > #slotContainer,
+      body.in-round > #wheelContainer { width: auto; max-width: 100%; }
+      body.view-slot > #slotContainer {
+        display: grid !important;
+        grid-template-columns: var(--col-width) 260px;
+        column-gap: 84px;
+        align-items: start;
+      }
+      body.view-slot #slotStatus { grid-column: 1 / -1; }
+      body.view-slot .slot-machine-row { grid-column: 1; }
+      body.view-slot #slotContainer .slot-controls { grid-column: 1; }
+      body.view-slot #slotHistory { grid-column: 2; grid-row: 2 / span 2; margin: 0; align-self: stretch; }
+
+      body.view-wheel > #wheelContainer {
+        display: grid !important;
+        grid-template-columns: min((var(--room) - 12px) * 400 / 540, 640px, 100vw - 420px) 300px;
+        grid-template-rows: auto auto 1fr;
+        column-gap: 40px;
+      }
+      body.view-wheel .wheel-machine { grid-column: 1; grid-row: 1 / span 3; max-width: none; }
+      body.view-wheel #wheelStatus { grid-column: 2; }
+      body.view-wheel #wheelStatus:empty { margin: 0; }
+      body.view-wheel #wheelContainer .slot-controls { grid-column: 2; }
+      body.view-wheel #wheelHistory { grid-column: 2; margin: 16px 0 0; }
+
+      body.view-slot .slot-history,
+      body.view-wheel .slot-history {
+        box-sizing: border-box;
+        max-height: calc(var(--room) - 90px);
+        overflow-y: auto;
+      }
+      body.in-round .slot-history ol { font-size: clamp(0.95rem, calc((var(--room) - 190px) / var(--n, 8) * 0.5), 1.35rem); }
+
+      /* Cards: the pile grows with the window. */
+      body.view-card > #cardContainer { max-width: 760px; --pile-em: clamp(13px, calc((var(--vh100) - 260px) / 21.5), 25px); }
+
+      /* Road trip: the whole scene is enlarged, the order becomes a strip. */
+      body.view-ev > #evContainer { max-width: min(960px, 100%); --ev-zoom: 2; }
+      body.in-round .line-head { min-height: 62px; box-sizing: border-box; } /* the delay chip must not move the map */
+      body.view-ev #evQueueCard { max-width: none; }
+      body.view-ev #evQueue { flex-flow: row wrap; justify-content: center; gap: 6px; font-size: 1.15em; }
+
+      /* Board, map, floor plan: as large as the height allows. */
+      body.view-flap > #flapContainer { --flap-em: clamp(10px, calc(((var(--room) - 125px) / (var(--n, 8) + 1) - 8px) / 2.4), 36px); max-width: min(100%, max(560px, calc(var(--flap-em) * 33))); }
+      body.view-flap .flap-board { font-size: var(--flap-em); }
+      body.view-line > #lineContainer { max-width: min(1120px, 100%, max(420px, calc((var(--step-room) - 108px) * var(--stage-ar, 1.4)))); }
+      body.view-vacuum > #vacContainer { max-width: min(1300px, 100%, max(420px, calc((var(--step-room) - 160px) * var(--stage-ar, 1.4)))); }
+
+      /* Pixel maze left, level list right. */
+      body.view-pixel > #pixContainer { max-width: 100%; width: auto; --pix-w: min(calc((var(--step-room) - 80px) * 336 / 240), 940px, 100vw - 420px); }
+      .pix-display {
+        display: grid;
+        grid-template-columns: var(--pix-w) 330px;
+        grid-template-rows: auto auto auto auto minmax(0, 1fr);
+      }
+      .pix-display > .line-head { grid-column: 1 / -1; }
+      .pix-stage { grid-column: 1; grid-row: 2 / span 4; }
+      .pix-chain, .pix-stats, .pix-queue-head, .pix-queue { grid-column: 2; min-width: 0; }
+      .pix-queue { contain: size; overflow-y: auto; scrollbar-width: thin; }
+    }
+    @media (min-width: 900px) and (min-height: 640px) {
+      body.view-ev > #evContainer { --ev-zoom: 2.7; }
+      body.view-focus .focus-glass { width: 150px; height: 225px; }
+    }
+    @media (min-width: 900px) and (min-height: 800px) {
+      .pix-q-row { font-size: 17px; padding: 7px 8px; }
+      .pix-q-lv { font-size: 13px; min-width: 32px; }
+      .line-display, .pix-display { font-size: 1.25em; }
+      body.view-line > #lineContainer { max-width: min(1300px, 100%, max(420px, calc((var(--step-room) - 126px) * var(--stage-ar, 1.4)))); }
+      body.view-vacuum > #vacContainer { max-width: min(1300px, 100%, max(420px, calc((var(--step-room) - 186px) * var(--stage-ar, 1.4)))); }
+      body.view-pixel > #pixContainer { --pix-w: min(calc((var(--step-room) - 90px) * 336 / 240), 940px, 100vw - 420px); }
+      body.view-focus > #focusContainer { max-width: 640px; }
+      body.view-focus .focus-stage { padding: 40px 28px 32px; font-size: 1.4em; }
+      body.view-focus .focus-glass { width: 200px; height: 300px; }
+      body.view-ev > #evContainer { max-width: min(1300px, 100%); --ev-zoom: 3.8; }
+      body.view-ev #evQueue { font-size: 1.5em; }
+      body.view-ev #evBatteryRow { zoom: 1.4; }
+      body.view-slot > #slotContainer { grid-template-columns: calc(var(--col-width) * 1.35) 320px; column-gap: 110px; }
+      body.view-slot .slot-machine-row { zoom: 1.35; }
+      body.view-slot #slotContainer .slot-spin-button { max-width: none; }
+    }
+
+    /* Christmas: the pill is dropped (the clock sits big in the head) and the
+       picture takes whatever height is left. */
+    body.view-xmas {
+      /* everything around the picture: toolbar, head, "next" strip, button */
+      --xm-chrome: 254px;
+      --xm-stage-w: max(260px, calc((var(--vh100) - var(--xm-chrome)) * 340 / 300));
+    }
+    body.view-xmas > #timerContainer { display: none; }
+    @media (min-width: 900px) {
+      body.view-xmas { --xm-chrome: 238px; --xm-side-w: 320px; }
       /* Picture left, gift list right. */
       #xmasContainer { width: auto; max-width: 100%; }
       .xm-display { display: grid; grid-template-columns: min(var(--xm-stage-w), 900px, 100vw - var(--xm-side-w) - 60px) var(--xm-side-w); }
@@ -3206,10 +3375,6 @@
       transition: background-color 0.3s ease, color 0.3s ease;
     }
     @media (max-width: 480px) {
-      body.view-xmas { column-gap: 5px; }
-      body.view-xmas > #shuffleButton,
-      body.view-xmas #editButton,
-      body.view-xmas #helpButton { padding: 8px 9px; font-size: 0.8em; }
       .xm-clock { font-size: 1.85em; padding: 2px 10px 3px; }
       .xm-display .line-head { gap: 8px; padding-left: 10px; padding-right: 10px; }
       .xm-display .line-head-label { letter-spacing: 0.04em; white-space: nowrap; }
@@ -3680,6 +3845,8 @@
       <button id="cardThrowButton" class="app-button slot-spin-button" data-i18n="btnNextCard">Nächste Karte</button>
       <button id="cardRestartButton" class="app-button is-quiet slot-spin-button slot-restart-button" data-i18n="btnNewRound">Neue Runde</button>
     </div>
+    <!-- "3 of 7" and who has spoken; below the button so it never moves it. -->
+    <div class="card-progress"><b id="cardCount"></b><span id="cardSoFar"></span></div>
   </div>
 
   <div id="evContainer" data-view="ev">
@@ -3815,6 +3982,7 @@
     <div id="evBatteryRow">
       <div id="evBattery"><div id="evBatteryFill"></div></div>
       <span id="evBatteryPct">100 %</span>
+      <span id="evTime" role="timer" aria-live="off">0:00</span>
       <span id="evWarnIcons">
         <!-- generic warning pictograms: staged warnings at 20% / 10% / 5% SoC -->
         <svg id="evIconBattYellow" viewBox="0 0 2042 2041" xmlns="http://www.w3.org/2000/svg"><path d="M1796 511v944H261v-112h1421V511h114zm196 141v1000H430v-114h1451V652h111zM161 1145h1325V457H161v688zm987-434v-83h85v-83h84v83h84v83h-84v85h-84v-85h-85zm-902 0v-83h255v83H246zm1353 547H50V345h225V224h196v121h706V224h196v121h226v913z" fill="#ffd100"/></svg>
@@ -3859,13 +4027,18 @@
             </svg>
           </span>
           <div class="line-head-text">
-            <span id="lineHeadLabel" class="line-head-label" data-i18n="lineNextStop">Nächster Halt</span>
+            <span id="lineHeadLabel" class="line-head-label" data-i18n="lineNow">Jetzt spricht</span>
             <span id="lineHeadName" class="line-head-name"></span>
           </div>
           <div class="line-head-side">
             <span id="lineClock" class="line-clock"></span>
             <span id="lineDelay" class="line-delay"></span>
           </div>
+        </div>
+        <div class="vac-next" id="lineNext">
+          <span class="vac-next-label" data-i18n="lineNextStop">Nächster Halt</span>
+          <span class="vac-next-arrow" aria-hidden="true">➜</span>
+          <span id="lineNextName" class="vac-next-name"></span>
         </div>
         <div class="line-map" id="lineMap">
           <svg id="lineSvg" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true"></svg>
@@ -4478,6 +4651,9 @@
         focusProgress: '{n} von {total}',
         focusUpNext: 'Danach: {name}',
         focusLastSpeaker: 'Letzter Sprecher',
+        focusDone: 'Alle waren dran',
+        lineNow: 'Jetzt spricht',
+        cardSoFar: 'Bisher: {names}',
         btnNextCard: 'Nächste Karte',
         btnPlayAgain: 'Nochmal spielen',
         slotStatusInitial: 'Drücke Starten für Zufall.',
@@ -4532,7 +4708,7 @@
         helpTitle: 'So funktioniert es',
         helpIntro: 'Lege in Sekunden eine faire, zufällige Reihenfolge für die Wortbeiträge in deinem Daily fest – mit einem Timer, der die Zeit gleichmäßig auf alle verteilt.',
         helpUsageTitle: 'Auf einen Blick',
-        helpList: '<li><span class="help-ico">✅</span><div class="help-text"><b>Anwesenheit</b>Hake oben ab, wer heute dabei ist. Abgewählte Personen (Urlaub, krank) werden übersprungen.</div></li><li><span class="help-ico">🎲</span><div class="help-text"><b>Reihenfolge würfeln</b>Tippe auf „Würfeln": Die App erstellt eine zufällige Reihenfolge der aktiven Personen und startet den Timer.</div></li><li><span class="help-ico">⏱️</span><div class="help-text"><b>Timer</b>Die Gesamtdauer wird gleichmäßig aufgeteilt. Wird die Zeit knapp, färbt sich der Timer – erst gelb, dann rot.</div></li><li><span class="help-ico">👉</span><div class="help-text"><b>Weiter zur nächsten Person</b>Tippe auf „Nächster Teilnehmer" oder drücke die Leertaste.</div></li><li><span class="help-ico">↩️</span><div class="help-text"><b>Einen Schritt zurück</b>Strg oder Umschalt + Leertaste springt zur vorherigen Person.</div></li><li><span class="help-ico">🎰</span><div class="help-text"><b>Slotmaschinen-Ansicht</b>Lust auf Show? In den Einstellungen schaltest du auf die animierte Slotmaschine um.</div></li><li><span class="help-ico">🚗</span><div class="help-text"><b>Roadtrip-Ansicht</b>Ein E-Auto fährt die Daily-Strecke ab, die Batterie zeigt die Redezeit. Ist sie leer, kommt die Schildkröte.</div></li><li><span class="help-ico">🎡</span><div class="help-text"><b>Glücksrad-Ansicht</b>Ein buntes Rad mit allen Namen dreht sich und lost nacheinander aus, wer dran ist.</div></li><li><span class="help-ico">🃏</span><div class="help-text"><b>Kartenspiel-Ansicht</b>Für jeden Sprecher fliegt eine bunte Namenskarte auf den Stapel. Sonderkarten sorgen für Spaß – „Aussetzen" verschiebt jemanden ans Ende, der Rest ist nur Show.</div></li><li><span class="help-ico">🚉</span><div class="help-text"><b>Abfahrtstafel-Ansicht</b>Wie am Bahnhof: Pro Klick klappert eine Zeile durch und rastet auf dem nächsten Sprecher ein – die ganze Reihenfolge bleibt dabei sichtbar.</div></li><li><span class="help-ico">🚇</span><div class="help-text"><b>Linienplan-Ansicht</b>Die Reihenfolge als Strecke: Jede Person ist eine Haltestelle, der Zug fährt während der Redezeit zur nächsten. So sieht man immer, wie weit das Daily ist.</div></li><li><span class="help-ico">🤖</span><div class="help-text"><b>Saugroboter-Ansicht</b>Jede Person ist ein Raum im Büro – mal groß, mal klein, mit Schreibtischen, Sofas und Pflanzen. Der Roboter saugt den Raum in Bahnen ab und fährt dabei um die Möbel herum – so lange, wie die Person Redezeit hat – und rollt dann durch die Tür in den nächsten Raum. Oben zählen die gesaugten Quadratmeter mit; am Ende parkt er an der Ladestation.</div></li><li><span class="help-ico">👾</span><div class="help-text"><b>Pixel-Labyrinth-Ansicht</b>Jede Person ist ein Level in einer klötzchenhaften Pixelwelt – Wiese, Höhle, Wüste, Schneefeld … Der kleine Würfel-Mampfer hüpft durch die Gänge und futtert die Kristalle, so lange die Person Redezeit hat; am Ende springt er die Treppe hinunter ins nächste Level. Alle, die noch warten, laufen als bunte Schleimgeister mit Namensschild durchs Labyrinth – die nächste Person mit gelbem Schild. Sie dürfen ihm nahe kommen, drehen aber ab, bevor sie ihn berühren. Gegen Ende des Levels frisst er die pinke Power-Perle: Dann werden die Geister blau und verwundbar, und der Geist der Person, die als Nächstes dran ist, läuft ihm in die Arme und wird gefressen. Beim Wechsel beginnt einfach die nächste Welt. Ist die Zeit abgelaufen, werden die Geister rot, holen ihn am Ausgang ein – und er zerplatzt. Oben zeigt die Level-Kette, wo die Runde steht, unten die Level-Liste mit allen Namen und dem Countdown, wann du dran bist. Läuft die Zeit über, werden die Schleimlinge rot und nehmen die Verfolgung auf.</div></li><li><span class="help-ico">🎅</span><div class="help-text"><b>Weihnachts-Ansicht (Bescherung)</b>Jede Person ist ein Geschenk. Während jemand redet, fliegt der Weihnachtsmann mit dem Schlitten seine Route über den Nachthimmel; die Route füllt sich golden, so wie die Redezeit vergeht. Unter dem Schlitten baumelt schon das Geschenk der Person, die als Nächstes dran ist, mit Namensschild. Beim Wechsel lässt er es fallen: Es landet vorne im Schnee, der Deckel fliegt weg und das große Namensschild springt heraus. Ausgepackte Geschenke wandern unter den Baum. Ist die Zeit um, wartet der Schlitten schwebend über der Bühne und die große Uhr zählt rot weiter. Daneben (auf dem Handy darunter) steht die Geschenkliste mit allen Namen und dem Countdown bis zu deinem Einsatz.</div></li><li><span class="help-ico">⏳</span><div class="help-text"><b>Fokus-Ansicht</b>Bewusst ruhig: ein großer Name und eine Sanduhr, die abläuft. Kein Bunt, keine Animation nebenbei.</div></li><li><span class="help-ico">🔊</span><div class="help-text"><b>Sounds</b>Jede Ansicht hat ihren eigenen Klang – Glücksrad-Klackern, Slotmaschine, Kartenwurf, Fallblatt-Tafel. In den Einstellungen einschaltbar, ab Werk aus.</div></li><li><span class="help-ico">🎨</span><div class="help-text"><b>Farbthema</b>In den Einstellungen wählst du einen Grundton – klassisch Blau, eine der Voreinstellungen oder eine eigene Farbe. Alle Flächen, Verläufe und Schatten werden daraus berechnet.</div></li><li><span class="help-ico">⚙️</span><div class="help-text"><b>Einstellungen</b>Namen, Dauer, Ansicht, Farbe und Sprache jederzeit anpassen. Mit <b>Esc</b> schließt du die Dialoge.</div></li>',
+        helpList: '<li><span class="help-ico">✅</span><div class="help-text"><b>Anwesenheit</b>Hake oben ab, wer heute dabei ist. Abgewählte Personen (Urlaub, krank) werden übersprungen.</div></li><li><span class="help-ico">🎲</span><div class="help-text"><b>Reihenfolge würfeln</b>Tippe auf „Würfeln": Die App erstellt eine zufällige Reihenfolge der aktiven Personen und startet den Timer.</div></li><li><span class="help-ico">⏱️</span><div class="help-text"><b>Timer</b>Die Gesamtdauer wird gleichmäßig aufgeteilt. Wird die Zeit knapp, färbt sich der Timer – erst gelb, dann rot.</div></li><li><span class="help-ico">👉</span><div class="help-text"><b>Weiter zur nächsten Person</b>Tippe auf „Nächster Teilnehmer" oder drücke die Leertaste.</div></li><li><span class="help-ico">↩️</span><div class="help-text"><b>Einen Schritt zurück</b>Strg oder Umschalt + Leertaste springt zur vorherigen Person.</div></li><li><span class="help-ico">🎰</span><div class="help-text"><b>Slotmaschinen-Ansicht</b>Lust auf Show? In den Einstellungen schaltest du auf die animierte Slotmaschine um.</div></li><li><span class="help-ico">🚗</span><div class="help-text"><b>Roadtrip-Ansicht</b>Ein E-Auto fährt die Daily-Strecke ab, die Batterie zeigt die Redezeit, daneben zählt die Uhr. Ist sie leer, kommt die Schildkröte.</div></li><li><span class="help-ico">🎡</span><div class="help-text"><b>Glücksrad-Ansicht</b>Ein buntes Rad mit allen Namen dreht sich und lost nacheinander aus, wer dran ist.</div></li><li><span class="help-ico">🃏</span><div class="help-text"><b>Kartenspiel-Ansicht</b>Für jeden Sprecher fliegt eine bunte Namenskarte auf den Stapel. Sonderkarten sorgen für Spaß – „Aussetzen" verschiebt jemanden ans Ende, der Rest ist nur Show. Unter dem Stapel steht, wer schon dran war.</div></li><li><span class="help-ico">🚉</span><div class="help-text"><b>Abfahrtstafel-Ansicht</b>Wie am Bahnhof: Pro Klick klappert eine Zeile durch und rastet auf dem nächsten Sprecher ein – die ganze Reihenfolge bleibt dabei sichtbar.</div></li><li><span class="help-ico">🚇</span><div class="help-text"><b>Linienplan-Ansicht</b>Die Reihenfolge als Strecke: Jede Person ist eine Haltestelle, der Zug fährt während der Redezeit zur nächsten. So sieht man immer, wie weit das Daily ist.</div></li><li><span class="help-ico">🤖</span><div class="help-text"><b>Saugroboter-Ansicht</b>Jede Person ist ein Raum im Büro – mal groß, mal klein, mit Schreibtischen, Sofas und Pflanzen. Der Roboter saugt den Raum in Bahnen ab und fährt dabei um die Möbel herum – so lange, wie die Person Redezeit hat – und rollt dann durch die Tür in den nächsten Raum. Oben zählen die gesaugten Quadratmeter mit; am Ende parkt er an der Ladestation.</div></li><li><span class="help-ico">👾</span><div class="help-text"><b>Pixel-Labyrinth-Ansicht</b>Jede Person ist ein Level in einer klötzchenhaften Pixelwelt – Wiese, Höhle, Wüste, Schneefeld … Der kleine Würfel-Mampfer hüpft durch die Gänge und futtert die Kristalle, so lange die Person Redezeit hat; am Ende springt er die Treppe hinunter ins nächste Level. Alle, die noch warten, laufen als bunte Schleimgeister mit Namensschild durchs Labyrinth – die nächste Person mit gelbem Schild. Sie dürfen ihm nahe kommen, drehen aber ab, bevor sie ihn berühren. Gegen Ende des Levels frisst er die pinke Power-Perle: Dann werden die Geister blau und verwundbar, und der Geist der Person, die als Nächstes dran ist, läuft ihm in die Arme und wird gefressen. Beim Wechsel beginnt einfach die nächste Welt. Ist die Zeit abgelaufen, werden die Geister rot, holen ihn am Ausgang ein – und er zerplatzt. Die Level-Kette zeigt, wo die Runde steht, die Level-Liste (rechts, auf dem Handy unten) alle Namen mit dem Countdown, wann du dran bist. Läuft die Zeit über, werden die Schleimlinge rot und nehmen die Verfolgung auf.</div></li><li><span class="help-ico">🎅</span><div class="help-text"><b>Weihnachts-Ansicht (Bescherung)</b>Jede Person ist ein Geschenk. Während jemand redet, fliegt der Weihnachtsmann mit dem Schlitten seine Route über den Nachthimmel; die Route füllt sich golden, so wie die Redezeit vergeht. Unter dem Schlitten baumelt schon das Geschenk der Person, die als Nächstes dran ist, mit Namensschild. Beim Wechsel lässt er es fallen: Es landet vorne im Schnee, der Deckel fliegt weg und das große Namensschild springt heraus. Ausgepackte Geschenke wandern unter den Baum. Ist die Zeit um, wartet der Schlitten schwebend über der Bühne und die große Uhr zählt rot weiter. Daneben (auf dem Handy darunter) steht die Geschenkliste mit allen Namen und dem Countdown bis zu deinem Einsatz.</div></li><li><span class="help-ico">⏳</span><div class="help-text"><b>Fokus-Ansicht</b>Bewusst ruhig: ein großer Name und eine Sanduhr, die abläuft. Kein Bunt, keine Animation nebenbei.</div></li><li><span class="help-ico">🔊</span><div class="help-text"><b>Sounds</b>Jede Ansicht hat ihren eigenen Klang – Glücksrad-Klackern, Slotmaschine, Kartenwurf, Fallblatt-Tafel. In den Einstellungen einschaltbar, ab Werk aus.</div></li><li><span class="help-ico">🎨</span><div class="help-text"><b>Farbthema</b>In den Einstellungen wählst du einen Grundton – klassisch Blau, eine der Voreinstellungen oder eine eigene Farbe. Alle Flächen, Verläufe und Schatten werden daraus berechnet.</div></li><li><span class="help-ico">⚙️</span><div class="help-text"><b>Einstellungen</b>Namen, Dauer, Ansicht, Farbe und Sprache jederzeit anpassen. Mit <b>Esc</b> schließt du die Dialoge.</div></li>',
         alertPickOne: 'Bitte wähle mindestens einen Teilnehmer aus!',
         alertError: 'Ein Fehler ist aufgetreten: {msg}\nBitte Seite neu laden oder Cache leeren.',
         errorNotice: 'Es ist ein Fehler aufgetreten ({msg}) – das Daily läuft weiter.',
@@ -4619,6 +4795,9 @@
         focusProgress: '{n} of {total}',
         focusUpNext: 'Up next: {name}',
         focusLastSpeaker: 'Last speaker',
+        focusDone: 'Everyone has spoken',
+        lineNow: 'Now speaking',
+        cardSoFar: 'So far: {names}',
         btnNextCard: 'Next card',
         btnPlayAgain: 'Play again',
         slotStatusInitial: 'Press Start for a random pick.',
@@ -4673,7 +4852,7 @@
         helpTitle: 'How it works',
         helpIntro: 'Set a fair, random speaking order for your daily in seconds – with a timer that splits the time evenly across everyone.',
         helpUsageTitle: 'At a glance',
-        helpList: '<li><span class="help-ico">✅</span><div class="help-text"><b>Attendance</b>Tick who is in today. Unticked people (vacation, sick) are skipped.</div></li><li><span class="help-ico">🎲</span><div class="help-text"><b>Roll the order</b>Tap “Roll” and the app builds a random order of the active people and starts the timer.</div></li><li><span class="help-ico">⏱️</span><div class="help-text"><b>Timer</b>The total time is split evenly. As it runs low the timer changes colour – yellow, then red.</div></li><li><span class="help-ico">👉</span><div class="help-text"><b>Next person</b>Tap “Next participant” or press the spacebar.</div></li><li><span class="help-ico">↩️</span><div class="help-text"><b>Step back</b>Ctrl or Shift + Space jumps to the previous person.</div></li><li><span class="help-ico">🎰</span><div class="help-text"><b>Slot machine view</b>Want a bit of show? Switch to the animated slot machine in the settings.</div></li><li><span class="help-ico">🚗</span><div class="help-text"><b>Roadtrip view</b>An EV drives the daily route while the battery shows the speaking time. When it is empty, the turtle appears.</div></li><li><span class="help-ico">🎡</span><div class="help-text"><b>Wheel of fortune view</b>A colourful wheel with every name spins and draws who is up next, one by one.</div></li><li><span class="help-ico">🃏</span><div class="help-text"><b>Card game view</b>A colourful name card is thrown onto the pile for each speaker. Special cards add fun – “Skip” moves someone to the end, the rest are just for show.</div></li><li><span class="help-ico">🚉</span><div class="help-text"><b>Departure board view</b>Like a railway station: each click sends a row clattering until it settles on the next speaker – with the whole running order staying on screen.</div></li><li><span class="help-ico">🚇</span><div class="help-text"><b>Line map view</b>The running order as a route: every person is a stop and the train travels to the next one while they speak, so you can always see how far along the daily is.</div></li><li><span class="help-ico">🤖</span><div class="help-text"><b>Robot vacuum view</b>Every person is a room in the office – big or small, with desks, sofas and plants. The robot vacuums the room in lanes and drives around the furniture for as long as that person has speaking time, then rolls through the door into the next room. The cleaned square metres count up at the top; in the end it parks at the charging dock.</div></li><li><span class="help-ico">👾</span><div class="help-text"><b>Pixel maze view</b>Every person is one level of a blocky pixel world – meadow, cave, desert, snowfield … The little cube muncher hops through the corridors and gobbles the crystals for as long as that person has speaking time, then jumps down the stairs into the next level. Everyone still waiting roams the maze as a colourful slime ghost with a name tag – the person up next in yellow. They may come close, but turn away before they touch him. Late in the level he eats the pink power pearl: the ghosts turn blue and vulnerable, and the ghost of whoever is up next runs into him and gets gobbled. On hand-over the next world simply starts. When the time is up, the ghosts turn red, catch him at the exit – and he bursts. The level chain on top shows where the round stands, the level list below keeps every name with a countdown to your turn. In overtime the slimes turn red and give chase.</div></li><li><span class="help-ico">🎅</span><div class="help-text"><b>Christmas view (gift drop)</b>Every person is a gift. While someone speaks, Santa flies his sleigh along a route across the night sky; the route fills up in gold as the speaking time runs. Dangling below the sleigh is already the gift of whoever is up next, with a name tag. On hand-over he drops it: it lands in the snow up front, the lid flies off and the big name tag springs out. Unwrapped gifts move under the tree. When the time is up, the sleigh hovers above the stage and the big clock counts on in red. The gift list next to it (below on phones) keeps every name with a countdown to your turn.</div></li><li><span class="help-ico">⏳</span><div class="help-text"><b>Focus view</b>Deliberately quiet: one large name and an hourglass running out. No colour, no side show.</div></li><li><span class="help-ico">🔊</span><div class="help-text"><b>Sounds</b>Every view has its own voice – the wheel’s clatter, the slot machine, cards landing, the departure board. Switch it on in the settings; it ships off.</div></li><li><span class="help-ico">🎨</span><div class="help-text"><b>Colour theme</b>Pick a base colour in the settings – classic blue, one of the presets, or your own. Every surface, gradient and shadow is derived from it.</div></li><li><span class="help-ico">⚙️</span><div class="help-text"><b>Settings</b>Adjust names, duration, view, colour and language anytime. Press <b>Esc</b> to close the dialogs.</div></li>',
+        helpList: '<li><span class="help-ico">✅</span><div class="help-text"><b>Attendance</b>Tick who is in today. Unticked people (vacation, sick) are skipped.</div></li><li><span class="help-ico">🎲</span><div class="help-text"><b>Roll the order</b>Tap “Roll” and the app builds a random order of the active people and starts the timer.</div></li><li><span class="help-ico">⏱️</span><div class="help-text"><b>Timer</b>The total time is split evenly. As it runs low the timer changes colour – yellow, then red.</div></li><li><span class="help-ico">👉</span><div class="help-text"><b>Next person</b>Tap “Next participant” or press the spacebar.</div></li><li><span class="help-ico">↩️</span><div class="help-text"><b>Step back</b>Ctrl or Shift + Space jumps to the previous person.</div></li><li><span class="help-ico">🎰</span><div class="help-text"><b>Slot machine view</b>Want a bit of show? Switch to the animated slot machine in the settings.</div></li><li><span class="help-ico">🚗</span><div class="help-text"><b>Roadtrip view</b>An EV drives the daily route while the battery shows the speaking time, with the clock right beside it. When it is empty, the turtle appears.</div></li><li><span class="help-ico">🎡</span><div class="help-text"><b>Wheel of fortune view</b>A colourful wheel with every name spins and draws who is up next, one by one.</div></li><li><span class="help-ico">🃏</span><div class="help-text"><b>Card game view</b>A colourful name card is thrown onto the pile for each speaker. Special cards add fun – “Skip” moves someone to the end, the rest are just for show. Below the pile you see who has already spoken.</div></li><li><span class="help-ico">🚉</span><div class="help-text"><b>Departure board view</b>Like a railway station: each click sends a row clattering until it settles on the next speaker – with the whole running order staying on screen.</div></li><li><span class="help-ico">🚇</span><div class="help-text"><b>Line map view</b>The running order as a route: every person is a stop and the train travels to the next one while they speak, so you can always see how far along the daily is.</div></li><li><span class="help-ico">🤖</span><div class="help-text"><b>Robot vacuum view</b>Every person is a room in the office – big or small, with desks, sofas and plants. The robot vacuums the room in lanes and drives around the furniture for as long as that person has speaking time, then rolls through the door into the next room. The cleaned square metres count up at the top; in the end it parks at the charging dock.</div></li><li><span class="help-ico">👾</span><div class="help-text"><b>Pixel maze view</b>Every person is one level of a blocky pixel world – meadow, cave, desert, snowfield … The little cube muncher hops through the corridors and gobbles the crystals for as long as that person has speaking time, then jumps down the stairs into the next level. Everyone still waiting roams the maze as a colourful slime ghost with a name tag – the person up next in yellow. They may come close, but turn away before they touch him. Late in the level he eats the pink power pearl: the ghosts turn blue and vulnerable, and the ghost of whoever is up next runs into him and gets gobbled. On hand-over the next world simply starts. When the time is up, the ghosts turn red, catch him at the exit – and he bursts. The level chain shows where the round stands, the level list (on the right, below on phones) keeps every name with a countdown to your turn. In overtime the slimes turn red and give chase.</div></li><li><span class="help-ico">🎅</span><div class="help-text"><b>Christmas view (gift drop)</b>Every person is a gift. While someone speaks, Santa flies his sleigh along a route across the night sky; the route fills up in gold as the speaking time runs. Dangling below the sleigh is already the gift of whoever is up next, with a name tag. On hand-over he drops it: it lands in the snow up front, the lid flies off and the big name tag springs out. Unwrapped gifts move under the tree. When the time is up, the sleigh hovers above the stage and the big clock counts on in red. The gift list next to it (below on phones) keeps every name with a countdown to your turn.</div></li><li><span class="help-ico">⏳</span><div class="help-text"><b>Focus view</b>Deliberately quiet: one large name and an hourglass running out. No colour, no side show.</div></li><li><span class="help-ico">🔊</span><div class="help-text"><b>Sounds</b>Every view has its own voice – the wheel’s clatter, the slot machine, cards landing, the departure board. Switch it on in the settings; it ships off.</div></li><li><span class="help-ico">🎨</span><div class="help-text"><b>Colour theme</b>Pick a base colour in the settings – classic blue, one of the presets, or your own. Every surface, gradient and shadow is derived from it.</div></li><li><span class="help-ico">⚙️</span><div class="help-text"><b>Settings</b>Adjust names, duration, view, colour and language anytime. Press <b>Esc</b> to close the dialogs.</div></li>',
         alertPickOne: 'Please select at least one participant!',
         alertError: 'An error occurred: {msg}\nPlease reload the page or clear the cache.',
         errorNotice: 'Something went wrong ({msg}) – the daily keeps running.',
@@ -4805,6 +4984,7 @@
     // interludes thrown onto the pile).
     let cardQueue = [];         // upcoming speakers (names), excluding the current one
     let cardCurrent = null;     // current speaker (the top name card)
+    let cardSpoken = [];             // everyone revealed so far, in order
     let cardThrowCount = 0;     // stacking counter -> z-index
     let cardSessionActive = false;
     let cardAwaitingFinish = false; // last speaker is up; next click ends the daily
@@ -5585,16 +5765,21 @@
 
     /**
      * Updates the DOM to reflect the active participant based on the current activeIndex.
+     *
+     * @param {boolean} [allDone] - The daily is over: tick off everyone.
      */
-    function updateHighlights() {
+    function updateHighlights(allDone) {
       const listItems = teamList.querySelectorAll('li');
 
-      listItems.forEach(li => {
+      listItems.forEach((li, i) => {
         li.classList.remove('active-participant');
+        li.classList.toggle('done', !!allDone || i < activeIndex);
       });
 
-      if (activeIndex >= 0 && activeIndex < listItems.length) {
+      if (!allDone && activeIndex >= 0 && activeIndex < listItems.length) {
         listItems[activeIndex].classList.add('active-participant');
+        // Very long lists scroll: never leave the speaker under the sticky button.
+        listItems[activeIndex].scrollIntoView({ block: 'nearest' });
       }
     }
 
@@ -5672,6 +5857,8 @@
       clearColorClasses();
       toggleOvertimeIcons(false);
       setNextButtonVisible(false);
+      document.body.classList.add('round-over');
+      if (viewMode === VIEW_MODE_CLASSIC) updateHighlights(true);
       if (viewMode === VIEW_MODE_EV) {
         // Park the car at the finish flag, wheels stopped.
         evContainer.classList.remove('ev-driving');
@@ -5696,8 +5883,8 @@
         updateXmasView(true);
       }
       if (viewMode === VIEW_MODE_FOCUS) {
-        const focusEl = document.getElementById('focusContainer');
-        if (focusEl) focusEl.classList.remove('focus-running', 'focus-over');
+        // Quiet closing picture: all sand has run through.
+        updateFocusView(true);
       }
       showConfetti();
     }
@@ -5807,6 +5994,13 @@
         evBatteryFill.classList.toggle('warn', pct > 5 && pct <= 20);
       }
       if (evBatteryPct) evBatteryPct.textContent = pct + ' %';
+      const evTime = document.getElementById('evTime');
+      if (evTime) {
+        const late = timeRemainingSeconds < 0;
+        evTime.textContent = (late ? '+' : '') + pixFormatWait(Math.abs(timeRemainingSeconds));
+        evTime.classList.toggle('is-late', late);
+        evTime.classList.toggle('is-low', !late && timeRemainingSeconds <= 10);
+      }
 
       // Staged warnings: 20% battery-yellow → 10% turtle-yellow → 5% turtle-red.
       const overtime = timeRemainingSeconds < 0;
@@ -6943,18 +7137,18 @@
     }
 
     /**
-     * Shrinks a name card's font until the (non-wrapping) name fits on one line,
-     * so long names never break awkwardly across two rows.
+     * Fits a name into the white panel of its card. The text is measured
+     * itself: comparing scrollWidth with clientWidth counts the padding as
+     * free space, which is how long names ended up on the card's edge.
      */
     function fitCardName(center) {
-      let size = 1.55; // em – matches the .pc-name default
-      center.style.fontSize = size + 'em';
-      let guard = 0;
-      while (center.scrollWidth > center.clientWidth + 1 && size > 0.7 && guard < 40) {
-        size -= 0.05;
-        center.style.fontSize = size.toFixed(2) + 'em';
-        guard += 1;
-      }
+      const text = center.firstElementChild;
+      const cs = getComputedStyle(center);
+      const avail = center.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      const width = text ? text.offsetWidth : 0;
+      if (!(avail > 0) || width <= avail) return;
+      const size = 1.55 * avail / width; // em – 1.55 is the .pc-name default
+      center.style.fontSize = Math.max(0.55, Math.floor(size * 100) / 100) + 'em';
     }
 
     function throwNameCard(name) {
@@ -6962,7 +7156,10 @@
       const { card, inner } = createCardShell(colorClass);
       const center = document.createElement('span');
       center.className = 'pc-center pc-name';
-      center.textContent = name.trim().toUpperCase();
+      const text = document.createElement('span');
+      text.className = 'pc-name-text';
+      text.textContent = name.trim().toUpperCase();
+      center.appendChild(text);
       inner.appendChild(center);
       addCardCorners(inner, () => document.createTextNode('●'));
       cardPile.appendChild(card);
@@ -7000,9 +7197,27 @@
       return cardSessionActive && viewMode === VIEW_MODE_CARD;
     }
 
+    /**
+     * The line below the pile: "3 of 7" and everyone who has spoken so far.
+     *
+     * @param {boolean} [allDone] - The daily is over, the last one counts too.
+     */
+    function updateCardProgress(allDone) {
+      const count = document.getElementById('cardCount');
+      const soFar = document.getElementById('cardSoFar');
+      if (!count || !soFar) return;
+      if (cardSpoken.length === 0) { clearText(count); clearText(soFar); return; }
+      setText(count, 'focusProgress', { n: cardSpoken.length, total: currentShuffledList.length });
+      const before = allDone ? cardSpoken : cardSpoken.slice(0, -1);
+      if (before.length) setText(soFar, 'cardSoFar', { names: before.join(', ') });
+      else clearText(soFar);
+    }
+
     /** Reveals the next person from the queue as the current speaker. */
     function playNextSpeaker() {
       cardCurrent = cardQueue.shift();
+      cardSpoken.push(cardCurrent.trim());
+      updateCardProgress();
       throwNameCard(cardCurrent);
       clearText(cardStatus);
       startTimer();
@@ -7078,6 +7293,8 @@
       currentShuffledList = list.filter(name => name.trim() !== '');
       clearCardTimeouts();
       cardCurrent = null;
+      cardSpoken = [];
+      updateCardProgress();
       cardThrowCount = 0;
       cardAwaitingFinish = false;
       cardAnimating = false;
@@ -7125,11 +7342,19 @@
     // current stop + used share of the speaker's time × length of the leg".
 
     const SVG_NS = 'http://www.w3.org/2000/svg';
-    const LN = { W: 340, COLS: 3, ROW: 82, TOP: 34, XS: [58, 170, 282], TURN: 14, CAR: 27 };
+    // COLS stops per row on a narrow screen; wide windows get longer rows, so the
+    // map is landscape. EDGE leaves room for the bend (TURN + half a ROW) plus
+    // half a train, otherwise the train is cut off at the border.
+    const LN = { COLS: 3, PITCH: 108, EDGE: 62, ROW: 82, TOP: 34, TURN: 8, CAR: 27 };
     let lineGeo = null;        // { path, donePath, maskPath, len[], total, stations[], trainCars[] }
     let lineShownLen = 0;      // where the train is drawn right now
     let lineTweenRaf = null;
     let lineLastActive = -2;
+
+    /** Wide window: maps are drawn in landscape (same limit as the CSS). */
+    function isWideStage() {
+      return window.matchMedia('(min-width: 900px)').matches;
+    }
 
     /** Creates an SVG element with attributes and appends it to parent. */
     function svgEl(tag, attrs, parent) {
@@ -7157,18 +7382,20 @@
 
       const entries = currentShuffledList.concat([t('lineTerminus')]);
       const n = entries.length;
-      const rows = Math.ceil(n / LN.COLS);
-      const W = LN.W;
+      const COLS = !isWideStage() ? LN.COLS : n <= 4 ? Math.max(2, n) : n <= 8 ? 4 : n <= 10 ? 5 : n <= 12 ? 6 : 7;
+      const rows = Math.ceil(n / COLS);
+      const W = LN.EDGE * 2 + (COLS - 1) * LN.PITCH;
       const H = LN.TOP + (rows - 1) * LN.ROW + 56;
       const R = LN.ROW / 2;
       svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      document.body.style.setProperty('--stage-ar', (W / H).toFixed(4));
 
-      // Stop positions: rows of three, every second row runs right to left.
+      // Stop positions: rows of COLS, every second row runs right to left.
       const pts = entries.map((_, k) => {
-        const r = Math.floor(k / LN.COLS);
-        const c = k % LN.COLS;
-        const col = r % 2 ? LN.COLS - 1 - c : c;
-        return { x: LN.XS[col], y: LN.TOP + r * LN.ROW, row: r };
+        const r = Math.floor(k / COLS);
+        const c = k % COLS;
+        const col = r % 2 ? COLS - 1 - c : c;
+        return { x: LN.EDGE + col * LN.PITCH, y: LN.TOP + r * LN.ROW, row: r };
       });
 
       // Route path plus the distance of every stop along it.
@@ -7394,8 +7621,9 @@
     }
 
     /**
-     * Head row of the passenger display: "next stop" (or "terminus" once the
-     * train is in), the wall clock and, in overtime, a red delay chip.
+     * Head of the passenger display: who is speaking (or "terminus" once the
+     * train is in), the next stop below it, the wall clock and, in overtime, a
+     * red delay chip.
      */
     function updateLineHead(atTerminus, last) {
       const label = document.getElementById('lineHeadLabel');
@@ -7403,17 +7631,23 @@
       const clock = document.getElementById('lineClock');
       const delay = document.getElementById('lineDelay');
 
-      setText(label, atTerminus ? 'lineEndStation' : 'lineNextStop');
+      setText(label, atTerminus ? 'lineEndStation' : 'lineNow');
+      const stopName = k => k === last ? t('lineTerminus') : currentShuffledList[k];
+      const cur = Math.max(0, activeIndex);
       if (nameEl) {
-        const target = atTerminus ? last : Math.min(last, Math.max(0, activeIndex) + 1);
-        const next = target === last ? t('lineTerminus') : currentShuffledList[target];
-        if (nameEl.textContent !== next) {
-          nameEl.textContent = next;
+        const shown = atTerminus ? stopName(last) : stopName(cur);
+        if (nameEl.textContent !== shown) {
+          nameEl.textContent = shown;
           nameEl.classList.remove('is-changing');
           void nameEl.offsetWidth; // restart the slide-in
           nameEl.classList.add('is-changing');
         }
       }
+
+      const nextRow = document.getElementById('lineNext');
+      if (nextRow) nextRow.style.display = atTerminus ? 'none' : 'flex';
+      const nextName = document.getElementById('lineNextName');
+      if (nextName && !atTerminus) nextName.textContent = stopName(Math.min(last, cur + 1));
 
       if (clock) {
         const now = new Date();
@@ -7725,19 +7959,32 @@
     /** Rooms in rows of different sizes; every second row runs right to left. */
     function vacLayout(entries, rnd) {
       const n = entries.length;
-      const W = VAC.W, M = VAC.M, inner = W - 2 * M;
+      const M = VAC.M;
       const sizes = [];
-      let rem = n;
-      while (rem > 0) {
-        let take;
-        if (rem <= 3) take = rem;
-        else {
-          take = rnd() < 0.4 ? 3 : 2;
-          if (rem - take === 1) take = take === 2 ? 3 : 2;
+      let W = VAC.W;
+      if (isWideStage()) {
+        // Landscape plan: one to three long rows of rooms.
+        const rows = n <= 4 ? 1 : n <= 14 ? 2 : 3;
+        for (let r = 0, rest = n; r < rows; r++) {
+          const take = Math.ceil(rest / (rows - r));
+          sizes.push(take);
+          rest -= take;
         }
-        sizes.push(take);
-        rem -= take;
+        W = 2 * M + Math.max(sizes[0] * 126, 324);
+      } else {
+        let rem = n;
+        while (rem > 0) {
+          let take;
+          if (rem <= 3) take = rem;
+          else {
+            take = rnd() < 0.4 ? 3 : 2;
+            if (rem - take === 1) take = take === 2 ? 3 : 2;
+          }
+          sizes.push(take);
+          rem -= take;
+        }
       }
+      const inner = W - 2 * M;
       const cells = [];
       let y = M;
       let k = 0;
@@ -7764,7 +8011,7 @@
         y += h;
         k += cnt;
       });
-      return { cells, H: y + M };
+      return { cells, W, H: y + M };
     }
 
     /** One door per step: through the shared wall to the next room. */
@@ -8014,9 +8261,9 @@
       const n = entries.length;
       const rnd = vacRandom(vacHash(currentShuffledList.join('|')) % 100000 + n);
       const { INS, HEAD, GAP, R } = VAC;
-      const W = VAC.W;
 
-      const { cells, H } = vacLayout(entries, rnd);
+      const { cells, W, H } = vacLayout(entries, rnd);
+      document.body.style.setProperty('--stage-ar', (W / H).toFixed(4));
       svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
       const doors = vacDoors(cells, rnd);
 
@@ -8570,10 +8817,10 @@
       { L: '#e2ff9a', B: '#b5e83a', D: '#6b8f12', E: '#1f2900', C: '#9acb25' }
     ];
 
-    /** First name, at most seven characters – fits on a tag above a slime. */
+    /** First name, at most ten characters – fits on a tag above a slime. */
     function pixShortName(name) {
       const first = String(name).trim().split(/\s+/)[0] || '';
-      return first.length > 7 ? first.slice(0, 6) + '.' : first;
+      return first.length > 10 ? first.slice(0, 9) + '.' : first;
     }
 
     /** Entering a level (again): every slime ghost back home, nobody eaten. */
@@ -9364,7 +9611,7 @@
           const flash = powered && st.power < 2 && Math.floor(st.clock * 6) % 2 === 0;
           pixDrawSlime(ctx, sx, sy, !reduced && Math.sin(s.ph * 8) > 0, late && !powered, st.season,
                        powered ? (flash ? 'flash' : true) : false, s.cols);
-          tags.push({ x: sx, y: sy, text: s.tag, next: s.person === nextUp });
+          tags.push({ x: sx, y: sy, text: s.tag, next: s.person === nextUp, s });
         });
       }
 
@@ -9412,15 +9659,35 @@
 
       // Name tags on top of everything, the person up next in yellow.
       if (tags.length) {
-        ctx.font = 'bold 8px monospace';
+        ctx.font = 'bold 12px monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'alphabetic';
+        const TH_TAG = 14;
+        // Tags that would cover each other are stacked: the lowest one stays
+        // with its slime, the others move up until they are free. The shift is
+        // eased, so a tag glides instead of jumping when two slimes meet.
+        const placed = [];
+        tags.sort((p, q) => q.y - p.y);
         tags.forEach(tg => {
-          const w = Math.ceil(ctx.measureText(tg.text).width) + 4;
-          const x = Math.max(w / 2, Math.min(TW * T - w / 2, Math.round(tg.x)));
-          const y = Math.max(9, Math.round(tg.y - 10));
-          ctx.fillStyle = tg.next ? 'rgba(242, 201, 76, 0.95)' : 'rgba(17, 18, 22, 0.72)';
-          ctx.fillRect(Math.round(x - w / 2), y - 8, w, 10);
+          tg.w = Math.ceil(ctx.measureText(tg.text).width) + 6;
+          tg.cx = Math.max(tg.w / 2, Math.min(TW * T - tg.w / 2, tg.x));
+          const base = Math.max(TH_TAG, tg.y - 9);
+          const free = y => !placed.some(o => Math.abs(o.cx - tg.cx) < (o.w + tg.w) / 2 + 1 && Math.abs(o.y - y) < TH_TAG + 1);
+          let y = base;
+          while (y > TH_TAG && !free(y)) y = Math.max(TH_TAG, y - 2);
+          if (!free(y)) { y = base; while (y < TH * T - 2 && !free(y)) y += 2; }
+          placed.push({ cx: tg.cx, w: tg.w, y });
+          const want = y - base;
+          const prev = tg.s.tagShift === undefined ? want : tg.s.tagShift;
+          tg.s.tagShift = reduced ? want : prev + (want - prev) * Math.min(1, dt * 10);
+          tg.cy = base + tg.s.tagShift;
+        });
+        // The person up next is painted last, on top.
+        tags.sort((p, q) => (p.next ? 1 : 0) - (q.next ? 1 : 0));
+        tags.forEach(tg => {
+          const x = Math.round(tg.cx), y = Math.round(tg.cy);
+          ctx.fillStyle = tg.next ? 'rgba(242, 201, 76, 0.96)' : 'rgba(17, 18, 22, 0.8)';
+          ctx.fillRect(Math.round(x - tg.w / 2), y - TH_TAG + 3, tg.w, TH_TAG);
           ctx.fillStyle = tg.next ? '#111216' : '#ffffff';
           ctx.fillText(tg.text, x, y);
         });
@@ -9575,6 +9842,11 @@
           const done = k < cur, running = k === cur;
           li.classList.toggle('is-done', done);
           li.classList.toggle('is-current', running);
+          if (running && queue.dataset.at !== String(k)) {
+            // Long lists scroll inside their panel: keep the running level in view.
+            queue.dataset.at = String(k);
+            queue.scrollTop = Math.max(0, li.offsetTop - queue.offsetTop - queue.clientHeight / 2 + li.offsetHeight / 2);
+          }
           const eta = li.lastChild;
           if (done) setText(eta, 'pixCleared');
           else if (running) setText(eta, late ? 'pixOvertime' : 'pixRunning');
@@ -9596,7 +9868,7 @@
       const chain = document.getElementById('pixChain');
       const queue = document.getElementById('pixQueue');
       if (chain) chain.innerHTML = '';
-      if (queue) queue.innerHTML = '';
+      if (queue) { queue.innerHTML = ''; delete queue.dataset.at; }
 
       if (currentShuffledList.length === 0) {
         activeIndex = -1;
@@ -10562,8 +10834,10 @@
     /**
      * Draws the quiet view: the current name, sand running out of the upper
      * bulb into the lower one, and a discreet "n of m" plus who is up next.
+     *
+     * @param {boolean} [atEnd] - Everyone has spoken: show the closing picture.
      */
-    function updateFocusView() {
+    function updateFocusView(atEnd) {
       if (viewMode !== VIEW_MODE_FOCUS) return;
       const container = document.getElementById('focusContainer');
       const nameEl = document.getElementById('focusName');
@@ -10573,9 +10847,9 @@
 
       const total = currentShuffledList.length;
       const i = Math.max(0, Math.min(total - 1, activeIndex));
-      if (nameEl) nameEl.textContent = currentShuffledList[i];
+      if (nameEl) nameEl.textContent = atEnd ? t('focusDone') : currentShuffledList[i];
 
-      const left = individualTimeSeconds > 0
+      const left = !atEnd && individualTimeSeconds > 0
         ? Math.max(0, Math.min(1, timeRemainingSeconds / individualTimeSeconds)) : 0;
 
       // Upper bulb drains from the top down; the lower one fills from the base up.
@@ -10589,15 +10863,15 @@
         bottom.setAttribute('height', h.toFixed(2));
       }
 
-      container.classList.toggle('focus-running', timeRemainingSeconds > 0);
-      container.classList.toggle('focus-over', timeRemainingSeconds < 0);
+      container.classList.toggle('focus-running', !atEnd && timeRemainingSeconds > 0);
+      container.classList.toggle('focus-over', !atEnd && timeRemainingSeconds < 0);
 
       const progress = document.getElementById('focusProgress');
       if (progress) progress.textContent = t('focusProgress', { n: i + 1, total: total });
 
       const upNext = document.getElementById('focusUpNext');
       if (upNext) {
-        upNext.textContent = (i + 1 < total)
+        upNext.textContent = atEnd ? '' : (i + 1 < total)
           ? t('focusUpNext', { name: currentShuffledList[i + 1] })
           : t('focusLastSpeaker');
       }
@@ -10788,11 +11062,10 @@
       } else {
         // The longest name needs more flaps than fit at full size, so the whole
         // row shrinks – position and status included, since all flaps are one
-        // size. A first estimate; fitFlapScale() corrects it by measurement
-        // below, because the exact width of a flap depends on details (minimum
-        // width, the font the browser resolved) that arithmetic keeps missing.
+        // size. fitFlapScale() finds the size by measurement below, because the
+        // exact width of a flap depends on details (minimum width, the font the
+        // browser resolved) that arithmetic keeps missing.
         flapCellCount = Math.min(FLAP_MAX_CELLS, longest);
-        fontSize = Math.max(0.4, geom.fit / flapCellCount);
       }
 
       list.forEach((_, i) => {
@@ -10873,27 +11146,30 @@
     }
 
     /**
-     * Shrinks the board until the widest row actually fits, measuring instead
-     * of calculating. Each pass reads how much the name column overflows and
-     * scales by exactly that ratio; because the position and status columns
-     * shrink too, the name column gains a little room each time, so this
-     * converges in a pass or two.
+     * Finds the largest scale at which the widest row fits, measuring instead
+     * of calculating. The position and status columns shrink along with the
+     * names, so scaling by the overflow alone would end up far too small;
+     * halving the interval lands on the right size.
      *
      * @param {HTMLElement} rows - The row container.
      * @param {number} startScale - Estimated scale to begin from.
      * @returns {number} The scale that fits.
      */
     function fitFlapScale(rows, startScale) {
-      let scale = startScale;
-      for (let pass = 0; pass < 8; pass++) {
-        const nameCol = rows.querySelector('.flap-row .flap-name');
-        if (!nameCol || nameCol.clientWidth <= 0) return scale;
-        const over = nameCol.scrollWidth / nameCol.clientWidth;
-        if (over <= 1.005) return scale;
-        scale = Math.max(0.3, scale / over * 0.997);
+      const nameCol = rows.querySelector('.flap-row .flap-name');
+      if (!nameCol || nameCol.clientWidth <= 0) return startScale;
+      const fits = scale => {
         applyFlapScale(rows, scale);
+        return nameCol.scrollWidth <= nameCol.clientWidth + 1;
+      };
+      if (fits(startScale)) return startScale;
+      let lo = 0.3, hi = startScale;
+      for (let pass = 0; pass < 8; pass++) {
+        const mid = (lo + hi) / 2;
+        if (fits(mid)) lo = mid; else hi = mid;
       }
-      return scale;
+      applyFlapScale(rows, lo);
+      return lo;
     }
 
     /**
@@ -10999,13 +11275,17 @@
       flapRaf = requestAnimationFrame(frame);
     }
 
-    /** Marks every row: drawn ones done, the newest one current, rest waiting. */
-    function updateFlapRowStates() {
+    /**
+     * Marks every row: drawn ones done, the newest one current, rest waiting.
+     *
+     * @param {boolean} [allDone] - The daily is over: the newest one is done too.
+     */
+    function updateFlapRowStates(allDone) {
       const rows = document.getElementById('flapRows');
       if (!rows) return;
       Array.from(rows.children).forEach((row, i) => {
-        const isCurrent = i === flapDrawn.length - 1;
-        const isDone = i < flapDrawn.length - 1;
+        const isCurrent = !allDone && i === flapDrawn.length - 1;
+        const isDone = i < flapDrawn.length && !isCurrent;
         row.classList.toggle('is-current', isCurrent);
         row.classList.toggle('is-done', isDone);
         // A freshly stamped state always starts on time; overtime is layered
@@ -11161,7 +11441,12 @@
       document.querySelectorAll('[data-view]').forEach(el => {
         el.style.display = (el.dataset.view === mode) ? 'block' : 'none';
       });
-      document.body.classList.toggle('view-xmas', mode === VIEW_MODE_XMAS);
+      // The compact one-screen layout and its per-view rules hang on these.
+      const body = document.body;
+      Array.from(body.classList).forEach(c => { if (c.indexOf('view-') === 0) body.classList.remove(c); });
+      body.classList.remove('round-over');
+      body.classList.toggle('in-round', !!mode);
+      if (mode) body.classList.add('view-' + mode);
     }
 
     /**
@@ -11212,6 +11497,7 @@
     }
 
     function displayTeam(list) {
+      document.body.style.setProperty('--n', Math.max(1, list.length));
       if (viewMode === VIEW_MODE_SLOT) {
         displaySlotTeam(list);
       } else if (viewMode === VIEW_MODE_EV) {
@@ -11286,6 +11572,7 @@
 
     function finishDaily() {
       stopTimer();
+      document.body.classList.add('round-over');
       clearColorClasses();
       toggleOvertimeIcons(false);
       // Big celebration in the timer pill (consistent with the classic view).
@@ -11317,6 +11604,7 @@
         cardAnimating = false;
         clearCardTimeouts();
         clearText(cardStatus);
+        updateCardProgress(true);
         if (cardThrowButton) cardThrowButton.style.display = 'none';
         if (shuffleButton) shuffleButton.style.display = 'none';
         if (cardRestartButton) {
@@ -11331,6 +11619,7 @@
         flapSessionActive = false;
         flapAwaitingFinish = false;
         flapAnimating = false;
+        updateFlapRowStates(true);
         if (flapDrawButton) flapDrawButton.style.display = 'none';
         if (flapRestartButton) flapRestartButton.style.display = 'inline-block';
         return;
@@ -11905,8 +12194,20 @@
     
     initMachineLights();
     // The letter size depends on the reel width – refit when the window changes.
+    // Maps switch between portrait and landscape; the board refits its flaps.
+    let stageWasWide = isWideStage();
     window.addEventListener('resize', () => {
       if (viewMode === VIEW_MODE_SLOT) fitSlotFont();
+      if (viewMode === VIEW_MODE_FLAP && currentShuffledList.length > 0) {
+        const rows = document.getElementById('flapRows');
+        if (rows && rows.offsetParent !== null) { applyFlapScale(rows, 1); fitFlapScale(rows, 1); }
+      }
+      const wide = isWideStage();
+      if (wide === stageWasWide) return;
+      stageWasWide = wide;
+      const over = document.body.classList.contains('round-over');
+      if (viewMode === VIEW_MODE_LINE && lineGeo) { buildLineMap(); updateLineView(over); }
+      if (viewMode === VIEW_MODE_VAC && vacGeo) { buildVacMap(); updateVacView(over); }
     });
     if (slotSpinButton) {
       slotSpinButton.addEventListener('click', spinSlotMachine);

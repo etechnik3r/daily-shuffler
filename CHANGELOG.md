@@ -10,6 +10,38 @@ den Cache-Namen und löst im laufenden Betrieb das „Neue Version verfügbar“
 aus. **Merkregel:** Bei jeder Änderung, die ausgeliefert wird, `CACHE_VERSION`
 hochzählen *und* hier einen Eintrag ergänzen.
 
+## [v40] – 2026-12-22
+
+> **Stand nach der automatisierten Verbesserung.** Der Stand davor ist v39,
+> Commit `512c798`.
+
+### Geändert
+- **Alle Ansichten ohne Scrollen:** Während der Runde stehen Titel und Knöpfe
+  in einer Zeile, und jede Ansicht richtet sich nach der Fensterhöhe. Auf dem
+  Handy bleibt der Weiter-Knopf sichtbar. Die Seite ist nicht mehr grundsätzlich
+  40 px zu hoch. Nur bei sehr großen Teams in niedrigen Fenstern wird in der
+  klassischen Liste und auf der Abfahrtstafel noch gescrollt.
+- **Klassisch:** Wer dran war, ist blasser und abgehakt; am Ende sind es alle.
+- **Slotmaschine und Glücksrad:** „Letzte Gewinner“ steht neben der Maschine;
+  das Rad nutzt die ganze Fensterhöhe.
+- **Kartenspiel:** Lange Namen bleiben im weißen Feld. Neue Zeile „3 von 7“ mit
+  allen, die schon dran waren.
+- **Abfahrtstafel:** Deutlich größere Schrift auf Monitor und Handy.
+- **Linienplan:** Das Schild zeigt groß, wer spricht, darunter den nächsten
+  Halt. Querformat auf breiten Fenstern.
+- **Saugroboter:** Grundriss im Querformat, passt samt Kopf auf den Bildschirm.
+- **Pixel-Labyrinth:** Level-Liste rechts neben dem Labyrinth; größere,
+  ausgeschriebene Namensschilder, die einander ausweichen.
+- **Roadtrip:** Größere Straße, Uhr neben der Batterie (rot mit Plus bei
+  Überziehung), Reihenfolge als Leiste, keine Lücke mehr über der Szene.
+- **Fokus:** Ruhiges Schlussbild „Alle waren dran“ mit durchgelaufenem Sand.
+
+### Behoben
+- Abfahrtstafel: Die letzte Zeile blieb am Ende gelb auf „JETZT“.
+- Linienplan: Der Zug wurde in der Kurve am Rand abgeschnitten.
+- Glücksrad: Auf dem Handy ließ sich die Seite je nach Stellung des Rads
+  seitlich verschieben.
+
 ## [v39] – 2026-12-22
 
 ### Geändert
