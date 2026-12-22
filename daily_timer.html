@@ -1487,25 +1487,31 @@
     }
 
     /* --- Developer options (collapsed details in the settings modal) --- */
-    .dev-options {
-      margin-top: 18px;
-      border-top: 1px solid hsl(var(--brand-h), calc(51% * var(--brand-sat)), 93%);
-      padding-top: 10px;
-    }
+    .dev-options { position: relative; margin-right: auto; }
     .dev-options summary {
       cursor: pointer;
-      font-size: 0.85em;
-      font-weight: 700;
-      color: hsl(var(--brand-h), calc(24% * var(--brand-sat)), 53%);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
+      padding: 12px 0;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: hsl(var(--brand-h), calc(16% * var(--brand-sat)), 40%);
       user-select: none;
     }
+    /* Opens upwards over the dialog instead of making it longer. */
     .dev-options-body {
+      position: absolute;
+      left: 0;
+      bottom: calc(100% + 6px);
+      z-index: 2;
+      width: min(300px, 78vw);
+      box-sizing: border-box;
+      padding: 16px;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      margin-top: 12px;
+      background: #fff;
+      border: 1px solid hsl(var(--brand-h), calc(24% * var(--brand-sat)), 86%);
+      border-radius: 12px;
+      box-shadow: 0 14px 34px hsla(var(--brand-h), calc(60% * var(--brand-sat)), 12%, 0.24);
     }
     .dev-options label {
       font-size: 0.9em;
@@ -1533,33 +1539,55 @@
     }
     #turtleTestButton:hover { background: hsl(var(--brand-h), calc(100% * var(--brand-sat)), 94%); filter: none; }
 
-    .view-mode-options {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-bottom: 16px;
+    /* View picker: one small drawing per view. */
+    .view-tiles {
+      --th-deep: hsl(var(--brand-h), calc(70% * var(--brand-sat)), 20%);
+      --th-mid: hsl(var(--brand-h), calc(70% * var(--brand-sat)), 32%);
+      --th-hi: hsl(var(--brand-h), calc(80% * var(--brand-sat)), 48%);
+      --th-pale: hsl(var(--brand-h), calc(50% * var(--brand-sat)), 86%);
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
     }
-    .view-mode-options label {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: hsl(var(--brand-h), calc(43% * var(--brand-sat)), 97%);
-      border: 1px solid hsl(var(--brand-h), calc(29% * var(--brand-sat)), 86%);
-      border-radius: 8px;
-      padding: 10px 12px;
+    .view-tile {
+      position: relative;
+      display: block;
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+      font: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      text-align: left;
+      color: hsl(var(--brand-h), calc(30% * var(--brand-sat)), 24%);
       cursor: pointer;
-      font-size: 1em;
     }
-    .view-mode-options input[type="radio"] {
-      accent-color: hsl(var(--brand-h), calc(100% * var(--brand-sat)), 24%);
-      width: 18px;
-      height: 18px;
+    .view-tile input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+    .view-tile svg {
+      display: block;
+      width: 100%;
+      height: clamp(50px, 34vh - 141px, 100px);
+      border-radius: 9px;
+      box-shadow: 0 0 0 1px hsl(var(--brand-h), calc(24% * var(--brand-sat)), 84%);
+      transition: box-shadow 0.15s ease;
     }
+    .view-tile > span { display: block; margin-top: 5px; line-height: 1.25; overflow-wrap: anywhere; }
+    .view-tile:hover svg { box-shadow: 0 0 0 2px hsl(var(--brand-h), calc(40% * var(--brand-sat)), 66%); }
+    .view-tile input:checked ~ svg,
+    .view-tile[aria-pressed="true"] svg { box-shadow: 0 0 0 2px #fff, 0 0 0 5px var(--accent); }
+    .view-tile input:checked ~ span,
+    .view-tile[aria-pressed="true"] > span { color: hsl(var(--brand-h), calc(74% * var(--brand-sat)), 34%); }
+    .view-tile:focus-visible { outline: none; }
+    .view-tile input:focus-visible ~ svg,
+    .view-tile:focus-visible svg { box-shadow: 0 0 0 2px #fff, 0 0 0 5px var(--accent), 0 0 0 8px hsla(var(--brand-h), 100%, 54%, 0.3); }
+    .view-tiles.is-small { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 10px; }
+    .view-tiles.is-small .view-tile { font-size: 0.82rem; }
+    .view-tiles.is-small svg { height: 52px; }
     .lang-switch {
       display: inline-flex;
       gap: 4px;
       padding: 4px;
-      margin-bottom: 18px;
       background: hsl(var(--brand-h), calc(43% * var(--brand-sat)), 97%);
       border: 1px solid hsl(var(--brand-h), calc(29% * var(--brand-sat)), 86%);
       border-radius: 999px;
@@ -2043,81 +2071,134 @@
       background-color: rgba(0,0,0,0.6);
     }
 
+    /* Header and footer stay put, only the middle would ever scroll – and on a
+       laptop it does not have to. */
     .modal-content {
-      background: linear-gradient(180deg, #ffffff 0%, hsl(var(--brand-h), calc(100% * var(--brand-sat)), 98%) 100%);
-      margin: 5vh auto;
-      padding: 26px;
-      border: var(--card-border);
-      /* Scales with the viewport instead of sitting at a fixed 400px: still
-         nearly full width on phones, but a much roomier panel on desktops so
-         there is far less scrolling. */
-      width: min(94vw, 820px);
-      max-width: none;
-      box-sizing: border-box;
-      position: relative; /* anchor for the absolutely placed close button */
-      border-radius: 20px;
-      box-shadow: 0 24px 60px hsla(var(--brand-h), calc(90% * var(--brand-sat)), 12%, 0.35);
-    }
-    .modal-content h2 {
-      color: var(--accent-deep);
-    }
-
-    /* Settings body: a single column on phones, two side by side as soon as the
-       modal is wide enough. The source order is unchanged, so the small-screen
-       layout stays exactly as before. */
-    .config-grid {
+      position: relative;
+      top: 50%;
+      transform: translateY(-50%);
       display: flex;
       flex-direction: column;
+      width: min(100vw - 24px, 1080px);
+      max-height: calc(100vh - 24px);
+      max-height: calc(100dvh - 24px);
+      margin: 0 auto;
+      box-sizing: border-box;
+      overflow: hidden;
+      background: #fff;
+      color: hsl(var(--brand-h), calc(60% * var(--brand-sat)), 12%);
+      border-radius: 16px;
+      box-shadow: 0 24px 60px hsla(var(--brand-h), calc(90% * var(--brand-sat)), 12%, 0.35);
+      text-align: left;
     }
-    .config-grid > .config-col {
-      flex: 1 1 0;
-      min-width: 0;
+    .modal-head {
+      flex: none;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 14px 10px 28px;
     }
-    @media (min-width: 700px) {
-      .config-grid {
-        flex-direction: row;
-        gap: 30px;
-        align-items: flex-start;
-      }
-      .config-grid > .config-col > h2:first-child {
-        margin-top: 0;
-      }
+    .modal-head h2 { flex: 1; margin: 0; font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; }
+    .modal-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 6px 28px 22px; }
+    .modal-body h3 { margin: 0 0 10px; font-size: 1.05rem; font-weight: 700; }
+    .modal-foot {
+      flex: none;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 10px 28px;
+      border-top: 1px solid hsl(var(--brand-h), calc(24% * var(--brand-sat)), 90%);
+    }
+    .modal-foot #saveConfigButton { width: auto; min-width: 190px; margin: 0; padding: 12px 26px; font-size: 1.05rem; border-radius: 10px; background: hsl(var(--brand-h), calc(74% * var(--brand-sat)), 32%); box-shadow: none; }
+    .link-button {
+      padding: 6px 0;
+      border: 0;
+      background: none;
+      font: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: hsl(var(--brand-h), calc(74% * var(--brand-sat)), 34%);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      white-space: nowrap;
+      cursor: pointer;
     }
 
-    /* Checkbox option row inside the settings modal (styled like the view-mode
-       radio rows so both blocks read as one family). */
+    /* Settings: team on the left, the view in the middle of attention, the few
+       switches for the look below it. One column on phones. */
+    .config-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; }
+    .config-team { display: flex; flex-direction: column; }
+    .config-row { display: flex; align-items: baseline; justify-content: space-between; }
+    .config-look { display: flex; flex-wrap: wrap; gap: 20px 28px; }
+    .config-look h3 { margin-bottom: 8px; }
+    @media (min-width: 820px) {
+      .config-grid { grid-template-columns: minmax(0, 290px) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 16px 36px; }
+      .config-team { grid-row: 1 / -1; }
+      .config-look { justify-content: space-between; align-content: start; }
+      .config-team textarea { flex: 1 1 auto; }
+    }
+    @media (max-width: 819px) {
+      .modal-head { padding: 10px 8px 6px 18px; }
+      .modal-head h2 { font-size: 1.4rem; }
+      .modal-body { padding: 6px 18px 18px; }
+      .modal-foot { padding: 8px 18px; }
+      .modal-foot #saveConfigButton { min-width: 130px; }
+      .view-tiles, .view-tiles.is-small { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; }
+      .view-tile { font-size: 0.82rem; }
+      .view-tile svg { height: 56px; }
+    }
+
+    /* One setting per line: words on one side, its control on the other. */
     .config-check {
       display: flex;
       align-items: center;
-      gap: 10px;
-      background: hsl(var(--brand-h), calc(43% * var(--brand-sat)), 97%);
-      border: 1px solid hsl(var(--brand-h), calc(29% * var(--brand-sat)), 86%);
-      border-radius: 8px;
-      padding: 10px 12px;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 0;
+      border-top: 1px solid hsl(var(--brand-h), calc(24% * var(--brand-sat)), 90%);
+      font-size: 0.98rem;
+      font-weight: 600;
+      line-height: 1.3;
       cursor: pointer;
-      font-size: 1em;
     }
-    .config-check input[type="checkbox"] {
-      accent-color: hsl(var(--brand-h), calc(100% * var(--brand-sat)), 24%);
-      width: 18px;
-      height: 18px;
-      flex: 0 0 auto;
+    .config-check small { display: block; margin-top: 3px; font-size: 0.86rem; font-weight: 400; color: hsl(var(--brand-h), calc(16% * var(--brand-sat)), 40%); }
+    .config-check.is-bare { justify-content: flex-start; border: 0; padding: 8px 0; }
+    .switch {
+      appearance: none;
+      -webkit-appearance: none;
+      position: relative;
+      flex: none;
+      width: 44px;
+      height: 26px;
+      margin: 0;
+      border-radius: 13px;
+      background: hsl(var(--brand-h), calc(14% * var(--brand-sat)), 72%);
+      cursor: pointer;
+      transition: background-color 0.18s ease;
     }
-    .config-hint {
-      margin: 8px 0 16px;
-      font-size: 0.88em;
-      line-height: 1.4;
-      color: hsl(var(--brand-h), calc(23% * var(--brand-sat)), 35%);
+    .switch::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      transition: transform 0.18s ease;
     }
+    .switch:checked { background: hsl(var(--brand-h), calc(74% * var(--brand-sat)), 32%); }
+    .switch:checked::after { transform: translateX(18px); }
+    .switch:focus-visible { outline: 3px solid hsla(var(--brand-h), 100%, 54%, 0.4); outline-offset: 2px; }
+    .config-hint { margin: 6px 0 14px; font-size: 0.86rem; line-height: 1.4; color: hsl(var(--brand-h), calc(16% * var(--brand-sat)), 40%); }
 
     /* A real <button> now (it used to be a <span>, so it could neither be
        reached by Tab nor triggered by Enter/Space). */
     .close {
-      position: absolute;
-      top: 12px;
-      right: 14px;
-      width: 40px;
-      height: 40px;
+      flex: none;
+      width: 44px;
+      height: 44px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -2144,11 +2225,12 @@
       width: 100%;
       /* Room for roughly eight lines: a whole team should be readable without
          scrolling inside a 60px-tall box. */
-      min-height: 150px;
+      min-height: 120px;
       resize: vertical;
+      font-family: inherit;
       line-height: 1.5;
       padding: 12px;
-      margin: 10px 0 20px 0;
+      margin: 0;
       border: 1px solid hsl(var(--brand-h), calc(52% * var(--brand-sat)), 89%);
       box-sizing: border-box;
       border-radius: 12px;
@@ -2162,92 +2244,31 @@
       box-shadow: 0 0 0 3px hsla(var(--brand-h), calc(100% * var(--brand-sat)), 54%, 0.15);
     }
     
-    .modal-button-container {
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      margin-top: 10px;
-    }
-    
-    .modal-button-container button {
-      flex-grow: 1;
-      padding: 8px 15px; 
-      font-size: 0.9em;
-      max-width: none;
-      margin: 5px 0;
-    }
-    
-    #resetNamesButton {
-      background: hsl(var(--brand-h), calc(100% * var(--brand-sat)), 97%);
-      color: var(--accent-deep);
-      border: 1px solid hsl(var(--brand-h), calc(52% * var(--brand-sat)), 89%);
-      box-shadow: none;
-      width: auto;
-      flex-grow: 0;
-    }
-
-    #resetNamesButton:hover {
-      background: hsl(var(--brand-h), calc(100% * var(--brand-sat)), 94%);
-      filter: none;
-    }
-
     /* Feedback State */
     .saved-feedback {
       background-color: #4CAF50 !important;
       color: white !important;
-      transform: scale(1.05);
     }
     
-    /* Help Content Formatting – scannable feature rows with an icon + label. */
-    #helpModalContent > p {
-        color: hsl(var(--brand-h), calc(23% * var(--brand-sat)), 35%);
-        line-height: 1.5;
-        margin: 4px 0 4px;
+    /* Guide: the basics on the left, the views to leaf through on the right. */
+    #helpModalContent { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; }
+    @media (min-width: 820px) {
+      #helpModalContent { grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap: 40px; }
     }
-    #helpModalContent h3 {
-        margin: 18px 0 10px;
-        font-size: 0.8em;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-        color: hsl(var(--brand-h), calc(24% * var(--brand-sat)), 53%);
-    }
-    #helpModalContent ul {
-        list-style: none;
-        text-align: left;
-        padding: 0;
-        margin: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-    }
-    #helpModalContent li {
-        display: flex;
-        align-items: flex-start;
-        gap: 12px;
-        background: hsl(var(--brand-h), calc(100% * var(--brand-sat)), 98%);
-        border: 1px solid hsl(var(--brand-h), calc(51% * var(--brand-sat)), 93%);
-        border-radius: 12px;
-        padding: 12px 14px;
-        font-size: 0.95em;
-        line-height: 1.4;
-        color: hsl(var(--brand-h), calc(23% * var(--brand-sat)), 35%);
-    }
-    .help-ico {
-        flex: 0 0 auto;
-        font-size: 1.35em;
-        line-height: 1.2;
-    }
-    .help-text b {
-        display: block;
-        margin-bottom: 2px;
-        color: var(--accent-deep);
-        font-size: 1.02em;
-    }
-    
+    .help-basics { list-style: none; margin: 0; padding: 0; }
+    .help-basics li { padding: 8px 0; border-bottom: 1px solid hsl(var(--brand-h), calc(24% * var(--brand-sat)), 90%); font-size: 0.9rem; line-height: 1.4; color: hsl(var(--brand-h), calc(16% * var(--brand-sat)), 34%); }
+    .help-basics li:first-child { padding-top: 0; }
+    .help-basics li:last-child { border: 0; }
+    .help-basics b { display: block; font-size: 0.98rem; color: hsl(var(--brand-h), calc(60% * var(--brand-sat)), 12%); }
+    .help-detail { margin-top: 20px; min-height: 150px; }
+    .help-detail h4 { margin: 0 0 6px; font-size: 1.3rem; letter-spacing: -0.01em; }
+    .help-detail p { margin: 0; max-width: 78ch; font-size: 0.96rem; line-height: 1.5; color: hsl(var(--brand-h), calc(16% * var(--brand-sat)), 30%); }
+
     #totalTimeInput {
-      width: 100%;
-      padding: 12px;
-      margin-bottom: 20px;
+      flex: none;
+      width: 84px;
+      padding: 10px 6px;
+      margin: 0;
       box-sizing: border-box;
       border: 1px solid hsl(var(--brand-h), calc(52% * var(--brand-sat)), 89%);
       border-radius: 12px;
@@ -3076,7 +3097,8 @@
     .theme-picker {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 5px;
+      margin-left: -4px;
       align-items: center;
       margin-bottom: 6px;
     }
@@ -3830,23 +3852,6 @@
       white-space: nowrap;
     }
 
-    /* --- PWA: install section inside the settings modal --- */
-    .install-section {
-      margin-bottom: 8px;
-      padding-bottom: 18px;
-      border-bottom: 1px solid hsl(var(--brand-h), calc(51% * var(--brand-sat)), 93%);
-    }
-    .install-section h2 { margin-top: 0; }
-    .install-section p {
-      color: hsl(var(--brand-h), calc(23% * var(--brand-sat)), 35%);
-      line-height: 1.5;
-      margin: 4px 0 12px;
-    }
-    .install-section #installButton {
-      width: 100%;
-      max-width: none;
-      margin: 0;
-    }
 </style></head>
 <body>
 
@@ -4428,121 +4433,151 @@
 
   <button id="nextParticipantButton" class="app-button" style="display: none;" data-i18n="btnNext">Nächster Teilnehmer ▶</button>
 
+  <!-- Little pictures of the views, shared by the settings and the guide. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="art-classic" viewBox="0 0 120 68" preserveAspectRatio="xMidYMid slice"><rect width="120" height="68" fill="var(--th-pale)"/><rect x="28" y="8" width="64" height="60" rx="5" fill="#fff"/><rect x="33" y="13" width="54" height="13" rx="3" fill="var(--th-hi)"/><path d="M46 19.500H74" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M44 35H76M48 46H72M43 57H77" stroke="var(--th-mid)" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/></symbol>
+      <symbol id="art-slot" viewBox="0 0 120 68" preserveAspectRatio="xMidYMid slice"><rect width="120" height="68" fill="var(--th-deep)"/><rect x="20" y="10" width="76" height="48" rx="7" fill="#c8322b"/><rect x="20" y="10" width="76" height="7" rx="3.5" fill="#e8594a"/><rect x="26" y="21" width="64" height="27" rx="3" fill="#fff"/><path d="M47.3 21V48M68.7 21V48" stroke="#c9ced8" stroke-width="1.5"/><g stroke="var(--th-mid)" stroke-width="3.4" stroke-linecap="round"><path d="M32 34.500H42M53 34.500H63M74 34.500H84"/><path d="M33 25H41M54 25H62M75 25H83M33 44H41M54 44H62M75 44H83" stroke-opacity=".25"/></g><path d="M100 40V22" stroke="#d9dde4" stroke-width="3" stroke-linecap="round"/><circle cx="100" cy="19" r="4.5" fill="#f2c94c"/></symbol>
+      <symbol id="art-ev" viewBox="0 0 120 68" preserveAspectRatio="xMidYMid slice"><rect width="120" height="68" fill="#bfe0f4"/><circle cx="96" cy="15" r="7" fill="#ffd257"/><path d="M0 40Q24 20 50 36T120 30V68H0Z" fill="#7fb77a"/><path d="M0 48Q40 34 120 46V68H0Z" fill="#5a9a5c"/><rect y="50" width="120" height="18" fill="#474e5b"/><path d="M4 59H120" stroke="#fff" stroke-width="1.6" stroke-dasharray="9 7"/><path d="M36 53V46Q37 43 43 42L50 35Q52 33.5 56 33.500H68Q72 33.5 75 37L79 42Q86 43 86 48V53Z" fill="var(--th-hi)"/><path d="M48 42L53 37H60V42ZM63 37H68Q70 37 72 39L74 42H63Z" fill="#dff1fb"/><circle cx="48" cy="53.5" r="5" fill="#1d2433"/><circle cx="75" cy="53.5" r="5" fill="#1d2433"/><circle cx="48" cy="53.5" r="2" fill="#c9ced8"/><circle cx="75" cy="53.5" r="2" fill="#c9ced8"/></symbol>
+      <symbol id="art-wheel" viewBox="0 0 120 68" preserveAspectRatio="xMidYMid slice"><rect width="120" height="68" fill="var(--th-deep)"/><circle cx="60" cy="36" r="28" fill="#f4f5f7"/><path d="M60 36L60.0 11.0A25 25 0 0 1 77.7 18.3Z" fill="#e5432a"/><path d="M60 36L77.7 18.3A25 25 0 0 1 85.0 36.0Z" fill="#f2b632"/><path d="M60 36L85.0 36.0A25 25 0 0 1 77.7 53.7Z" fill="#2f9e6b"/><path d="M60 36L77.7 53.7A25 25 0 0 1 60.0 61.0Z" fill="#2f7fd6"/><path d="M60 36L60.0 61.0A25 25 0 0 1 42.3 53.7Z" fill="#e5432a"/><path d="M60 36L42.3 53.7A25 25 0 0 1 35.0 36.0Z" fill="#f2b632"/><path d="M60 36L35.0 36.0A25 25 0 0 1 42.3 18.3Z" fill="#2f9e6b"/><path d="M60 36L42.3 18.3A25 25 0 0 1 60.0 11.0Z" fill="#2f7fd6"/><circle cx="60" cy="36" r="5" fill="#f4f5f7"/><path d="M54 3H66L60 14Z" fill="#fff"/></symbol>
+      <symbol id="art-card" viewBox="0 0 120 68" preserveAspectRatio="xMidYMid slice"><rect width="120" height="68" fill="#1f6b4c"/><g stroke="#fff" stroke-width="2.5"><rect x="33" y="17" width="28" height="42" rx="4" fill="#2f7fd6" transform="rotate(-16 47 38)"/><rect x="46" y="13" width="28" height="42" rx="4" fill="#f2b632"/><rect x="60" y="17" width="28" height="42" rx="4" fill="#e5432a" transform="rotate(16 74 38)"/></g><ellipse cx="74" cy="38" rx="7" ry="11.5" fill="#fff" transform="rotate(38 74 38)"/></symbol>
+      <symbol id="art-flap" viewBox="0 0 120 68" preserveAspectRatio="xMidYMid slice"><rect width="120" height="68" fill="#20242c"/><rect x="12" y="9" width="9.5" height="14" rx="1.5" fill="#3a404c"/><path d="M14.5 16h4.5" stroke="#e9ebef" stroke-width="5"/><path d="M12 16h9.5" stroke="#20242c" stroke-width="1"/><rect x="23" y="9" width="9.5" height="14" rx="1.5" fill="#3a404c"/><path d="M25.5 16h4.5" stroke="#e9ebef" stroke-width="5"/><path d="M23 16h9.5" stroke="#20242c" stroke-width="1"/><rect x="34" y="9" width="9.5" height="14" rx="1.5" fill="#3a404c"/><path d="M36.5 16h4.5" stroke="#e9ebef" stroke-width="5"/><path d="M34 16h9.5" stroke="#20242c" stroke-width="1"/><rect x="45" y="9" width="9.5" height="14" rx="1.5" fill="#3a404c"/><path d="M47.5 16h4.5" stroke="#e9ebef" stroke-width="5"/><path d="M45 16h9.5" stroke="#20242c" stroke-width="1"/><rect x="56" y="9" width="9.5" height="14" rx="1.5" fill="#3a404c"/><path d="M58.5 16h4.5" stroke="#e9ebef" stroke-width="5"/><path d="M56 16h9.5" stroke="#20242c" stroke-width="1"/><rect x="67" y="9" width="9.5" height="14" rx="1.5" fill="#3a404c"/><path d="M67 16h9.5" stroke="#20242c" stroke-width="1"/><rect x="78" y="9" width="9.5" height="14" rx="1.5" fill="#3a404c"/><path d="M78 16h9.5" stroke="#20242c" stroke-width="1"/><rect x="89" y="9" width="9.5" height="14" rx="1.5" fill="#3a404c"/><path d="M89 16h9.5" stroke="#20242c" stroke-width="1"/><rect x="100" y="9" width="9.5" height="14" rx="1.5" fill="#3a404c"/><path d="M100 16h9.5" stroke="#20242c" stroke-width="1"/><rect x="12" y="27" width="9.5" height="14" rx="1.5" fill="#3a404c"/><path d="M14.5 34h4.5" stroke="#f5c518" stroke-width="5"/><path d="M12 34h9.5" stroke="#20242c" stroke-width="1"/><rect x="23" y="27" width="9.5" height="14" rx="1.5" fill="#3a404c"/><path d="M25.5 34h4.5" stroke="#f5c518" stroke-width="5"/><path d="M23 34h9.5" stroke="#20242c" stroke-width="1"/><rect x="34" y="27" width="9.5" height="14" rx="1.5" fill="#3a404c"/><path d="M36.5 34h4.5" stroke="#f5c518" stroke-width="5"/><path d="M34 34h9.5" stroke="#20242c" stroke-width="1"/><rect x="45" y="27" width="9.5" height="14" rx="1.5" fill="#3a404c"/><path d="M47.5 34h4.5" stroke="#f5c518" stroke-width="5"/><path d="M45 34h9.5" stroke="#20242c" stroke-width="1"/><rect x="56" y="27" width="9.5" height="14" rx="1.5" fill="#3a404c"/><path d="M58.5 34h4.5" stroke="#f5c518" stroke-width="5"/><path d="M56 34h9.5" stroke="#20242c" stroke-width="1"/><rect x="67" y="27" width="9.5" height="14" rx="1.5" fill="#3a404c"/><path d="M69.5 34h4.5" stroke="#f5c518" stroke-width="5"/><path d="M67 34h9.5" stroke="#20242c" stroke-width="1"/><rect x="78" y="27" width="9.5" height="14" rx="1.5" fill="#3a404c"/><path d="M80.5 34h4.5" stroke="#f5c518" stroke-width="5"/><path d="M78 34h9.5" stroke="#20242c" stroke-width="1"/><rect x="89" y="27" width="9.5" height="14" rx="1.5" fill="#3a404c"/><path d="M89 34h9.5" stroke="#20242c" stroke-width="1"/><rect x="100" y="27" width="9.5" height="14" rx="1.5" fill="#3a404c"/><path d="M100 34h9.5" stroke="#20242c" stroke-width="1"/><rect x="12" y="45" width="9.5" height="14" rx="1.5" fill="#3a404c"/><path d="M14.5 52h4.5" stroke="#e9ebef" stroke-width="5"/><path d="M12 52h9.5" stroke="#20242c" stroke-width="1"/><rect x="23" y="45" width="9.5" height="14" rx="1.5" fill="#3a404c"/><path d="M25.5 52h4.5" stroke="#e9ebef" stroke-width="5"/><path d="M23 52h9.5" stroke="#20242c" stroke-width="1"/><rect x="34" y="45" width="9.5" height="14" rx="1.5" fill="#3a404c"/><path d="M36.5 52h4.5" stroke="#e9ebef" stroke-width="5"/><path d="M34 52h9.5" stroke="#20242c" stroke-width="1"/><rect x="45" y="45" width="9.5" height="14" rx="1.5" fill="#3a404c"/><path d="M47.5 52h4.5" stroke="#e9ebef" stroke-width="5"/><path d="M45 52h9.5" stroke="#20242c" stroke-width="1"/><rect x="56" y="45" width="9.5" height="14" rx="1.5" fill="#3a404c"/><path d="M56 52h9.5" stroke="#20242c" stroke-width="1"/><rect x="67" y="45" width="9.5" height="14" rx="1.5" fill="#3a404c"/><path d="M67 52h9.5" stroke="#20242c" stroke-width="1"/><rect x="78" y="45" width="9.5" height="14" rx="1.5" fill="#3a404c"/><path d="M78 52h9.5" stroke="#20242c" stroke-width="1"/><rect x="89" y="45" width="9.5" height="14" rx="1.5" fill="#3a404c"/><path d="M89 52h9.5" stroke="#20242c" stroke-width="1"/><rect x="100" y="45" width="9.5" height="14" rx="1.5" fill="#3a404c"/><path d="M100 52h9.5" stroke="#20242c" stroke-width="1"/></symbol>
+      <symbol id="art-line" viewBox="0 0 120 68" preserveAspectRatio="xMidYMid slice"><rect width="120" height="68" fill="#fff"/><path d="M-4 50H24Q32 50 37 44L46 33Q51 27 59 27H124" fill="none" stroke="var(--th-pale)" stroke-width="7"/><path d="M-4 50H24Q32 50 37 44L46 33Q51 27 59 27H72" fill="none" stroke="var(--th-hi)" stroke-width="7"/><g fill="#fff" stroke="var(--th-deep)" stroke-width="2.5"><circle cx="16" cy="50" r="5"/><circle cx="42" cy="38" r="5"/><circle cx="106" cy="27" r="5"/></g><rect x="60" y="19" width="30" height="16" rx="5" fill="#e5432a"/><path d="M65 25H69M73 25H77M81 25H85" stroke="#fff" stroke-width="5"/></symbol>
+      <symbol id="art-vacuum" viewBox="0 0 120 68" preserveAspectRatio="xMidYMid slice"><rect width="120" height="68" fill="#d9b98c"/><path d="M0 17H120M0 34H120M0 51H120M30 0V17M80 0V17M55 17V34M100 17V34M22 34V51M72 34V51M48 51V68M96 51V68" stroke="#c4a172" stroke-width="1.2"/><path d="M12 50H64" stroke="#f3e2c6" stroke-width="22" stroke-linecap="round"/><rect x="8" y="6" width="42" height="17" rx="5" fill="#5f7f8c"/><rect x="12" y="6" width="34" height="7" rx="3" fill="#7b9ba8"/><circle cx="98" cy="17" r="10" fill="#3f8f5a"/><circle cx="95" cy="14" r="5" fill="#5bb077"/><circle cx="68" cy="50" r="13" fill="#2b313d"/><circle cx="68" cy="50" r="10.5" fill="#f4f5f7"/><circle cx="68" cy="50" r="4" fill="#2b313d"/><circle cx="68" cy="43" r="1.5" fill="#2f9e6b"/></symbol>
+      <symbol id="art-pixel" viewBox="0 0 120 68" preserveAspectRatio="xMidYMid slice"><rect width="120" height="68" fill="#141a33"/><path d="M0 4H120V8H0ZM0 60H120V64H0ZM20 20H44V24H20ZM20 20H24V48H20ZM60 20H100V24H60ZM96 20H100V40H96ZM40 44H76V48H40ZM60 24H64V32H60Z" fill="#4a68e8"/><g fill="#7be3e0"><path d="M50 32h4v4h-4zM72 32h4v4h-4zM84 32h4v4h-4zM84 52h4v4h-4zM100 52h4v4h-4z"/></g><path d="M30 28H44V32H40V36H44V40H30Z" fill="#f2c94c"/><path d="M36 30h3v3h-3z" fill="#141a33"/><path d="M106 26H118V40H115V37H112V40H109V37H106Z" fill="#ff6fa5"/><path d="M108 29h3v3h-3zM113 29h3v3h-3z" fill="#fff"/></symbol>
+      <symbol id="art-xmas" viewBox="0 0 120 68" preserveAspectRatio="xMidYMid slice"><rect width="120" height="68" fill="#152450"/><circle cx="10" cy="12" r="0.9" fill="#fff" opacity=".8"/><circle cx="28" cy="7" r="0.9" fill="#fff" opacity=".8"/><circle cx="50" cy="17" r="0.9" fill="#fff" opacity=".8"/><circle cx="66" cy="8" r="0.9" fill="#fff" opacity=".8"/><circle cx="18" cy="30" r="0.9" fill="#fff" opacity=".8"/><circle cx="82" cy="24" r="0.9" fill="#fff" opacity=".8"/><circle cx="56" cy="33" r="0.9" fill="#fff" opacity=".8"/><circle cx="103" cy="14" r="7" fill="#f7eecb"/><path d="M0 56Q34 44 70 53T120 50V68H0Z" fill="#eef3fb"/><path d="M34 14L44 29H39L49 42H41L50 55H18L27 42H19L29 29H24Z" fill="#2c7a4b"/><rect x="31" y="55" width="6" height="6" fill="#7a4b2a"/><g fill="#f2c94c"><circle cx="34" cy="13" r="3"/><circle cx="29" cy="40" r="1.8"/><circle cx="41" cy="48" r="1.8"/></g><circle cx="37" cy="31" r="1.8" fill="#e5432a"/><circle cx="27" cy="50" r="1.8" fill="#e5432a"/><rect x="68" y="40" width="26" height="20" fill="#c8322b"/><rect x="65" y="35" width="32" height="7" fill="#e0483c"/><path d="M81 35V60" stroke="#f2c94c" stroke-width="4"/><path d="M81 35Q70 34 72 28T81 35Q92 34 90 28T81 35" fill="none" stroke="#f2c94c" stroke-width="2.5"/></symbol>
+      <symbol id="art-focus" viewBox="0 0 120 68" preserveAspectRatio="xMidYMid slice"><rect width="120" height="68" fill="#f1f2f5"/><path d="M45 12H75M45 57H75" stroke="var(--th-deep)" stroke-width="4" stroke-linecap="round"/><path d="M49 14V20Q49 27 57.5 34.500Q49 42 49 49V55H71V49Q71 42 62.5 34.500Q71 27 71 20V14Z" fill="#fff" stroke="var(--th-deep)" stroke-width="2"/><path d="M52 23H68Q66 28 60 33Q54 28 52 23Z" fill="#d9a92f"/><path d="M60 33V48" stroke="#d9a92f" stroke-width="1.5"/><path d="M51 54Q52 47 60 45Q68 47 69 54Z" fill="#d9a92f"/></symbol>
+    </defs>
+  </svg>
+
   <div id="configModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="configModalTitle">
     <div class="modal-content">
-      <h2 id="configModalTitle" class="sr-only" data-i18n="btnSettings">Einstellungen</h2>
-      <button type="button" class="close config-close" data-i18n-title="btnClose" title="Schließen" aria-label="Schließen">&times;</button>
-
-      <!-- Revealed only once the browser reports the app is installable. -->
-      <div id="installSection" class="install-section" style="display: none;">
-        <h2 data-i18n="cfgInstallTitle">App installieren</h2>
-        <p data-i18n="cfgInstallDesc">Installiere den Taktgeber als App – für Offline-Nutzung und schnellen Start vom Homescreen.</p>
-        <button id="installButton" class="app-button" data-i18n="btnInstallApp">App installieren</button>
+      <div class="modal-head">
+        <h2 id="configModalTitle" data-i18n="btnSettings">Einstellungen</h2>
+        <!-- Revealed only once the browser reports the app is installable. -->
+        <div id="installSection" style="display: none;">
+          <button type="button" id="installButton" class="link-button" data-i18n="btnInstallApp" data-i18n-title="cfgInstallDesc">App installieren</button>
+        </div>
+        <button type="button" class="close config-close" data-i18n-title="btnClose" title="Schließen" aria-label="Schließen">&times;</button>
       </div>
 
-      <div class="config-grid">
-        <div class="config-col">
-          <h2 data-i18n="cfgLangTitle">Sprache</h2>
-          <p data-i18n="cfgLangDesc">Wähle die Sprache der Oberfläche.</p>
-          <div class="lang-switch" id="langSwitch">
-            <button type="button" class="lang-option" data-lang="de" data-i18n="langDe">Deutsch</button>
-            <button type="button" class="lang-option" data-lang="en" data-i18n="langEn">English</button>
+      <div class="modal-body config-grid">
+        <section class="config-team">
+          <div class="config-row">
+            <h3 data-i18n="cfgMembersTitle">Team</h3>
+            <button type="button" id="resetNamesButton" class="link-button" data-i18n="btnReset">Zurücksetzen</button>
           </div>
-
-          <h2 data-i18n="cfgMembersTitle">Team-Mitglieder bearbeiten</h2>
-          <p data-i18n="cfgMembersDesc">Gib die Namen der Teammitglieder ein, getrennt durch Kommas oder Zeilenumbrüche. Mehrteilige Namen wie „Anna Maria“ bleiben zusammen.</p>
-          <textarea id="teamNamesInput"></textarea>
+          <textarea id="teamNamesInput" aria-describedby="teamNamesHint"></textarea>
+          <p class="config-hint" id="teamNamesHint" data-i18n="cfgMembersDesc">Namen mit Komma oder Zeilenumbruch trennen.</p>
           <label class="config-check" for="firstMemberLastInput">
-            <input type="checkbox" id="firstMemberLastInput">
-            <span data-i18n="cfgFirstLastLabel">Erstes Mitglied der Liste kommt zum Schluss</span>
+            <span><span data-i18n="cfgFirstLastLabel">Erste Person der Liste kommt zum Schluss</span>
+            <small data-i18n="cfgFirstLastDesc">Sie wird erst in den letzten 20 % der Runde gezogen.</small></span>
+            <input type="checkbox" class="switch" id="firstMemberLastInput">
           </label>
-          <p class="config-hint" data-i18n="cfgFirstLastDesc">Ist die Option aktiv, wird der zuerst eingetragene Name erst in den letzten 20 % der Reihenfolge gezogen – praktisch für alle, die das Daily abschließen.</p>
-        </div>
+          <label class="config-check" for="totalTimeInput">
+            <span><span data-i18n="cfgDurationTitle">Dauer des Dailys</span>
+            <small data-i18n="cfgDurationDesc">Minuten für alle zusammen</small></span>
+            <input type="number" id="totalTimeInput" min="1" value="15">
+          </label>
+        </section>
 
-        <div class="config-col">
-          <h2 data-i18n="cfgDurationTitle">Daily-Dauer einstellen</h2>
-          <p data-i18n="cfgDurationDesc">Gesamtdauer in Minuten, die auf alle Teilnehmer aufgeteilt wird (Standard: 15 Min.).</p>
-          <input type="number" id="totalTimeInput" min="1" value="15">
-
-          <h2 data-i18n="cfgViewTitle">Anzeigemodus</h2>
-          <p data-i18n="cfgViewDesc">Wähle den bevorzugten Modus für die Teilnehmerauswahl.</p>
-          <div class="view-mode-options">
-            <label><input type="radio" name="viewMode" value="classic"> <span data-i18n="viewClassic">Klassische Ansicht</span></label>
-            <label><input type="radio" name="viewMode" value="slot"> <span data-i18n="viewSlot">Slotmaschinen-Ansicht</span></label>
-            <label><input type="radio" name="viewMode" value="ev"> <span data-i18n="viewEv">Roadtrip-Ansicht (E-Auto)</span></label>
-            <label><input type="radio" name="viewMode" value="wheel"> <span data-i18n="viewWheel">Glücksrad-Ansicht</span></label>
-            <label><input type="radio" name="viewMode" value="card"> <span data-i18n="viewCard">Kartenspiel-Ansicht</span></label>
-            <label><input type="radio" name="viewMode" value="flap"> <span data-i18n="viewFlap">Abfahrtstafel-Ansicht</span></label>
-            <label><input type="radio" name="viewMode" value="line"> <span data-i18n="viewLine">Linienplan-Ansicht</span></label>
-            <label><input type="radio" name="viewMode" value="vacuum"> <span data-i18n="viewVac">Saugroboter-Ansicht</span></label>
-            <label><input type="radio" name="viewMode" value="pixel"> <span data-i18n="viewPix">Pixel-Labyrinth-Ansicht</span></label>
-            <label><input type="radio" name="viewMode" value="xmas"> <span data-i18n="viewXmas">Weihnachts-Ansicht (Bescherung)</span></label>
-            <label><input type="radio" name="viewMode" value="focus"> <span data-i18n="viewFocus">Fokus-Ansicht (Sanduhr)</span></label>
+        <section class="config-view">
+          <h3 id="cfgViewHeading" data-i18n="cfgViewTitle">Ansicht</h3>
+          <div class="view-tiles" role="radiogroup" aria-labelledby="cfgViewHeading">
+            <label class="view-tile"><input type="radio" name="viewMode" value="classic"><svg viewBox="0 0 120 68" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#art-classic"/></svg><span data-i18n="viewClassic">Klassisch</span></label>
+            <label class="view-tile"><input type="radio" name="viewMode" value="slot"><svg viewBox="0 0 120 68" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#art-slot"/></svg><span data-i18n="viewSlot">Slotmaschine</span></label>
+            <label class="view-tile"><input type="radio" name="viewMode" value="ev"><svg viewBox="0 0 120 68" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#art-ev"/></svg><span data-i18n="viewEv">Roadtrip</span></label>
+            <label class="view-tile"><input type="radio" name="viewMode" value="wheel"><svg viewBox="0 0 120 68" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#art-wheel"/></svg><span data-i18n="viewWheel">Glücksrad</span></label>
+            <label class="view-tile"><input type="radio" name="viewMode" value="card"><svg viewBox="0 0 120 68" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#art-card"/></svg><span data-i18n="viewCard">Kartenspiel</span></label>
+            <label class="view-tile"><input type="radio" name="viewMode" value="flap"><svg viewBox="0 0 120 68" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#art-flap"/></svg><span data-i18n="viewFlap">Abfahrtstafel</span></label>
+            <label class="view-tile"><input type="radio" name="viewMode" value="line"><svg viewBox="0 0 120 68" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#art-line"/></svg><span data-i18n="viewLine">Linienplan</span></label>
+            <label class="view-tile"><input type="radio" name="viewMode" value="vacuum"><svg viewBox="0 0 120 68" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#art-vacuum"/></svg><span data-i18n="viewVac">Saugroboter</span></label>
+            <label class="view-tile"><input type="radio" name="viewMode" value="pixel"><svg viewBox="0 0 120 68" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#art-pixel"/></svg><span data-i18n="viewPix">Pixel-Labyrinth</span></label>
+            <label class="view-tile"><input type="radio" name="viewMode" value="xmas"><svg viewBox="0 0 120 68" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#art-xmas"/></svg><span data-i18n="viewXmas">Weihnachten</span></label>
+            <label class="view-tile"><input type="radio" name="viewMode" value="focus"><svg viewBox="0 0 120 68" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#art-focus"/></svg><span data-i18n="viewFocus">Sanduhr</span></label>
           </div>
+        </section>
 
-          <h2 data-i18n="cfgSoundTitle">Sounds</h2>
-          <p data-i18n="cfgSoundDesc">Untermalt die Animationen der Ansichten mit passenden Geräuschen – vom Klackern des Glücksrads bis zur Karte, die auf den Stapel klatscht.</p>
-          <label class="config-check" for="soundEnabledInput">
-            <input type="checkbox" id="soundEnabledInput">
-            <span data-i18n="cfgSoundLabel">Sounds abspielen</span>
-          </label>
-          <p class="config-hint" data-i18n="cfgSoundHint">Standardmäßig aus – gerade auf geteilten Bildschirmen. Die Klänge werden im Browser erzeugt, es wird nichts nachgeladen.</p>
-
-          <h2 data-i18n="cfgThemeTitle">Farbthema</h2>
-          <p class="config-hint" data-i18n="cfgThemeHint">Wähle einen Grundton – alle Flächen, Schatten und Verläufe werden daraus berechnet.</p>
-          <div class="theme-picker" id="themePicker">
-            <button type="button" class="theme-dot" data-hue="220" data-sat="1" data-i18n-title="themeClassic" title="Klassisch"><span></span></button>
-            <button type="button" class="theme-dot" data-hue="158" data-sat="0.62" data-i18n-title="themeForest" title="Waldgrün"><span></span></button>
-            <button type="button" class="theme-dot" data-hue="14" data-sat="0.72" data-i18n-title="themeTerracotta" title="Terrakotta"><span></span></button>
-            <button type="button" class="theme-dot" data-hue="273" data-sat="0.55" data-i18n-title="themePlum" title="Pflaume"><span></span></button>
-            <button type="button" class="theme-dot" data-hue="192" data-sat="0.80" data-i18n-title="themeTeal" title="Petrol"><span></span></button>
-            <label class="theme-custom" data-i18n-title="themeCustom" title="Eigene Farbe">
-              <input type="color" id="themeColorInput" value="#1366ff" aria-label="Eigene Farbe">
+        <section class="config-look">
+          <div>
+            <h3 data-i18n="cfgThemeTitle">Farbe</h3>
+            <div class="theme-picker" id="themePicker">
+              <button type="button" class="theme-dot" data-hue="220" data-sat="1" data-i18n-title="themeClassic" title="Klassisch"><span></span></button>
+              <button type="button" class="theme-dot" data-hue="158" data-sat="0.62" data-i18n-title="themeForest" title="Waldgrün"><span></span></button>
+              <button type="button" class="theme-dot" data-hue="14" data-sat="0.72" data-i18n-title="themeTerracotta" title="Terrakotta"><span></span></button>
+              <button type="button" class="theme-dot" data-hue="273" data-sat="0.55" data-i18n-title="themePlum" title="Pflaume"><span></span></button>
+              <button type="button" class="theme-dot" data-hue="192" data-sat="0.80" data-i18n-title="themeTeal" title="Petrol"><span></span></button>
+              <label class="theme-custom" data-i18n-title="themeCustom" title="Eigene Farbe">
+                <input type="color" id="themeColorInput" value="#1366ff" aria-label="Eigene Farbe">
+              </label>
+            </div>
+          </div>
+          <div>
+            <h3 data-i18n="cfgLangTitle">Sprache</h3>
+            <div class="lang-switch" id="langSwitch">
+              <button type="button" class="lang-option" data-lang="de" data-i18n="langDe">Deutsch</button>
+              <button type="button" class="lang-option" data-lang="en" data-i18n="langEn">English</button>
+            </div>
+          </div>
+          <div>
+            <h3 data-i18n="cfgSoundTitle">Ton</h3>
+            <label class="config-check is-bare" for="soundEnabledInput">
+              <input type="checkbox" class="switch" id="soundEnabledInput">
+              <span data-i18n="cfgSoundLabel">Geräusche</span>
             </label>
           </div>
-        </div>
+        </section>
       </div>
 
-      <div class="modal-button-container">
-        <button id="resetNamesButton" class="app-button" data-i18n="btnReset">Zurücksetzen</button>
+      <div class="modal-foot">
+        <details class="dev-options">
+          <summary data-i18n="devOptionsTitle">Entwickler-Optionen</summary>
+          <div class="dev-options-body">
+            <label for="seasonOverrideSelect" data-i18n="devSeasonLabel">Saison-Override</label>
+            <select id="seasonOverrideSelect">
+              <option value="auto" data-i18n="seasonAuto">Automatisch (Systemdatum)</option>
+              <option value="carnival" data-i18n="seasonCarnival">Karneval erzwingen</option>
+              <option value="easter" data-i18n="seasonEaster">Ostern erzwingen</option>
+              <option value="halloween" data-i18n="seasonHalloween">Halloween erzwingen</option>
+              <option value="winter" data-i18n="seasonWinter">Winter erzwingen</option>
+              <option value="off" data-i18n="seasonOff">Events deaktivieren</option>
+            </select>
+            <button id="turtleTestButton" class="app-button" data-i18n="devTurtleBtn">Timer auf 3 Sekunden setzen</button>
+          </div>
+        </details>
         <button id="saveConfigButton" class="app-button" data-i18n="btnSave">Speichern</button>
       </div>
-
-      <details class="dev-options">
-        <summary data-i18n="devOptionsTitle">Entwickler-Optionen</summary>
-        <div class="dev-options-body">
-          <label for="seasonOverrideSelect" data-i18n="devSeasonLabel">Saison-Override</label>
-          <select id="seasonOverrideSelect">
-            <option value="auto" data-i18n="seasonAuto">Automatisch (Systemdatum)</option>
-            <option value="carnival" data-i18n="seasonCarnival">Karneval erzwingen</option>
-            <option value="easter" data-i18n="seasonEaster">Ostern erzwingen</option>
-            <option value="halloween" data-i18n="seasonHalloween">Halloween erzwingen</option>
-            <option value="winter" data-i18n="seasonWinter">Winter erzwingen</option>
-            <option value="off" data-i18n="seasonOff">Events deaktivieren</option>
-          </select>
-          <button id="turtleTestButton" class="app-button" data-i18n="devTurtleBtn">Timer auf 3 Sekunden setzen</button>
-        </div>
-      </details>
-      
     </div>
   </div>
-  
+
   <div id="helpModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="helpTitleHeading">
     <div class="modal-content">
-      <button type="button" class="close help-close" data-i18n-title="btnClose" title="Schließen" aria-label="Schließen">&times;</button>
-      <h2 id="helpTitleHeading" data-i18n="helpTitle">Anleitung: Daily-Reihenfolge</h2>
-      <div id="helpModalContent">
-          <p data-i18n="helpIntro">Diese App hilft dir, eine faire und zufällige Reihenfolge für die Team-Updates in deinem Daily Meeting festzulegen.</p>
-
-          <h3 data-i18n="helpUsageTitle">Funktion & Bedienung</h3>
-          <ul data-i18n-html="helpList">
-              <li>**Checklisten:** Wähle oben ab, wer heute fehlt (Urlaub/Krank).</li>
-              <li>**Würfeln:** Erstellt eine zufällige Reihenfolge der <b>aktiven</b> Teammitglieder und startet den Timer für den ersten.</li>
-              <li>**Slotmaschinen-Ansicht:** In den Einstellungen kannst du zwischen der klassischen Liste und der animierten Slotmaschinen-Ansicht wählen.</li>
-              <li>**Einstellungen:** Passt die generelle Liste der Teammitglieder (Stammdaten) an.</li>
-              <li>**Leertaste (Space):** Wechselt zum nächsten Teammitglied und setzt den Timer zurück.</li>
-              <li>**Strg/Shift + Leertaste:** Wechselt zum vorherigen Teammitglied (Rückgängig-Funktion).</li>
-          </ul>
+      <div class="modal-head">
+        <h2 id="helpTitleHeading" data-i18n="helpTitle">So funktioniert es</h2>
+        <button type="button" class="close help-close" data-i18n-title="btnClose" title="Schließen" aria-label="Schließen">&times;</button>
+      </div>
+      <div id="helpModalContent" class="modal-body">
+        <ul class="help-basics" data-i18n-html="helpList"></ul>
+        <section class="help-views">
+          <h3 data-i18n="helpViewsTitle">Die Ansichten</h3>
+          <div class="view-tiles is-small" id="helpViewTiles">
+            <button type="button" class="view-tile" data-view-help="classic"><svg viewBox="0 0 120 68" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#art-classic"/></svg><span data-i18n="viewClassic">Klassisch</span></button>
+            <button type="button" class="view-tile" data-view-help="slot"><svg viewBox="0 0 120 68" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#art-slot"/></svg><span data-i18n="viewSlot">Slotmaschine</span></button>
+            <button type="button" class="view-tile" data-view-help="ev"><svg viewBox="0 0 120 68" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#art-ev"/></svg><span data-i18n="viewEv">Roadtrip</span></button>
+            <button type="button" class="view-tile" data-view-help="wheel"><svg viewBox="0 0 120 68" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#art-wheel"/></svg><span data-i18n="viewWheel">Glücksrad</span></button>
+            <button type="button" class="view-tile" data-view-help="card"><svg viewBox="0 0 120 68" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#art-card"/></svg><span data-i18n="viewCard">Kartenspiel</span></button>
+            <button type="button" class="view-tile" data-view-help="flap"><svg viewBox="0 0 120 68" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#art-flap"/></svg><span data-i18n="viewFlap">Abfahrtstafel</span></button>
+            <button type="button" class="view-tile" data-view-help="line"><svg viewBox="0 0 120 68" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#art-line"/></svg><span data-i18n="viewLine">Linienplan</span></button>
+            <button type="button" class="view-tile" data-view-help="vacuum"><svg viewBox="0 0 120 68" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#art-vacuum"/></svg><span data-i18n="viewVac">Saugroboter</span></button>
+            <button type="button" class="view-tile" data-view-help="pixel"><svg viewBox="0 0 120 68" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#art-pixel"/></svg><span data-i18n="viewPix">Pixel-Labyrinth</span></button>
+            <button type="button" class="view-tile" data-view-help="xmas"><svg viewBox="0 0 120 68" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#art-xmas"/></svg><span data-i18n="viewXmas">Weihnachten</span></button>
+            <button type="button" class="view-tile" data-view-help="focus"><svg viewBox="0 0 120 68" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#art-focus"/></svg><span data-i18n="viewFocus">Sanduhr</span></button>
+          </div>
+          <div class="help-detail" aria-live="polite">
+            <h4 id="helpViewName"></h4>
+            <p id="helpViewText"></p>
+          </div>
+        </section>
       </div>
     </div>
   </div>
@@ -4803,19 +4838,18 @@
         announceFinished: 'Das Daily ist beendet.',
         btnNext: 'Nächster Teilnehmer ▶',
         btnFlapDraw: 'Anzeige stellen',
-        cfgThemeTitle: 'Farbthema',
-        cfgThemeHint: 'Wähle einen Grundton – alle Flächen, Schatten und Verläufe werden daraus berechnet.',
+        cfgThemeTitle: 'Farbe',
         themeClassic: 'Klassisch (Blau)',
         themeForest: 'Waldgrün',
         themeTerracotta: 'Terrakotta',
         themePlum: 'Pflaume',
         themeTeal: 'Petrol',
         themeCustom: 'Eigene Farbe wählen',
-        viewFlap: 'Abfahrtstafel-Ansicht',
-        viewLine: 'Linienplan-Ansicht',
-        viewVac: 'Saugroboter-Ansicht',
-        viewPix: 'Pixel-Labyrinth-Ansicht',
-        viewXmas: 'Weihnachts-Ansicht (Bescherung)',
+        viewFlap: 'Abfahrtstafel',
+        viewLine: 'Linienplan',
+        viewVac: 'Saugroboter',
+        viewPix: 'Pixel-Labyrinth',
+        viewXmas: 'Weihnachten',
         xmNow: 'Jetzt dran · {n} von {total}',
         xmDone: 'Bescherung beendet',
         xmMerry: 'Frohe Weihnachten!',
@@ -4858,7 +4892,7 @@
         vacDocked: 'Fertig gesaugt',
         vacCleaned: 'Gesaugt',
         vacOf: 'von {total} m²',
-        viewFocus: 'Fokus-Ansicht (Sanduhr)',
+        viewFocus: 'Sanduhr',
         flapColPos: 'Pos',
         flapColName: 'Sprecher',
         flapColState: 'Status',
@@ -4888,23 +4922,20 @@
         slotHistoryTitle: 'Letzte Gewinner',
         noActiveParticipants: 'Keine aktiven Teilnehmer ausgewählt.',
         noNamesStored: 'Keine Namen in den Einstellungen hinterlegt.',
-        cfgDurationTitle: 'Daily-Dauer einstellen',
-        cfgDurationDesc: 'Gesamtdauer in Minuten, die auf alle Teilnehmer aufgeteilt wird (Standard: 15 Min.).',
-        cfgMembersTitle: 'Team-Mitglieder bearbeiten',
-        cfgMembersDesc: 'Gib die Namen der Teammitglieder ein, getrennt durch Kommas oder Zeilenumbrüche. Mehrteilige Namen wie „Anna Maria“ bleiben zusammen.',
-        cfgFirstLastLabel: 'Erstes Mitglied der Liste kommt zum Schluss',
-        cfgFirstLastDesc: 'Ist die Option aktiv, wird der zuerst eingetragene Name erst in den letzten 20 % der Reihenfolge gezogen – praktisch für alle, die das Daily abschließen.',
-        cfgViewTitle: 'Anzeigemodus',
-        cfgViewDesc: 'Wähle den bevorzugten Modus für die Teilnehmerauswahl.',
-        cfgSoundTitle: 'Sounds',
-        cfgSoundDesc: 'Untermalt die Animationen der Ansichten mit passenden Geräuschen – vom Klackern des Glücksrads bis zur Karte, die auf den Stapel klatscht.',
-        cfgSoundLabel: 'Sounds abspielen',
-        cfgSoundHint: 'Standardmäßig aus – gerade auf geteilten Bildschirmen. Die Klänge werden im Browser erzeugt, es wird nichts nachgeladen.',
-        viewClassic: 'Klassische Ansicht',
-        viewSlot: 'Slotmaschinen-Ansicht',
-        viewEv: 'Roadtrip-Ansicht (E-Auto)',
-        viewWheel: 'Glücksrad-Ansicht',
-        viewCard: 'Kartenspiel-Ansicht',
+        cfgDurationTitle: 'Dauer des Dailys',
+        cfgDurationDesc: 'Minuten für alle zusammen',
+        cfgMembersTitle: 'Team',
+        cfgMembersDesc: 'Namen mit Komma oder Zeilenumbruch trennen.',
+        cfgFirstLastLabel: 'Erste Person der Liste kommt zum Schluss',
+        cfgFirstLastDesc: 'Sie wird erst in den letzten 20 % der Runde gezogen.',
+        cfgViewTitle: 'Ansicht',
+        cfgSoundTitle: 'Ton',
+        cfgSoundLabel: 'Geräusche',
+        viewClassic: 'Klassisch',
+        viewSlot: 'Slotmaschine',
+        viewEv: 'Roadtrip',
+        viewWheel: 'Glücksrad',
+        viewCard: 'Kartenspiel',
         devOptionsTitle: 'Entwickler-Optionen',
         devSeasonLabel: 'Saison-Override',
         seasonAuto: 'Automatisch (Systemdatum)',
@@ -4915,21 +4946,29 @@
         seasonOff: 'Events deaktivieren',
         devTurtleBtn: 'Timer auf 3 Sekunden setzen',
         cfgLangTitle: 'Sprache',
-        cfgLangDesc: 'Wähle die Sprache der Oberfläche.',
         langDe: 'Deutsch',
         langEn: 'English',
         btnReset: 'Zurücksetzen',
         btnSave: 'Speichern',
-        btnSaved: 'Gespeichert! ✅',
-        cfgInstallTitle: 'App installieren',
+        btnSaved: 'Gespeichert',
         cfgInstallDesc: 'Installiere den Taktgeber als App – für Offline-Nutzung und schnellen Start vom Homescreen.',
         btnInstallApp: 'App installieren',
         updateAvailable: 'Eine neue Version ist verfügbar.',
         btnReload: 'Neu laden',
         helpTitle: 'So funktioniert es',
-        helpIntro: 'Lege in Sekunden eine faire, zufällige Reihenfolge für die Wortbeiträge in deinem Daily fest – mit einem Timer, der die Zeit gleichmäßig auf alle verteilt.',
-        helpUsageTitle: 'Auf einen Blick',
-        helpList: '<li><span class="help-ico">✅</span><div class="help-text"><b>Anwesenheit</b>Hake oben ab, wer heute dabei ist. Abgewählte Personen (Urlaub, krank) werden übersprungen. Das Zifferblatt zeigt sofort, wie viel Zeit jeder bekommt.</div></li><li><span class="help-ico">🎲</span><div class="help-text"><b>Reihenfolge würfeln</b>Tippe auf „Würfeln": Die App erstellt eine zufällige Reihenfolge der aktiven Personen und startet den Timer.</div></li><li><span class="help-ico">⏱️</span><div class="help-text"><b>Timer</b>Die Gesamtdauer wird gleichmäßig aufgeteilt. Wird die Zeit knapp, färbt sich der Timer – erst gelb, dann rot.</div></li><li><span class="help-ico">👉</span><div class="help-text"><b>Weiter zur nächsten Person</b>Tippe auf „Nächster Teilnehmer" oder drücke die Leertaste.</div></li><li><span class="help-ico">↩️</span><div class="help-text"><b>Einen Schritt zurück</b>Strg oder Umschalt + Leertaste springt zur vorherigen Person.</div></li><li><span class="help-ico">🎰</span><div class="help-text"><b>Slotmaschinen-Ansicht</b>Lust auf Show? In den Einstellungen schaltest du auf die animierte Slotmaschine um.</div></li><li><span class="help-ico">🚗</span><div class="help-text"><b>Roadtrip-Ansicht</b>Ein E-Auto fährt die Daily-Strecke ab, die Batterie zeigt die Redezeit, daneben zählt die Uhr. Ist sie leer, kommt die Schildkröte.</div></li><li><span class="help-ico">🎡</span><div class="help-text"><b>Glücksrad-Ansicht</b>Ein buntes Rad mit allen Namen dreht sich und lost nacheinander aus, wer dran ist.</div></li><li><span class="help-ico">🃏</span><div class="help-text"><b>Kartenspiel-Ansicht</b>Für jeden Sprecher fliegt eine bunte Namenskarte auf den Stapel. Sonderkarten sorgen für Spaß – „Aussetzen" verschiebt jemanden ans Ende, der Rest ist nur Show. Unter dem Stapel steht, wer schon dran war.</div></li><li><span class="help-ico">🚉</span><div class="help-text"><b>Abfahrtstafel-Ansicht</b>Wie am Bahnhof: Pro Klick klappert eine Zeile durch und rastet auf dem nächsten Sprecher ein – die ganze Reihenfolge bleibt dabei sichtbar.</div></li><li><span class="help-ico">🚇</span><div class="help-text"><b>Linienplan-Ansicht</b>Die Reihenfolge als Strecke: Jede Person ist eine Haltestelle, der Zug fährt während der Redezeit zur nächsten. So sieht man immer, wie weit das Daily ist.</div></li><li><span class="help-ico">🤖</span><div class="help-text"><b>Saugroboter-Ansicht</b>Jede Person ist ein Raum im Büro – mal groß, mal klein, mit Schreibtischen, Sofas und Pflanzen. Der Roboter saugt den Raum in Bahnen ab und fährt dabei um die Möbel herum – so lange, wie die Person Redezeit hat – und rollt dann durch die Tür in den nächsten Raum. Oben zählen die gesaugten Quadratmeter mit; am Ende parkt er an der Ladestation.</div></li><li><span class="help-ico">👾</span><div class="help-text"><b>Pixel-Labyrinth-Ansicht</b>Jede Person ist ein Level in einer klötzchenhaften Pixelwelt – Wiese, Höhle, Wüste, Schneefeld … Der kleine Würfel-Mampfer hüpft durch die Gänge und futtert die Kristalle, so lange die Person Redezeit hat; am Ende springt er die Treppe hinunter ins nächste Level. Alle, die noch warten, laufen als bunte Schleimgeister mit Namensschild durchs Labyrinth – die nächste Person mit gelbem Schild. Sie dürfen ihm nahe kommen, drehen aber ab, bevor sie ihn berühren. Gegen Ende des Levels frisst er die pinke Power-Perle: Dann werden die Geister blau und verwundbar, und der Geist der Person, die als Nächstes dran ist, läuft ihm in die Arme und wird gefressen. Beim Wechsel beginnt einfach die nächste Welt. Ist die Zeit abgelaufen, werden die Geister rot, holen ihn am Ausgang ein – und er zerplatzt. Die Level-Kette zeigt, wo die Runde steht, die Level-Liste (rechts, auf dem Handy unten) alle Namen mit dem Countdown, wann du dran bist. Läuft die Zeit über, werden die Schleimlinge rot und nehmen die Verfolgung auf.</div></li><li><span class="help-ico">🎅</span><div class="help-text"><b>Weihnachts-Ansicht (Bescherung)</b>Jede Person ist ein Geschenk. Während jemand redet, fliegt der Weihnachtsmann mit dem Schlitten seine Route über den Nachthimmel; die Route füllt sich golden, so wie die Redezeit vergeht. Unter dem Schlitten baumelt schon das Geschenk der Person, die als Nächstes dran ist, mit Namensschild. Beim Wechsel lässt er es fallen: Es landet vorne im Schnee, der Deckel fliegt weg und das große Namensschild springt heraus. Ausgepackte Geschenke wandern unter den Baum. Ist die Zeit um, wartet der Schlitten schwebend über der Bühne und die große Uhr zählt rot weiter. Daneben (auf dem Handy darunter) steht die Geschenkliste mit allen Namen und dem Countdown bis zu deinem Einsatz.</div></li><li><span class="help-ico">⏳</span><div class="help-text"><b>Fokus-Ansicht</b>Bewusst ruhig: ein großer Name und eine Sanduhr, die abläuft. Kein Bunt, keine Animation nebenbei.</div></li><li><span class="help-ico">🔊</span><div class="help-text"><b>Sounds</b>Jede Ansicht hat ihren eigenen Klang – Glücksrad-Klackern, Slotmaschine, Kartenwurf, Fallblatt-Tafel. In den Einstellungen einschaltbar, ab Werk aus.</div></li><li><span class="help-ico">🎨</span><div class="help-text"><b>Farbthema</b>In den Einstellungen wählst du einen Grundton – klassisch Blau, eine der Voreinstellungen oder eine eigene Farbe. Alle Flächen, Verläufe und Schatten werden daraus berechnet.</div></li><li><span class="help-ico">⚙️</span><div class="help-text"><b>Einstellungen</b>Namen, Dauer, Ansicht, Farbe und Sprache jederzeit anpassen. Mit <b>Esc</b> schließt du die Dialoge.</div></li>',
+        helpList: '<li><b>Anwesenheit</b>Wähle ab, wer heute fehlt. Das Zifferblatt zeigt sofort, wie viel Zeit jeder bekommt.</li><li><b>Würfeln</b>Legt eine zufällige Reihenfolge fest und startet den Timer.</li><li><b>Timer</b>Die Gesamtdauer wird gleichmäßig aufgeteilt. Wird die Zeit knapp, färbt er sich gelb, dann rot.</li><li><b>Weiter</b>Mit „Nächster Teilnehmer“ oder der Leertaste.</li><li><b>Zurück</b>Mit Strg oder Umschalt + Leertaste.</li><li><b>Einstellungen</b>Team, Dauer, Ansicht, Farbe, Sprache und Ton. Die Geräusche sind ab Werk aus. Esc schließt die Dialoge.</li>',
+        helpViewsTitle: 'Die Ansichten',
+        helpClassic: 'Alle Namen untereinander, wer dran ist, ist hervorgehoben. Schlicht und schnell.',
+        helpSlot: 'Lust auf Show? In den Einstellungen schaltest du auf die animierte Slotmaschine um.',
+        helpEv: 'Ein E-Auto fährt die Daily-Strecke ab, die Batterie zeigt die Redezeit, daneben zählt die Uhr. Ist sie leer, kommt die Schildkröte.',
+        helpWheel: 'Ein buntes Rad mit allen Namen dreht sich und lost nacheinander aus, wer dran ist.',
+        helpCard: 'Für jeden Sprecher fliegt eine bunte Namenskarte auf den Stapel. Sonderkarten sorgen für Spaß – „Aussetzen" verschiebt jemanden ans Ende, der Rest ist nur Show. Unter dem Stapel steht, wer schon dran war.',
+        helpFlap: 'Wie am Bahnhof: Pro Klick klappert eine Zeile durch und rastet auf dem nächsten Sprecher ein – die ganze Reihenfolge bleibt dabei sichtbar.',
+        helpLine: 'Die Reihenfolge als Strecke: Jede Person ist eine Haltestelle, der Zug fährt während der Redezeit zur nächsten. So sieht man immer, wie weit das Daily ist.',
+        helpVac: 'Jede Person ist ein Raum im Büro – mal groß, mal klein, mit Schreibtischen, Sofas und Pflanzen. Der Roboter saugt den Raum in Bahnen ab und fährt dabei um die Möbel herum – so lange, wie die Person Redezeit hat – und rollt dann durch die Tür in den nächsten Raum. Oben zählen die gesaugten Quadratmeter mit; am Ende parkt er an der Ladestation.',
+        helpPix: 'Jede Person ist ein Level in einer klötzchenhaften Pixelwelt – Wiese, Höhle, Wüste, Schneefeld … Der kleine Würfel-Mampfer hüpft durch die Gänge und futtert die Kristalle, so lange die Person Redezeit hat; am Ende springt er die Treppe hinunter ins nächste Level. Alle, die noch warten, laufen als bunte Schleimgeister mit Namensschild durchs Labyrinth – die nächste Person mit gelbem Schild. Sie dürfen ihm nahe kommen, drehen aber ab, bevor sie ihn berühren. Gegen Ende des Levels frisst er die pinke Power-Perle: Dann werden die Geister blau und verwundbar, und der Geist der Person, die als Nächstes dran ist, läuft ihm in die Arme und wird gefressen. Beim Wechsel beginnt einfach die nächste Welt. Ist die Zeit abgelaufen, werden die Geister rot, holen ihn am Ausgang ein – und er zerplatzt. Die Level-Kette zeigt, wo die Runde steht, die Level-Liste (rechts, auf dem Handy unten) alle Namen mit dem Countdown, wann du dran bist. Läuft die Zeit über, werden die Schleimlinge rot und nehmen die Verfolgung auf.',
+        helpXmas: 'Jede Person ist ein Geschenk. Während jemand redet, fliegt der Weihnachtsmann mit dem Schlitten seine Route über den Nachthimmel; die Route füllt sich golden, so wie die Redezeit vergeht. Unter dem Schlitten baumelt schon das Geschenk der Person, die als Nächstes dran ist, mit Namensschild. Beim Wechsel lässt er es fallen: Es landet vorne im Schnee, der Deckel fliegt weg und das große Namensschild springt heraus. Ausgepackte Geschenke wandern unter den Baum. Ist die Zeit um, wartet der Schlitten schwebend über der Bühne und die große Uhr zählt rot weiter. Daneben (auf dem Handy darunter) steht die Geschenkliste mit allen Namen und dem Countdown bis zu deinem Einsatz.',
+        helpFocus: 'Bewusst ruhig: ein großer Name und eine Sanduhr, die abläuft. Kein Bunt, keine Animation nebenbei.',
         alertPickOne: 'Bitte wähle mindestens einen Teilnehmer aus!',
         alertError: 'Ein Fehler ist aufgetreten: {msg}\nBitte Seite neu laden oder Cache leeren.',
         errorNotice: 'Es ist ein Fehler aufgetreten ({msg}) – das Daily läuft weiter.',
@@ -4950,19 +4989,18 @@
         announceFinished: 'The daily has finished.',
         btnNext: 'Next participant ▶',
         btnFlapDraw: 'Set the board',
-        cfgThemeTitle: 'Colour theme',
-        cfgThemeHint: 'Pick a base colour – every surface, shadow and gradient is derived from it.',
+        cfgThemeTitle: 'Colour',
         themeClassic: 'Classic (blue)',
         themeForest: 'Forest green',
         themeTerracotta: 'Terracotta',
         themePlum: 'Plum',
         themeTeal: 'Teal',
         themeCustom: 'Pick your own colour',
-        viewFlap: 'Departure board view',
-        viewLine: 'Line map view',
-        viewVac: 'Robot vacuum view',
-        viewPix: 'Pixel maze view',
-        viewXmas: 'Christmas view (gift drop)',
+        viewFlap: 'Departures',
+        viewLine: 'Line map',
+        viewVac: 'Robot vacuum',
+        viewPix: 'Pixel maze',
+        viewXmas: 'Christmas',
         xmNow: 'Up now · {n} of {total}',
         xmDone: 'All gifts handed out',
         xmMerry: 'Merry Christmas!',
@@ -5005,7 +5043,7 @@
         vacDocked: 'All clean',
         vacCleaned: 'Cleaned',
         vacOf: 'of {total} m²',
-        viewFocus: 'Focus view (hourglass)',
+        viewFocus: 'Hourglass',
         flapColPos: 'Pos',
         flapColName: 'Speaker',
         flapColState: 'Status',
@@ -5035,23 +5073,20 @@
         slotHistoryTitle: 'Recent winners',
         noActiveParticipants: 'No active participants selected.',
         noNamesStored: 'No names saved in settings.',
-        cfgDurationTitle: 'Set daily duration',
-        cfgDurationDesc: 'Total time in minutes, divided among all participants (default: 15 min).',
-        cfgMembersTitle: 'Edit team members',
-        cfgMembersDesc: 'Enter the team member names, separated by commas or line breaks. Multi-part names like \u201cAnna Maria\u201d stay together.',
-        cfgFirstLastLabel: 'First member on the list goes last',
-        cfgFirstLastDesc: 'With this on, the name entered first is only drawn within the final 20 % of the order – handy for whoever wraps up the daily.',
-        cfgViewTitle: 'Display mode',
-        cfgViewDesc: 'Choose your preferred mode for picking participants.',
-        cfgSoundTitle: 'Sounds',
-        cfgSoundDesc: 'Gives the view animations a matching soundtrack – from the clatter of the wheel to a card slapping onto the pile.',
-        cfgSoundLabel: 'Play sounds',
-        cfgSoundHint: 'Off by default – shared screens come first. Every sound is synthesised in the browser, nothing is downloaded.',
-        viewClassic: 'Classic view',
-        viewSlot: 'Slot machine view',
-        viewEv: 'Roadtrip view (EV)',
-        viewWheel: 'Wheel of fortune view',
-        viewCard: 'Card game view',
+        cfgDurationTitle: 'Length of the daily',
+        cfgDurationDesc: 'Minutes for everyone together',
+        cfgMembersTitle: 'Team',
+        cfgMembersDesc: 'Separate names with commas or line breaks.',
+        cfgFirstLastLabel: 'First person on the list goes last',
+        cfgFirstLastDesc: 'Only drawn within the final 20 % of the round.',
+        cfgViewTitle: 'View',
+        cfgSoundTitle: 'Sound',
+        cfgSoundLabel: 'Sounds',
+        viewClassic: 'Classic',
+        viewSlot: 'Slot machine',
+        viewEv: 'Road trip',
+        viewWheel: 'Wheel of fortune',
+        viewCard: 'Card game',
         devOptionsTitle: 'Developer options',
         devSeasonLabel: 'Season override',
         seasonAuto: 'Automatic (system date)',
@@ -5062,21 +5097,29 @@
         seasonOff: 'Disable events',
         devTurtleBtn: 'Set timer to 3 seconds',
         cfgLangTitle: 'Language',
-        cfgLangDesc: 'Choose the interface language.',
         langDe: 'Deutsch',
         langEn: 'English',
         btnReset: 'Reset',
         btnSave: 'Save',
-        btnSaved: 'Saved! ✅',
-        cfgInstallTitle: 'Install app',
+        btnSaved: 'Saved',
         cfgInstallDesc: 'Install the Taktgeber as an app – for offline use and quick launch from your home screen.',
         btnInstallApp: 'Install app',
         updateAvailable: 'A new version is available.',
         btnReload: 'Reload',
         helpTitle: 'How it works',
-        helpIntro: 'Set a fair, random speaking order for your daily in seconds – with a timer that splits the time evenly across everyone.',
-        helpUsageTitle: 'At a glance',
-        helpList: '<li><span class="help-ico">✅</span><div class="help-text"><b>Attendance</b>Tick who is in today. Unticked people (vacation, sick) are skipped. The dial shows at once how much time everyone gets.</div></li><li><span class="help-ico">🎲</span><div class="help-text"><b>Roll the order</b>Tap “Roll” and the app builds a random order of the active people and starts the timer.</div></li><li><span class="help-ico">⏱️</span><div class="help-text"><b>Timer</b>The total time is split evenly. As it runs low the timer changes colour – yellow, then red.</div></li><li><span class="help-ico">👉</span><div class="help-text"><b>Next person</b>Tap “Next participant” or press the spacebar.</div></li><li><span class="help-ico">↩️</span><div class="help-text"><b>Step back</b>Ctrl or Shift + Space jumps to the previous person.</div></li><li><span class="help-ico">🎰</span><div class="help-text"><b>Slot machine view</b>Want a bit of show? Switch to the animated slot machine in the settings.</div></li><li><span class="help-ico">🚗</span><div class="help-text"><b>Roadtrip view</b>An EV drives the daily route while the battery shows the speaking time, with the clock right beside it. When it is empty, the turtle appears.</div></li><li><span class="help-ico">🎡</span><div class="help-text"><b>Wheel of fortune view</b>A colourful wheel with every name spins and draws who is up next, one by one.</div></li><li><span class="help-ico">🃏</span><div class="help-text"><b>Card game view</b>A colourful name card is thrown onto the pile for each speaker. Special cards add fun – “Skip” moves someone to the end, the rest are just for show. Below the pile you see who has already spoken.</div></li><li><span class="help-ico">🚉</span><div class="help-text"><b>Departure board view</b>Like a railway station: each click sends a row clattering until it settles on the next speaker – with the whole running order staying on screen.</div></li><li><span class="help-ico">🚇</span><div class="help-text"><b>Line map view</b>The running order as a route: every person is a stop and the train travels to the next one while they speak, so you can always see how far along the daily is.</div></li><li><span class="help-ico">🤖</span><div class="help-text"><b>Robot vacuum view</b>Every person is a room in the office – big or small, with desks, sofas and plants. The robot vacuums the room in lanes and drives around the furniture for as long as that person has speaking time, then rolls through the door into the next room. The cleaned square metres count up at the top; in the end it parks at the charging dock.</div></li><li><span class="help-ico">👾</span><div class="help-text"><b>Pixel maze view</b>Every person is one level of a blocky pixel world – meadow, cave, desert, snowfield … The little cube muncher hops through the corridors and gobbles the crystals for as long as that person has speaking time, then jumps down the stairs into the next level. Everyone still waiting roams the maze as a colourful slime ghost with a name tag – the person up next in yellow. They may come close, but turn away before they touch him. Late in the level he eats the pink power pearl: the ghosts turn blue and vulnerable, and the ghost of whoever is up next runs into him and gets gobbled. On hand-over the next world simply starts. When the time is up, the ghosts turn red, catch him at the exit – and he bursts. The level chain shows where the round stands, the level list (on the right, below on phones) keeps every name with a countdown to your turn. In overtime the slimes turn red and give chase.</div></li><li><span class="help-ico">🎅</span><div class="help-text"><b>Christmas view (gift drop)</b>Every person is a gift. While someone speaks, Santa flies his sleigh along a route across the night sky; the route fills up in gold as the speaking time runs. Dangling below the sleigh is already the gift of whoever is up next, with a name tag. On hand-over he drops it: it lands in the snow up front, the lid flies off and the big name tag springs out. Unwrapped gifts move under the tree. When the time is up, the sleigh hovers above the stage and the big clock counts on in red. The gift list next to it (below on phones) keeps every name with a countdown to your turn.</div></li><li><span class="help-ico">⏳</span><div class="help-text"><b>Focus view</b>Deliberately quiet: one large name and an hourglass running out. No colour, no side show.</div></li><li><span class="help-ico">🔊</span><div class="help-text"><b>Sounds</b>Every view has its own voice – the wheel’s clatter, the slot machine, cards landing, the departure board. Switch it on in the settings; it ships off.</div></li><li><span class="help-ico">🎨</span><div class="help-text"><b>Colour theme</b>Pick a base colour in the settings – classic blue, one of the presets, or your own. Every surface, gradient and shadow is derived from it.</div></li><li><span class="help-ico">⚙️</span><div class="help-text"><b>Settings</b>Adjust names, duration, view, colour and language anytime. Press <b>Esc</b> to close the dialogs.</div></li>',
+        helpList: '<li><b>Attendance</b>Untick whoever is away today. The dial shows at once how much time everyone gets.</li><li><b>Roll</b>Sets a random order and starts the timer.</li><li><b>Timer</b>The total time is split evenly. As it runs low, the timer turns yellow, then red.</li><li><b>Next</b>Press “Next participant” or the spacebar.</li><li><b>Back</b>Press Ctrl or Shift + Space.</li><li><b>Settings</b>Team, length, view, colour, language and sound. Sounds ship switched off. Esc closes the dialogs.</li>',
+        helpViewsTitle: 'The views',
+        helpClassic: 'Every name in one list, the current speaker highlighted. Plain and quick.',
+        helpSlot: 'Want a bit of show? Switch to the animated slot machine in the settings.',
+        helpEv: 'An EV drives the daily route while the battery shows the speaking time, with the clock right beside it. When it is empty, the turtle appears.',
+        helpWheel: 'A colourful wheel with every name spins and draws who is up next, one by one.',
+        helpCard: 'A colourful name card is thrown onto the pile for each speaker. Special cards add fun – “Skip” moves someone to the end, the rest are just for show. Below the pile you see who has already spoken.',
+        helpFlap: 'Like a railway station: each click sends a row clattering until it settles on the next speaker – with the whole running order staying on screen.',
+        helpLine: 'The running order as a route: every person is a stop and the train travels to the next one while they speak, so you can always see how far along the daily is.',
+        helpVac: 'Every person is a room in the office – big or small, with desks, sofas and plants. The robot vacuums the room in lanes and drives around the furniture for as long as that person has speaking time, then rolls through the door into the next room. The cleaned square metres count up at the top; in the end it parks at the charging dock.',
+        helpPix: 'Every person is one level of a blocky pixel world – meadow, cave, desert, snowfield … The little cube muncher hops through the corridors and gobbles the crystals for as long as that person has speaking time, then jumps down the stairs into the next level. Everyone still waiting roams the maze as a colourful slime ghost with a name tag – the person up next in yellow. They may come close, but turn away before they touch him. Late in the level he eats the pink power pearl: the ghosts turn blue and vulnerable, and the ghost of whoever is up next runs into him and gets gobbled. On hand-over the next world simply starts. When the time is up, the ghosts turn red, catch him at the exit – and he bursts. The level chain shows where the round stands, the level list (on the right, below on phones) keeps every name with a countdown to your turn. In overtime the slimes turn red and give chase.',
+        helpXmas: 'Every person is a gift. While someone speaks, Santa flies his sleigh along a route across the night sky; the route fills up in gold as the speaking time runs. Dangling below the sleigh is already the gift of whoever is up next, with a name tag. On hand-over he drops it: it lands in the snow up front, the lid flies off and the big name tag springs out. Unwrapped gifts move under the tree. When the time is up, the sleigh hovers above the stage and the big clock counts on in red. The gift list next to it (below on phones) keeps every name with a countdown to your turn.',
+        helpFocus: 'Deliberately quiet: one large name and an hourglass running out. No colour, no side show.',
         alertPickOne: 'Please select at least one participant!',
         alertError: 'An error occurred: {msg}\nPlease reload the page or clear the cache.',
         errorNotice: 'Something went wrong ({msg}) – the daily keeps running.',
@@ -5146,6 +5189,21 @@
 
       document.querySelectorAll('#langSwitch .lang-option').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.lang === lang);
+      });
+      showViewHelp();
+    }
+
+    /** Guide: explains one view at a time, picked from the tiles. */
+    let helpView = null;
+    function showViewHelp(view) {
+      if (view) helpView = view;
+      document.querySelectorAll('#helpViewTiles .view-tile').forEach(tile => {
+        const on = tile.dataset.viewHelp === (helpView || VIEW_MODE_CLASSIC);
+        tile.setAttribute('aria-pressed', String(on));
+        if (!on) return;
+        const nameKey = tile.querySelector('span').dataset.i18n;
+        setText(document.getElementById('helpViewName'), nameKey);
+        setText(document.getElementById('helpViewText'), nameKey.replace('view', 'help'));
       });
     }
 
@@ -12264,6 +12322,7 @@
      * Opens the help modal.
      */
     function openHelp() {
+        showViewHelp(viewMode); // start with the view in use
         openModal(helpModal);
     }
     
@@ -12688,6 +12747,12 @@
     }
 
     // Language switch – applies the chosen language live across the whole UI.
+    document.querySelectorAll('#helpViewTiles .view-tile').forEach(tile => {
+      tile.addEventListener('click', () => {
+        showViewHelp(tile.dataset.viewHelp);
+        document.querySelector('.help-detail').scrollIntoView({ block: 'nearest' });
+      });
+    });
     document.querySelectorAll('#langSwitch .lang-option').forEach(btn => {
       btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
     });

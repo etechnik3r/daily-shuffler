@@ -10,6 +10,17 @@ den Cache-Namen und löst im laufenden Betrieb das „Neue Version verfügbar“
 aus. **Merkregel:** Bei jeder Änderung, die ausgeliefert wird, `CACHE_VERSION`
 hochzählen *und* hier einen Eintrag ergänzen.
 
+## [v43] – 2026-12-22
+
+### Geändert
+- **Einstellungen ohne Scrollen:** breites Fenster mit fester Kopf- und
+  Fußzeile, „Speichern“ ist immer sichtbar. Die elf Ansichten stehen als
+  gezeichnete Kacheln nebeneinander statt als lange Liste. Farbe, Sprache und
+  Ton liegen in einer Zeile, die Texte sind kürzer.
+- **Anleitung zum Blättern:** links die Bedienung, rechts die Ansichten; ein
+  Klick auf eine Kachel zeigt ihre Beschreibung.
+- Die Entwickler-Optionen klappen über dem Fenster auf, statt es zu verlängern.
+
 ## [v42] – 2026-12-22
 
 ### Behoben

@@ -210,7 +210,7 @@ eigene Weise:
 - **Neue Ansicht hinzufügen:** `VIEW_MODE_*`-Konstante ergänzen, in die
   Modus-Gruppen einsortieren, Container mit `data-view` im Markup anlegen,
   CSS-Block + View-Modul (`displayXxxTeam` / `updateXxxView` / `resetXxx`)
-  schreiben, Radio-Button in den Einstellungen und i18n-Texte ergänzen, ggf.
+  schreiben, Kachel in den Einstellungen und in der Anleitung (Zeichnung als `<symbol id="art-…">`) und i18n-Texte ergänzen, ggf.
   Sound und Overtime-Signal (inkl. Eintrag in `OVERTIME_ICONS`) hinzufügen.
 - **Text/Sprache ändern:** In `translations` (de **und** en) anpassen; im
   Markup `data-i18n` verwenden.
