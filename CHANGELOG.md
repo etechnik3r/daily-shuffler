@@ -10,6 +10,20 @@ den Cache-Namen und löst im laufenden Betrieb das „Neue Version verfügbar“
 aus. **Merkregel:** Bei jeder Änderung, die ausgeliefert wird, `CACHE_VERSION`
 hochzählen *und* hier einen Eintrag ergänzen.
 
+## [v41] – 2026-12-22
+
+### Neu
+- **Startseite mit Zifferblatt:** Eine große Uhr mit Stahllünette und
+  Lackring in der Themenfarbe zeigt das ganze Daily. Jede anwesende Person hat
+  ihren Abschnitt; beim An- und Abwählen verschieben sich die Abschnitte
+  fließend, und die Redezeit pro Person rechnet sofort mit. Die Abschnitte
+  lassen sich auch direkt anklicken. Der Sekundenzeiger läuft echt mit.
+
+### Geändert
+- Namensliste in zwei Spalten ohne Kästen, „Würfeln“ auf Laptop und Monitor
+  ohne Scrollen erreichbar, auf dem Handy bleibt der Knopf immer sichtbar.
+- Der Titel kommt ohne Emojis aus.
+
 ## [v40] – 2026-12-22
 
 > **Stand nach der automatisierten Verbesserung.** Der Stand davor ist v39,

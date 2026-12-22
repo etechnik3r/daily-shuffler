@@ -83,6 +83,10 @@ und `<script>` (Logik). Innerhalb jedes Abschnitts trennen Kommentarbanner
 - **UI-Komponenten:** Buttons, Teilnehmerauswahl, Timer-Pille, Teamliste.
 - **Ansichts-CSS:** je ein Block pro Anzeigemodus (Slotmaschine, EV-Roadtrip,
   Glücksrad, Kartenspiel, Abfahrtstafel, Linienplan, Saugroboter, Pixel-Labyrinth, Weihnachten, Fokus).
+- **Startseite (`body:not(.in-round)`):** Zifferblatt `#startDial` (CSS für
+  Lünette und Sonnenschliff, SVG für Skala, Ring und Zeiger). Jede Person hat
+  in `dialSegs` ein Gewicht 0–1; `updateStartDial()` blendet es über,
+  `drawStartDial()` verteilt den Kreis nach Gewicht. Ab 900 px zweispaltig.
 - **Laufende Runde (`body.in-round`, `body.view-<modus>`):** `showView()` setzt
   die Klassen. Titel und Knöpfe rücken in eine Zeile; `--room` bzw.
   `--step-room` ist die Resthöhe, aus der jede Ansicht ihre Größe berechnet,

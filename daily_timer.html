@@ -3155,6 +3155,200 @@
       --xm-gold: #f6d36b;
     }
     /* ===================================================================
+       Start screen (body without .in-round)
+       Half the screen is a deep lacquer field in the theme colour, carrying a
+       watch dial: silver sunburst, steel bezel and an enamel ring that is
+       shared out among everyone present. It is not decoration – it shows what
+       the settings mean for this round. The names sit plainly beside it.
+       =================================================================== */
+    body.in-round > .start-dial,
+    body.in-round > .start-count,
+    body:not(.in-round) > #timerContainer { display: none; }
+    body:not(.in-round) {
+      --field: hsl(var(--brand-h), calc(78% * var(--brand-sat)), 19%);
+      --field-hi: hsl(var(--brand-h), calc(74% * var(--brand-sat)), 32%);
+      --paper: #ffffff;
+      --ink: hsl(var(--brand-h), calc(60% * var(--brand-sat)), 12%);
+      --rule: hsl(var(--brand-h), calc(24% * var(--brand-sat)), 88%);
+      --dial: min(78vw, 42dvh, 340px);
+      --field-end: calc(var(--dial) * 0.62 + 74px);
+      padding: 0 20px 14px;
+      color: var(--ink);
+      background:
+        radial-gradient(110vw 300px at 30% 0, var(--field-hi), transparent) 0 0 / 100% var(--field-end) no-repeat,
+        linear-gradient(var(--field), var(--field)) 0 0 / 100% var(--field-end) no-repeat,
+        var(--paper);
+    }
+    body:not(.in-round) > h1 {
+      margin: 18px 0 16px;
+      font-size: 1.9rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      color: #ffffff;
+    }
+    .start-dial {
+      position: relative;
+      flex: none;
+      width: var(--dial);
+      aspect-ratio: 1;
+      box-sizing: border-box;
+      padding: calc(var(--dial) * 0.022);
+      border-radius: 50%;
+      /* Brushed steel: light from the upper left, picked up again opposite. */
+      background: conic-gradient(from 315deg, #ffffff, #b9bec7 40deg, #6f7682 95deg, #a9afb9 140deg, #eceef1 180deg, #9ba1ac 220deg, #6b717d 268deg, #c5c9d1 320deg, #ffffff);
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.55),
+        0 2px 3px rgba(0, 0, 0, 0.4),
+        0 calc(var(--dial) * 0.05) calc(var(--dial) * 0.1) rgba(0, 0, 0, 0.34);
+    }
+    .dial-face {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      /* Sunburst finish of a silver dial. */
+      background: conic-gradient(from 318deg, #ffffff, #eceef1 28deg, #d9dce2 80deg, #e9ebee 128deg, #fbfcfc 176deg, #e4e7eb 214deg, #d5d9df 262deg, #ebedf0 318deg, #ffffff);
+      box-shadow: inset 0 0 0 1px rgba(20, 28, 45, 0.55), inset 0 calc(var(--dial) * 0.012) calc(var(--dial) * 0.03) rgba(20, 28, 45, 0.35);
+    }
+    #startDialSvg { position: absolute; inset: 0; width: 100%; height: 100%; font-family: inherit; user-select: none; }
+    .dial-tick { stroke: #1d2433; stroke-width: 0.9; }
+    .dial-tick.is-main { stroke-width: 2.6; }
+    .dial-num { fill: #1d2433; font-size: 13px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+    .dial-track { fill: none; stroke: rgba(29, 36, 51, 0.1); stroke-width: 44; }
+    .dial-line { fill: none; stroke: rgba(29, 36, 51, 0.22); stroke-width: 0.8; }
+    .dial-seg { cursor: pointer; }
+    .dial-seg .seg-body { fill: none; stroke-width: 44; transition: stroke-width 0.18s ease; }
+    .dial-seg .seg-edge { fill: none; stroke: rgba(255, 255, 255, 0.34); stroke-width: 1; }
+    .dial-seg .seg-name { fill: #ffffff; font-weight: 700; text-anchor: middle; pointer-events: none; }
+    .dial-seg.is-hot .seg-body { stroke-width: 50; }
+    .dial-share { fill: #1d2433; font-size: 35px; font-weight: 800; letter-spacing: -0.03em; text-anchor: middle; dominant-baseline: central; font-variant-numeric: tabular-nums; }
+    .dial-small { fill: #495062; font-size: 11.5px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
+    .dial-hand { transform-origin: 200px 200px; animation: dial-turn 60s linear infinite; animation-delay: var(--dial-now, 0s); }
+    @keyframes dial-turn { to { transform: rotate(360deg); } }
+
+    .start-count { width: 100%; max-width: var(--start-w, 400px); margin: 14px 0 4px; font-size: 1rem; font-weight: 600; color: hsl(var(--brand-h), calc(16% * var(--brand-sat)), 40%); }
+    body:not(.in-round) > #participantSelection {
+      flex-flow: row wrap;
+      align-items: stretch;
+      gap: 0 24px;
+      max-width: var(--start-w, 400px);
+      min-height: 0;
+      margin: 0 0 14px;
+      padding: 0;
+      background: none;
+      border: 0;
+      border-top: 1px solid var(--rule);
+      border-radius: 0;
+      box-shadow: none;
+    }
+    body:not(.in-round) .participant-label {
+      flex: 1 1 calc(50% - 12px);
+      width: calc(50% - 12px);
+      max-width: calc(50% - 12px);
+      justify-content: flex-start;
+      min-height: 44px;
+      padding: 0;
+      background: none;
+      border: 0;
+      border-bottom: 1px solid var(--rule);
+      border-radius: 0;
+      box-shadow: none;
+      font-size: 1.06rem;
+      color: var(--ink);
+    }
+    body:not(.in-round) .participant-label.unchecked { opacity: 1; color: hsl(var(--brand-h), calc(10% * var(--brand-sat)), 46%); }
+    body:not(.in-round) .participant-label:hover .participant-name,
+    body:not(.in-round) .participant-label.is-hot .participant-name { color: var(--accent); }
+    .participant-inner { min-width: 0; }
+    body:not(.in-round) .participant-inner { width: 100%; }
+    body:not(.in-round) .participant-name { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; }
+    body:not(.in-round) .participant-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      margin: 0 12px 0 1px;
+      border: 1.5px solid hsl(var(--brand-h), calc(16% * var(--brand-sat)), 62%);
+      border-radius: 50%;
+      background: #ffffff;
+      transition: background-color 0.18s ease, border-color 0.18s ease;
+    }
+    body:not(.in-round) .participant-checkbox:checked {
+      border-color: var(--field-hi);
+      background: var(--field-hi) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.4 10.4 8.6 13.5 14.7 6.8' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% no-repeat;
+    }
+    body:not(.in-round) > #shuffleButton {
+      position: sticky;
+      bottom: 10px;
+      z-index: 5;
+      flex: none;
+      max-width: var(--start-w, 400px);
+      height: 58px;
+      margin: 0;
+      padding: 0 24px;
+      font-size: 1.2rem;
+      border-radius: 12px;
+      background: var(--field-hi);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 10px 22px hsla(var(--brand-h), calc(80% * var(--brand-sat)), 20%, 0.28);
+    }
+    body:not(.in-round) > .control-buttons-container { flex-direction: row; gap: 28px; justify-content: center; margin: 6px 0 0; max-width: var(--start-w, 400px); }
+    body:not(.in-round) #editButton,
+    body:not(.in-round) #helpButton {
+      width: auto;
+      min-height: 44px;
+      padding: 0 2px;
+      background: none;
+      border: 0;
+      border-radius: 4px;
+      box-shadow: none;
+      font-size: 1rem;
+      font-weight: 600;
+      text-decoration: underline;
+      text-decoration-color: var(--rule);
+      text-decoration-thickness: 2px;
+      text-underline-offset: 6px;
+    }
+    body:not(.in-round) #editButton:hover,
+    body:not(.in-round) #helpButton:hover { text-decoration-color: currentColor; }
+    @media (min-width: 900px), (min-width: 640px) and (max-height: 500px) {
+      body:not(.in-round) {
+        --dial: min(43vw, 88vh, 1100px);
+        --start-w: min(100%, 460px);
+        display: grid;
+        grid-template-columns: 50vw minmax(0, 1fr);
+        grid-template-rows: minmax(24px, 1fr) auto auto auto minmax(24px, 1fr);
+        justify-items: start;
+        padding: 0;
+        background:
+          radial-gradient(50vw 90vh at 14vw 10vh, var(--field-hi), transparent) 0 0 / 50vw 100% no-repeat,
+          linear-gradient(var(--field), var(--field)) 0 0 / 50vw 100% no-repeat,
+          var(--paper);
+      }
+      body:not(.in-round) > * { grid-column: 2; margin-left: clamp(32px, 6vw, 130px) !important; }
+      body:not(.in-round) > * { max-width: min(calc(50vw - 72px), 460px) !important; }
+      body:not(.in-round) > h1 { grid-row: 1; align-self: end; margin: 24px 0 0; font-size: clamp(2.5rem, 4vw, 4.4rem); text-align: left; color: var(--ink); }
+      body:not(.in-round) > .start-dial { grid-column: 1; grid-row: 1 / -1; place-self: center; margin: 0 !important; max-width: none !important; }
+      body:not(.in-round) > .start-count { grid-row: 2; margin-top: 16px; margin-bottom: 8px; }
+      body:not(.in-round) > #participantSelection { grid-row: 3; margin-bottom: 22px; }
+      body:not(.in-round) > #shuffleButton { grid-row: 4; }
+      body:not(.in-round) > .control-buttons-container { grid-row: 5; align-self: start; justify-content: flex-start; margin-top: 10px; }
+    }
+    @media (min-width: 1600px) and (min-height: 800px) {
+      body:not(.in-round) > * { max-width: 600px !important; }
+      body:not(.in-round) .participant-label { min-height: 58px; font-size: 1.35rem; }
+      body:not(.in-round) .participant-checkbox { width: 27px; height: 27px; }
+      body:not(.in-round) > .start-count { font-size: 1.2rem; }
+      body:not(.in-round) > #shuffleButton { height: 70px; font-size: 1.45rem; }
+    }
+
+    @media (min-width: 2200px) and (min-height: 1100px) {
+      body:not(.in-round) > * { max-width: 760px !important; }
+      body:not(.in-round) > h1 { font-size: 6rem; }
+      body:not(.in-round) > .start-count { font-size: 1.5rem; }
+      body:not(.in-round) .participant-label { min-height: 72px; font-size: 1.7rem; }
+    }
+
+    /* ===================================================================
        Running round (body.in-round, set by showView())
        A round has to fit on one screen: title and buttons share a row, the
        clock gets slimmer and every view takes whatever height is left.
@@ -3670,7 +3864,29 @@
     <span id="errorBannerText" class="update-banner-text"></span>
   </div>
 
-  <h1 data-i18n="appTitle">⏱️ Daily Taktgeber 🎲</h1>
+  <h1 data-i18n="appTitle">Daily Taktgeber</h1>
+
+  <!-- Start screen: the daily as a watch dial. Its ring is shared out among
+       everyone who is ticked; see drawStartDial(). -->
+  <div id="startDial" class="start-dial" aria-hidden="true">
+    <div class="dial-face"></div>
+    <svg id="startDialSvg" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+      <g id="dialTicks"></g>
+      <circle class="dial-track" cx="200" cy="200" r="126"/>
+      <g id="dialSegments"></g>
+      <circle class="dial-line" cx="200" cy="200" r="98"/>
+      <text id="dialShare" class="dial-share" x="200" y="172"></text>
+      <text class="dial-small" x="200" y="146" data-i18n="startPerPerson">pro Person</text>
+      <text id="dialTotal" class="dial-small" x="200" y="254"></text>
+      <g transform="translate(2 4)" opacity="0.16"><path class="dial-hand" d="M198.9 26 L201.1 26 L202 214 L198 214 Z" fill="#000"/></g>
+      <g class="dial-hand">
+        <path d="M199.1 26 L200.9 26 L201.8 215 L198.2 215 Z" fill="#e5432a"/>
+      </g>
+      <circle cx="200" cy="200" r="8" fill="#e5432a"/>
+      <circle cx="200" cy="200" r="3" fill="#f4f5f7"/>
+    </svg>
+  </div>
+  <p id="startCount" class="start-count" aria-live="polite"></p>
   
   <div id="participantSelection">
       </div>
@@ -4572,10 +4788,13 @@
     const translations = {
       de: {
         docTitle: 'Daily Team-Zufallsgenerator & Timer',
-        appTitle: '⏱️ Daily Taktgeber 🎲',
+        appTitle: 'Daily Taktgeber',
         btnSettings: 'Einstellungen',
         btnHelp: 'Anleitung',
         btnRoll: 'Würfeln',
+        startPerPerson: 'pro Person',
+        startMinutes: '{n} Minuten',
+        startCount: '{n} von {total} dabei',
         btnNewRound: 'Neue Runde',
         btnClose: 'Schließen',
         announceSpeaker: '{name} ist dran, Nummer {n} von {total}.',
@@ -4708,7 +4927,7 @@
         helpTitle: 'So funktioniert es',
         helpIntro: 'Lege in Sekunden eine faire, zufällige Reihenfolge für die Wortbeiträge in deinem Daily fest – mit einem Timer, der die Zeit gleichmäßig auf alle verteilt.',
         helpUsageTitle: 'Auf einen Blick',
-        helpList: '<li><span class="help-ico">✅</span><div class="help-text"><b>Anwesenheit</b>Hake oben ab, wer heute dabei ist. Abgewählte Personen (Urlaub, krank) werden übersprungen.</div></li><li><span class="help-ico">🎲</span><div class="help-text"><b>Reihenfolge würfeln</b>Tippe auf „Würfeln": Die App erstellt eine zufällige Reihenfolge der aktiven Personen und startet den Timer.</div></li><li><span class="help-ico">⏱️</span><div class="help-text"><b>Timer</b>Die Gesamtdauer wird gleichmäßig aufgeteilt. Wird die Zeit knapp, färbt sich der Timer – erst gelb, dann rot.</div></li><li><span class="help-ico">👉</span><div class="help-text"><b>Weiter zur nächsten Person</b>Tippe auf „Nächster Teilnehmer" oder drücke die Leertaste.</div></li><li><span class="help-ico">↩️</span><div class="help-text"><b>Einen Schritt zurück</b>Strg oder Umschalt + Leertaste springt zur vorherigen Person.</div></li><li><span class="help-ico">🎰</span><div class="help-text"><b>Slotmaschinen-Ansicht</b>Lust auf Show? In den Einstellungen schaltest du auf die animierte Slotmaschine um.</div></li><li><span class="help-ico">🚗</span><div class="help-text"><b>Roadtrip-Ansicht</b>Ein E-Auto fährt die Daily-Strecke ab, die Batterie zeigt die Redezeit, daneben zählt die Uhr. Ist sie leer, kommt die Schildkröte.</div></li><li><span class="help-ico">🎡</span><div class="help-text"><b>Glücksrad-Ansicht</b>Ein buntes Rad mit allen Namen dreht sich und lost nacheinander aus, wer dran ist.</div></li><li><span class="help-ico">🃏</span><div class="help-text"><b>Kartenspiel-Ansicht</b>Für jeden Sprecher fliegt eine bunte Namenskarte auf den Stapel. Sonderkarten sorgen für Spaß – „Aussetzen" verschiebt jemanden ans Ende, der Rest ist nur Show. Unter dem Stapel steht, wer schon dran war.</div></li><li><span class="help-ico">🚉</span><div class="help-text"><b>Abfahrtstafel-Ansicht</b>Wie am Bahnhof: Pro Klick klappert eine Zeile durch und rastet auf dem nächsten Sprecher ein – die ganze Reihenfolge bleibt dabei sichtbar.</div></li><li><span class="help-ico">🚇</span><div class="help-text"><b>Linienplan-Ansicht</b>Die Reihenfolge als Strecke: Jede Person ist eine Haltestelle, der Zug fährt während der Redezeit zur nächsten. So sieht man immer, wie weit das Daily ist.</div></li><li><span class="help-ico">🤖</span><div class="help-text"><b>Saugroboter-Ansicht</b>Jede Person ist ein Raum im Büro – mal groß, mal klein, mit Schreibtischen, Sofas und Pflanzen. Der Roboter saugt den Raum in Bahnen ab und fährt dabei um die Möbel herum – so lange, wie die Person Redezeit hat – und rollt dann durch die Tür in den nächsten Raum. Oben zählen die gesaugten Quadratmeter mit; am Ende parkt er an der Ladestation.</div></li><li><span class="help-ico">👾</span><div class="help-text"><b>Pixel-Labyrinth-Ansicht</b>Jede Person ist ein Level in einer klötzchenhaften Pixelwelt – Wiese, Höhle, Wüste, Schneefeld … Der kleine Würfel-Mampfer hüpft durch die Gänge und futtert die Kristalle, so lange die Person Redezeit hat; am Ende springt er die Treppe hinunter ins nächste Level. Alle, die noch warten, laufen als bunte Schleimgeister mit Namensschild durchs Labyrinth – die nächste Person mit gelbem Schild. Sie dürfen ihm nahe kommen, drehen aber ab, bevor sie ihn berühren. Gegen Ende des Levels frisst er die pinke Power-Perle: Dann werden die Geister blau und verwundbar, und der Geist der Person, die als Nächstes dran ist, läuft ihm in die Arme und wird gefressen. Beim Wechsel beginnt einfach die nächste Welt. Ist die Zeit abgelaufen, werden die Geister rot, holen ihn am Ausgang ein – und er zerplatzt. Die Level-Kette zeigt, wo die Runde steht, die Level-Liste (rechts, auf dem Handy unten) alle Namen mit dem Countdown, wann du dran bist. Läuft die Zeit über, werden die Schleimlinge rot und nehmen die Verfolgung auf.</div></li><li><span class="help-ico">🎅</span><div class="help-text"><b>Weihnachts-Ansicht (Bescherung)</b>Jede Person ist ein Geschenk. Während jemand redet, fliegt der Weihnachtsmann mit dem Schlitten seine Route über den Nachthimmel; die Route füllt sich golden, so wie die Redezeit vergeht. Unter dem Schlitten baumelt schon das Geschenk der Person, die als Nächstes dran ist, mit Namensschild. Beim Wechsel lässt er es fallen: Es landet vorne im Schnee, der Deckel fliegt weg und das große Namensschild springt heraus. Ausgepackte Geschenke wandern unter den Baum. Ist die Zeit um, wartet der Schlitten schwebend über der Bühne und die große Uhr zählt rot weiter. Daneben (auf dem Handy darunter) steht die Geschenkliste mit allen Namen und dem Countdown bis zu deinem Einsatz.</div></li><li><span class="help-ico">⏳</span><div class="help-text"><b>Fokus-Ansicht</b>Bewusst ruhig: ein großer Name und eine Sanduhr, die abläuft. Kein Bunt, keine Animation nebenbei.</div></li><li><span class="help-ico">🔊</span><div class="help-text"><b>Sounds</b>Jede Ansicht hat ihren eigenen Klang – Glücksrad-Klackern, Slotmaschine, Kartenwurf, Fallblatt-Tafel. In den Einstellungen einschaltbar, ab Werk aus.</div></li><li><span class="help-ico">🎨</span><div class="help-text"><b>Farbthema</b>In den Einstellungen wählst du einen Grundton – klassisch Blau, eine der Voreinstellungen oder eine eigene Farbe. Alle Flächen, Verläufe und Schatten werden daraus berechnet.</div></li><li><span class="help-ico">⚙️</span><div class="help-text"><b>Einstellungen</b>Namen, Dauer, Ansicht, Farbe und Sprache jederzeit anpassen. Mit <b>Esc</b> schließt du die Dialoge.</div></li>',
+        helpList: '<li><span class="help-ico">✅</span><div class="help-text"><b>Anwesenheit</b>Hake oben ab, wer heute dabei ist. Abgewählte Personen (Urlaub, krank) werden übersprungen. Das Zifferblatt zeigt sofort, wie viel Zeit jeder bekommt.</div></li><li><span class="help-ico">🎲</span><div class="help-text"><b>Reihenfolge würfeln</b>Tippe auf „Würfeln": Die App erstellt eine zufällige Reihenfolge der aktiven Personen und startet den Timer.</div></li><li><span class="help-ico">⏱️</span><div class="help-text"><b>Timer</b>Die Gesamtdauer wird gleichmäßig aufgeteilt. Wird die Zeit knapp, färbt sich der Timer – erst gelb, dann rot.</div></li><li><span class="help-ico">👉</span><div class="help-text"><b>Weiter zur nächsten Person</b>Tippe auf „Nächster Teilnehmer" oder drücke die Leertaste.</div></li><li><span class="help-ico">↩️</span><div class="help-text"><b>Einen Schritt zurück</b>Strg oder Umschalt + Leertaste springt zur vorherigen Person.</div></li><li><span class="help-ico">🎰</span><div class="help-text"><b>Slotmaschinen-Ansicht</b>Lust auf Show? In den Einstellungen schaltest du auf die animierte Slotmaschine um.</div></li><li><span class="help-ico">🚗</span><div class="help-text"><b>Roadtrip-Ansicht</b>Ein E-Auto fährt die Daily-Strecke ab, die Batterie zeigt die Redezeit, daneben zählt die Uhr. Ist sie leer, kommt die Schildkröte.</div></li><li><span class="help-ico">🎡</span><div class="help-text"><b>Glücksrad-Ansicht</b>Ein buntes Rad mit allen Namen dreht sich und lost nacheinander aus, wer dran ist.</div></li><li><span class="help-ico">🃏</span><div class="help-text"><b>Kartenspiel-Ansicht</b>Für jeden Sprecher fliegt eine bunte Namenskarte auf den Stapel. Sonderkarten sorgen für Spaß – „Aussetzen" verschiebt jemanden ans Ende, der Rest ist nur Show. Unter dem Stapel steht, wer schon dran war.</div></li><li><span class="help-ico">🚉</span><div class="help-text"><b>Abfahrtstafel-Ansicht</b>Wie am Bahnhof: Pro Klick klappert eine Zeile durch und rastet auf dem nächsten Sprecher ein – die ganze Reihenfolge bleibt dabei sichtbar.</div></li><li><span class="help-ico">🚇</span><div class="help-text"><b>Linienplan-Ansicht</b>Die Reihenfolge als Strecke: Jede Person ist eine Haltestelle, der Zug fährt während der Redezeit zur nächsten. So sieht man immer, wie weit das Daily ist.</div></li><li><span class="help-ico">🤖</span><div class="help-text"><b>Saugroboter-Ansicht</b>Jede Person ist ein Raum im Büro – mal groß, mal klein, mit Schreibtischen, Sofas und Pflanzen. Der Roboter saugt den Raum in Bahnen ab und fährt dabei um die Möbel herum – so lange, wie die Person Redezeit hat – und rollt dann durch die Tür in den nächsten Raum. Oben zählen die gesaugten Quadratmeter mit; am Ende parkt er an der Ladestation.</div></li><li><span class="help-ico">👾</span><div class="help-text"><b>Pixel-Labyrinth-Ansicht</b>Jede Person ist ein Level in einer klötzchenhaften Pixelwelt – Wiese, Höhle, Wüste, Schneefeld … Der kleine Würfel-Mampfer hüpft durch die Gänge und futtert die Kristalle, so lange die Person Redezeit hat; am Ende springt er die Treppe hinunter ins nächste Level. Alle, die noch warten, laufen als bunte Schleimgeister mit Namensschild durchs Labyrinth – die nächste Person mit gelbem Schild. Sie dürfen ihm nahe kommen, drehen aber ab, bevor sie ihn berühren. Gegen Ende des Levels frisst er die pinke Power-Perle: Dann werden die Geister blau und verwundbar, und der Geist der Person, die als Nächstes dran ist, läuft ihm in die Arme und wird gefressen. Beim Wechsel beginnt einfach die nächste Welt. Ist die Zeit abgelaufen, werden die Geister rot, holen ihn am Ausgang ein – und er zerplatzt. Die Level-Kette zeigt, wo die Runde steht, die Level-Liste (rechts, auf dem Handy unten) alle Namen mit dem Countdown, wann du dran bist. Läuft die Zeit über, werden die Schleimlinge rot und nehmen die Verfolgung auf.</div></li><li><span class="help-ico">🎅</span><div class="help-text"><b>Weihnachts-Ansicht (Bescherung)</b>Jede Person ist ein Geschenk. Während jemand redet, fliegt der Weihnachtsmann mit dem Schlitten seine Route über den Nachthimmel; die Route füllt sich golden, so wie die Redezeit vergeht. Unter dem Schlitten baumelt schon das Geschenk der Person, die als Nächstes dran ist, mit Namensschild. Beim Wechsel lässt er es fallen: Es landet vorne im Schnee, der Deckel fliegt weg und das große Namensschild springt heraus. Ausgepackte Geschenke wandern unter den Baum. Ist die Zeit um, wartet der Schlitten schwebend über der Bühne und die große Uhr zählt rot weiter. Daneben (auf dem Handy darunter) steht die Geschenkliste mit allen Namen und dem Countdown bis zu deinem Einsatz.</div></li><li><span class="help-ico">⏳</span><div class="help-text"><b>Fokus-Ansicht</b>Bewusst ruhig: ein großer Name und eine Sanduhr, die abläuft. Kein Bunt, keine Animation nebenbei.</div></li><li><span class="help-ico">🔊</span><div class="help-text"><b>Sounds</b>Jede Ansicht hat ihren eigenen Klang – Glücksrad-Klackern, Slotmaschine, Kartenwurf, Fallblatt-Tafel. In den Einstellungen einschaltbar, ab Werk aus.</div></li><li><span class="help-ico">🎨</span><div class="help-text"><b>Farbthema</b>In den Einstellungen wählst du einen Grundton – klassisch Blau, eine der Voreinstellungen oder eine eigene Farbe. Alle Flächen, Verläufe und Schatten werden daraus berechnet.</div></li><li><span class="help-ico">⚙️</span><div class="help-text"><b>Einstellungen</b>Namen, Dauer, Ansicht, Farbe und Sprache jederzeit anpassen. Mit <b>Esc</b> schließt du die Dialoge.</div></li>',
         alertPickOne: 'Bitte wähle mindestens einen Teilnehmer aus!',
         alertError: 'Ein Fehler ist aufgetreten: {msg}\nBitte Seite neu laden oder Cache leeren.',
         errorNotice: 'Es ist ein Fehler aufgetreten ({msg}) – das Daily läuft weiter.',
@@ -4716,10 +4935,13 @@
       },
       en: {
         docTitle: 'Daily Team Randomizer & Timer',
-        appTitle: '⏱️ Daily Pacemaker 🎲',
+        appTitle: 'Daily Pacemaker',
         btnSettings: 'Settings',
         btnHelp: 'Guide',
         btnRoll: 'Roll',
+        startPerPerson: 'per person',
+        startMinutes: '{n} minutes',
+        startCount: '{n} of {total} here',
         btnNewRound: 'New round',
         btnClose: 'Close',
         announceSpeaker: '{name} is up, number {n} of {total}.',
@@ -4852,7 +5074,7 @@
         helpTitle: 'How it works',
         helpIntro: 'Set a fair, random speaking order for your daily in seconds – with a timer that splits the time evenly across everyone.',
         helpUsageTitle: 'At a glance',
-        helpList: '<li><span class="help-ico">✅</span><div class="help-text"><b>Attendance</b>Tick who is in today. Unticked people (vacation, sick) are skipped.</div></li><li><span class="help-ico">🎲</span><div class="help-text"><b>Roll the order</b>Tap “Roll” and the app builds a random order of the active people and starts the timer.</div></li><li><span class="help-ico">⏱️</span><div class="help-text"><b>Timer</b>The total time is split evenly. As it runs low the timer changes colour – yellow, then red.</div></li><li><span class="help-ico">👉</span><div class="help-text"><b>Next person</b>Tap “Next participant” or press the spacebar.</div></li><li><span class="help-ico">↩️</span><div class="help-text"><b>Step back</b>Ctrl or Shift + Space jumps to the previous person.</div></li><li><span class="help-ico">🎰</span><div class="help-text"><b>Slot machine view</b>Want a bit of show? Switch to the animated slot machine in the settings.</div></li><li><span class="help-ico">🚗</span><div class="help-text"><b>Roadtrip view</b>An EV drives the daily route while the battery shows the speaking time, with the clock right beside it. When it is empty, the turtle appears.</div></li><li><span class="help-ico">🎡</span><div class="help-text"><b>Wheel of fortune view</b>A colourful wheel with every name spins and draws who is up next, one by one.</div></li><li><span class="help-ico">🃏</span><div class="help-text"><b>Card game view</b>A colourful name card is thrown onto the pile for each speaker. Special cards add fun – “Skip” moves someone to the end, the rest are just for show. Below the pile you see who has already spoken.</div></li><li><span class="help-ico">🚉</span><div class="help-text"><b>Departure board view</b>Like a railway station: each click sends a row clattering until it settles on the next speaker – with the whole running order staying on screen.</div></li><li><span class="help-ico">🚇</span><div class="help-text"><b>Line map view</b>The running order as a route: every person is a stop and the train travels to the next one while they speak, so you can always see how far along the daily is.</div></li><li><span class="help-ico">🤖</span><div class="help-text"><b>Robot vacuum view</b>Every person is a room in the office – big or small, with desks, sofas and plants. The robot vacuums the room in lanes and drives around the furniture for as long as that person has speaking time, then rolls through the door into the next room. The cleaned square metres count up at the top; in the end it parks at the charging dock.</div></li><li><span class="help-ico">👾</span><div class="help-text"><b>Pixel maze view</b>Every person is one level of a blocky pixel world – meadow, cave, desert, snowfield … The little cube muncher hops through the corridors and gobbles the crystals for as long as that person has speaking time, then jumps down the stairs into the next level. Everyone still waiting roams the maze as a colourful slime ghost with a name tag – the person up next in yellow. They may come close, but turn away before they touch him. Late in the level he eats the pink power pearl: the ghosts turn blue and vulnerable, and the ghost of whoever is up next runs into him and gets gobbled. On hand-over the next world simply starts. When the time is up, the ghosts turn red, catch him at the exit – and he bursts. The level chain shows where the round stands, the level list (on the right, below on phones) keeps every name with a countdown to your turn. In overtime the slimes turn red and give chase.</div></li><li><span class="help-ico">🎅</span><div class="help-text"><b>Christmas view (gift drop)</b>Every person is a gift. While someone speaks, Santa flies his sleigh along a route across the night sky; the route fills up in gold as the speaking time runs. Dangling below the sleigh is already the gift of whoever is up next, with a name tag. On hand-over he drops it: it lands in the snow up front, the lid flies off and the big name tag springs out. Unwrapped gifts move under the tree. When the time is up, the sleigh hovers above the stage and the big clock counts on in red. The gift list next to it (below on phones) keeps every name with a countdown to your turn.</div></li><li><span class="help-ico">⏳</span><div class="help-text"><b>Focus view</b>Deliberately quiet: one large name and an hourglass running out. No colour, no side show.</div></li><li><span class="help-ico">🔊</span><div class="help-text"><b>Sounds</b>Every view has its own voice – the wheel’s clatter, the slot machine, cards landing, the departure board. Switch it on in the settings; it ships off.</div></li><li><span class="help-ico">🎨</span><div class="help-text"><b>Colour theme</b>Pick a base colour in the settings – classic blue, one of the presets, or your own. Every surface, gradient and shadow is derived from it.</div></li><li><span class="help-ico">⚙️</span><div class="help-text"><b>Settings</b>Adjust names, duration, view, colour and language anytime. Press <b>Esc</b> to close the dialogs.</div></li>',
+        helpList: '<li><span class="help-ico">✅</span><div class="help-text"><b>Attendance</b>Tick who is in today. Unticked people (vacation, sick) are skipped. The dial shows at once how much time everyone gets.</div></li><li><span class="help-ico">🎲</span><div class="help-text"><b>Roll the order</b>Tap “Roll” and the app builds a random order of the active people and starts the timer.</div></li><li><span class="help-ico">⏱️</span><div class="help-text"><b>Timer</b>The total time is split evenly. As it runs low the timer changes colour – yellow, then red.</div></li><li><span class="help-ico">👉</span><div class="help-text"><b>Next person</b>Tap “Next participant” or press the spacebar.</div></li><li><span class="help-ico">↩️</span><div class="help-text"><b>Step back</b>Ctrl or Shift + Space jumps to the previous person.</div></li><li><span class="help-ico">🎰</span><div class="help-text"><b>Slot machine view</b>Want a bit of show? Switch to the animated slot machine in the settings.</div></li><li><span class="help-ico">🚗</span><div class="help-text"><b>Roadtrip view</b>An EV drives the daily route while the battery shows the speaking time, with the clock right beside it. When it is empty, the turtle appears.</div></li><li><span class="help-ico">🎡</span><div class="help-text"><b>Wheel of fortune view</b>A colourful wheel with every name spins and draws who is up next, one by one.</div></li><li><span class="help-ico">🃏</span><div class="help-text"><b>Card game view</b>A colourful name card is thrown onto the pile for each speaker. Special cards add fun – “Skip” moves someone to the end, the rest are just for show. Below the pile you see who has already spoken.</div></li><li><span class="help-ico">🚉</span><div class="help-text"><b>Departure board view</b>Like a railway station: each click sends a row clattering until it settles on the next speaker – with the whole running order staying on screen.</div></li><li><span class="help-ico">🚇</span><div class="help-text"><b>Line map view</b>The running order as a route: every person is a stop and the train travels to the next one while they speak, so you can always see how far along the daily is.</div></li><li><span class="help-ico">🤖</span><div class="help-text"><b>Robot vacuum view</b>Every person is a room in the office – big or small, with desks, sofas and plants. The robot vacuums the room in lanes and drives around the furniture for as long as that person has speaking time, then rolls through the door into the next room. The cleaned square metres count up at the top; in the end it parks at the charging dock.</div></li><li><span class="help-ico">👾</span><div class="help-text"><b>Pixel maze view</b>Every person is one level of a blocky pixel world – meadow, cave, desert, snowfield … The little cube muncher hops through the corridors and gobbles the crystals for as long as that person has speaking time, then jumps down the stairs into the next level. Everyone still waiting roams the maze as a colourful slime ghost with a name tag – the person up next in yellow. They may come close, but turn away before they touch him. Late in the level he eats the pink power pearl: the ghosts turn blue and vulnerable, and the ghost of whoever is up next runs into him and gets gobbled. On hand-over the next world simply starts. When the time is up, the ghosts turn red, catch him at the exit – and he bursts. The level chain shows where the round stands, the level list (on the right, below on phones) keeps every name with a countdown to your turn. In overtime the slimes turn red and give chase.</div></li><li><span class="help-ico">🎅</span><div class="help-text"><b>Christmas view (gift drop)</b>Every person is a gift. While someone speaks, Santa flies his sleigh along a route across the night sky; the route fills up in gold as the speaking time runs. Dangling below the sleigh is already the gift of whoever is up next, with a name tag. On hand-over he drops it: it lands in the snow up front, the lid flies off and the big name tag springs out. Unwrapped gifts move under the tree. When the time is up, the sleigh hovers above the stage and the big clock counts on in red. The gift list next to it (below on phones) keeps every name with a countdown to your turn.</div></li><li><span class="help-ico">⏳</span><div class="help-text"><b>Focus view</b>Deliberately quiet: one large name and an hourglass running out. No colour, no side show.</div></li><li><span class="help-ico">🔊</span><div class="help-text"><b>Sounds</b>Every view has its own voice – the wheel’s clatter, the slot machine, cards landing, the departure board. Switch it on in the settings; it ships off.</div></li><li><span class="help-ico">🎨</span><div class="help-text"><b>Colour theme</b>Pick a base colour in the settings – classic blue, one of the presets, or your own. Every surface, gradient and shadow is derived from it.</div></li><li><span class="help-ico">⚙️</span><div class="help-text"><b>Settings</b>Adjust names, duration, view, colour and language anytime. Press <b>Esc</b> to close the dialogs.</div></li>',
         alertPickOne: 'Please select at least one participant!',
         alertError: 'An error occurred: {msg}\nPlease reload the page or clear the cache.',
         errorNotice: 'Something went wrong ({msg}) – the daily keeps running.',
@@ -4956,6 +5178,9 @@
     // --- Application State ---
     let currentTeamMembers = [];
     let totalDailyTimeMinutes = DEFAULT_TOTAL_TIME_MINUTES;
+    let dialSegs = [];               // start dial: one entry per name, see drawStartDial()
+    let dialRaf = null;
+    let dialTicksFor = 0;
     // When true the first name in the team list is held back to the last 20 %
     // of every running order (see the anchor helpers in the core logic module).
     let firstMemberLast = false;
@@ -11750,6 +11975,7 @@
                 } else {
                     label.classList.add('unchecked');
                 }
+                updateStartDial();
             });
 
             // Checkbox and name travel as one block so the row can place them
@@ -11766,6 +11992,163 @@
 
             participantSelection.appendChild(label);
         });
+        buildStartDial();
+    }
+
+    // --- Start Screen Dial Module ---
+    //
+    // The whole circle is the daily, every ticked person owns an equal arc.
+    // Ticking someone on or off eases their weight between 0 and 1; all arcs
+    // are weight / sum of weights, so the others give way or close the gap.
+
+    const DIAL_NS = 'http://www.w3.org/2000/svg';
+
+    /** Point on the dial; 0 degrees is at twelve o'clock, clockwise. */
+    function dialPoint(r, deg) {
+      const a = (deg - 90) * Math.PI / 180;
+      return (200 + r * Math.cos(a)).toFixed(2) + ' ' + (200 + r * Math.sin(a)).toFixed(2);
+    }
+
+    /** Arc as path data, optionally drawn backwards (for upright lettering). */
+    function dialArc(r, from, to, back) {
+      const large = to - from > 180 ? 1 : 0;
+      return back
+        ? `M${dialPoint(r, to)} A${r} ${r} 0 ${large} 0 ${dialPoint(r, from)}`
+        : `M${dialPoint(r, from)} A${r} ${r} 0 ${large} 1 ${dialPoint(r, to)}`;
+    }
+
+    /** Minute track and numerals; the full circle is the length of the daily. */
+    function drawDialTicks() {
+      const g = document.getElementById('dialTicks');
+      const total = Math.max(1, totalDailyTimeMinutes);
+      if (!g || dialTicksFor === total) return;
+      dialTicksFor = total;
+      const step = [1, 2, 3, 5, 10, 15, 20, 30, 60].find(x => total / x <= 9 && total % x === 0)
+        || [1, 2, 5, 10, 15, 30, 60].find(x => total / x <= 6) || Math.ceil(total / 6);
+      const sub = [12, 6, 4, 2, 1].find(x => total * x <= 90) || 60 / (60 * Math.ceil(total / 90));
+      let out = '';
+      for (let i = 0; i < Math.round(total * sub); i++) {
+        const min = i / sub, deg = min / total * 360;
+        const main = Math.abs(min / step - Math.round(min / step)) < 1e-6;
+        out += `<path class="dial-tick${main ? ' is-main' : ''}" d="M${dialPoint(180, deg)} L${dialPoint(main ? 172 : 175.5, deg)}"/>`;
+      }
+      for (let m = step; m <= total; m += step) {
+        const last = m === total;
+        if (!last && total - m < step * 0.6) continue; // would crowd the total
+        out += `<text class="dial-num" x="${dialPoint(161, m / total * 360).split(' ')[0]}" y="${dialPoint(161, m / total * 360).split(' ')[1]}">${m}</text>`;
+      }
+      if (total % step) out += `<text class="dial-num" x="200" y="39">${total}</text>`;
+      g.innerHTML = out;
+    }
+
+    /** One entry per name; called whenever the list of names is rebuilt. */
+    function buildStartDial() {
+      const g = document.getElementById('dialSegments');
+      if (!g) return;
+      if (dialRaf !== null) { cancelAnimationFrame(dialRaf); dialRaf = null; }
+      g.innerHTML = '';
+      const make = (tag, cls, parent) => {
+        const el = document.createElementNS(DIAL_NS, tag);
+        if (cls) el.setAttribute('class', cls);
+        parent.appendChild(el);
+        return el;
+      };
+      dialSegs = Array.from(participantSelection.querySelectorAll('.participant-label')).map((label, i) => {
+        const box = label.querySelector('input');
+        const el = make('g', 'dial-seg', g);
+        const seg = { label, box, el, body: make('path', 'seg-body', el), edge: make('path', 'seg-edge', el), line: make('path', '', el), w: 0, from: 0 };
+        seg.line.setAttribute('id', 'dialName' + i);
+        seg.line.setAttribute('fill', 'none');
+        seg.text = make('text', 'seg-name', el);
+        seg.tp = make('textPath', '', seg.text);
+        seg.tp.setAttribute('href', '#dialName' + i);
+        seg.tp.setAttribute('startOffset', '50%');
+        seg.name = box.value.trim();
+        const hot = on => { el.classList.toggle('is-hot', on); label.classList.toggle('is-hot', on); };
+        [el, label].forEach(x => {
+          x.addEventListener('pointerenter', () => hot(true));
+          x.addEventListener('pointerleave', () => hot(false));
+        });
+        el.addEventListener('click', () => box.click());
+        return seg;
+      });
+      // The hand shows the real second of the wall clock.
+      const now = new Date();
+      document.getElementById('startDial').style.setProperty('--dial-now', -(now.getSeconds() + now.getMilliseconds() / 1000) + 's');
+      updateStartDial();
+    }
+
+    /** Draws every arc for the current weights. */
+    function drawStartDial() {
+      const sum = dialSegs.reduce((a, s) => a + s.w, 0);
+      let at = 0;
+      // One type size for the whole ring, set by the longest name; whatever
+      // would push it below a readable size is shortened instead.
+      const room = sum > 0 ? Math.min(360 / Math.max(1, sum) - 1.4, 170) * Math.PI / 180 * 126 - 8 : 0;
+      const fit = n => Math.min(16, room / (n * 0.58));
+      const MIN = 9;
+      const shorten = full => {
+        let name = full;
+        if (fit(name.length) < MIN) name = name.split(/\s+/)[0];
+        while (fit(name.length) < MIN && name.length > 2) name = name.replace(/…$/, '').slice(0, -1) + '…';
+        return name;
+      };
+      const names = dialSegs.map(s => shorten(s.name));
+      const size = Math.max(5, Math.min(16, ...names.filter((_, i) => dialSegs[i].to !== 0).map(n => fit(n.length))));
+      dialSegs.forEach((s, i) => {
+        const span = sum > 0 ? s.w / sum * 360 * Math.min(1, sum) : 0;
+        const from = at + 0.7, to = at + span - 0.7;
+        at += span;
+        const show = to - from > 0.4;
+        s.el.style.display = show ? '' : 'none';
+        if (!show) return;
+        const mid = (from + to) / 2;
+        const end = Math.min(to, from + 359.4);
+        s.body.setAttribute('d', dialArc(126, from, end));
+        s.edge.setAttribute('d', dialArc(147.5, from, end));
+        // Enamel under one light from the upper left.
+        const light = 25 + 8 * Math.cos((mid + 45) * Math.PI / 180);
+        s.body.style.stroke = `hsl(var(--brand-h), calc(76% * var(--brand-sat)), ${light.toFixed(1)}%)`;
+        // Lettering stays upright: the lower half runs the other way round.
+        const back = mid > 90 && mid < 270;
+        const name = names[i];
+        s.line.setAttribute('d', dialArc(126 + (back ? 0.35 : -0.35) * size, Math.max(from, mid - 85), Math.min(end, mid + 85), back));
+        s.text.style.fontSize = size.toFixed(2) + 'px';
+        s.text.style.opacity = Math.max(0, (s.w - 0.5) * 2).toFixed(2);
+        if (s.tp.textContent !== name) s.tp.textContent = name;
+      });
+    }
+
+    /** Reads the ticks, updates the figures and eases the arcs to their share. */
+    function updateStartDial() {
+      const share = document.getElementById('dialShare');
+      if (!share) return;
+      drawDialTicks();
+      const here = dialSegs.filter(s => s.box.checked).length;
+      share.textContent = here ? pixFormatWait(Math.floor(totalDailyTimeMinutes * 60 / here)) : '–:––';
+      setText(document.getElementById('dialTotal'), 'startMinutes', { n: totalDailyTimeMinutes });
+      setText(document.getElementById('startCount'), 'startCount', { n: here, total: dialSegs.length });
+
+      if (dialRaf !== null) cancelAnimationFrame(dialRaf);
+      dialRaf = null;
+      dialSegs.forEach(s => { s.from = s.w; s.to = s.box.checked ? 1 : 0; });
+      if (prefersReducedMotion()) {
+        dialSegs.forEach(s => { s.w = s.to; });
+        drawStartDial();
+        return;
+      }
+      const opening = dialSegs.every(s => s.from === 0);
+      const dur = opening ? 900 : 480;
+      const t0 = performance.now();
+      const step = now => {
+        const p = Math.min(1, Math.max(0, (now - t0) / dur));
+        const k = 1 - Math.pow(1 - p, 3);
+        dialSegs.forEach(s => { s.w = s.from + (s.to - s.from) * k; });
+        drawStartDial();
+        dialRaf = p < 1 ? requestAnimationFrame(step) : null;
+      };
+      step(t0);
+      if (dialRaf === null) dialRaf = requestAnimationFrame(step);
     }
     
     // --- Configuration Modal Module ---
@@ -12038,6 +12421,7 @@
       } else {
           totalDailyTimeMinutes = DEFAULT_TOTAL_TIME_MINUTES;
       }
+      updateStartDial();
 
       const storedViewMode = localStorage.getItem(VIEW_MODE_KEY);
       if (ALL_VIEW_MODES.indexOf(storedViewMode) !== -1) {

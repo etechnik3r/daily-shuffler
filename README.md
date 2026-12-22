@@ -26,6 +26,8 @@ Da das Tool ohne Backend auskommt und Daten nur lokal speichert, ist es besonder
 
 In den Einstellungen wählst du zwischen elf Darstellungen:
 
+**Startseite:** Ein Zifferblatt teilt das Daily auf alle Anwesenden auf. Wer an- oder abgewählt wird (in der Liste oder direkt auf dem Ring), bekommt bzw. verliert seinen Abschnitt, und die Redezeit pro Person in der Mitte rechnet sofort mit.
+
 Während einer Runde stehen Titel und Knöpfe in einer schmalen Zeile, und jede Ansicht passt sich der Fensterhöhe an, sodass auf Laptop und Monitor in üblichen Teamgrößen nicht gescrollt werden muss.
 
 - **Klassische Ansicht:** Die gewürfelte Reihenfolge als Liste; wer dran ist, wird hervorgehoben, wer schon dran war, ist blasser und abgehakt.
