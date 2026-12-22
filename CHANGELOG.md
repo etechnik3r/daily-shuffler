@@ -10,6 +10,24 @@ den Cache-Namen und löst im laufenden Betrieb das „Neue Version verfügbar“
 aus. **Merkregel:** Bei jeder Änderung, die ausgeliefert wird, `CACHE_VERSION`
 hochzählen *und* hier einen Eintrag ergänzen.
 
+## [v44] – 2026-12-22
+
+### Geändert
+- **Kartenspiel:** eigenes, gedruckt wirkendes Deck mit vier Farben (Sonne,
+  Mond, Stern, Sanduhr) und einem Linienmuster je Name. Eine realistische Hand
+  legt die Karten auf einen Filztisch; links liegt der restliche Stapel.
+- **Roadtrip:** Das Auto fährt durchgehend flüssig durch eine vorbeiziehende
+  Landschaft und rollt genau bei null an die Ladesäule. Der Schlitten ist jetzt
+  gezeichnet und auf Dachträgern festgezurrt.
+- **Klänge des E-Autos** neu: Motor, Abrollgeräusch, Ladestecker und
+  Verriegelung statt Piep- und Klingeltönen.
+- **Fokus:** Sanduhr aus Glas, Messing und Nussholz mit Spiegelungen und
+  rieselndem Sand. Wer als Nächstes dran ist, steht auf dem Messingschild.
+
+### Hinzugefügt
+- `THIRD-PARTY-NOTICES.md` mit der MIT-Lizenz des Handmodells sowie die
+  Render-Skripte unter `scripts/`.
+
 ## [v43] – 2026-12-22
 
 ### Geändert

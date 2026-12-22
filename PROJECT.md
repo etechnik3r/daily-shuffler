@@ -55,7 +55,10 @@ daily-shuffler/
 ├── icons/                  App-Icons (192/512, maskable, Apple-Touch, Favicon)
 ├── social-preview.svg      Vorschaubild für Social-Media-/Repo-Karten
 ├── scripts/
-│   └── generate_icons.py   Hilfsskript, das die PNG-Icons erzeugt
+│   ├── generate_icons.py   Hilfsskript, das die PNG-Icons erzeugt
+│   ├── render_hand.py      Hand der Kartenspiel-Ansicht (Blender/bpy)
+│   ├── render_hourglass.py Sanduhr der Fokus-Ansicht (Blender/bpy)
+│   └── pack_renders.py     macht daraus die eingebetteten WebP-Bilder
 ├── README.md               Nutzer-Dokumentation (Features, Bedienung)
 ├── PROJECT.md              Diese Datei (Architektur/Struktur)
 ├── CHANGELOG.md            Versionshistorie
@@ -140,15 +143,15 @@ Jede Ansicht ist ein eigenes View-Modul mit gleichem Vertrag und wird über die
 |-----------|---------|------------------|
 | `classic` | Klassisch | Reihenfolge als Liste, aktuelle Person hervorgehoben. |
 | `slot` | Slotmaschine | Spielautomat mit drei gegenläufigen Walzen, die den Namen auf einem gemeinsamen Buchstabenraster als ein Wort zusammensetzen (nacheinander einrastend; jede Walze in eigener Zufallsfolge, alle Namen bleiben bis zum Schluss drauf), wechselnden Lichtprogrammen, Hebel (klickbar) und Münzschale; lost den nächsten Sprecher aus. |
-| `ev` | Roadtrip (E-Auto) | E-Auto fährt über eine feste Landstraße zur Ladesäule, Batterie = Redezeit, Schildkröte = knapp/vorbei. |
+| `ev` | Roadtrip (E-Auto) | E-Auto fährt durch eine vorbeiziehende Landschaft und hält bei null an der Ladesäule, Batterie = Redezeit, Schildkröte = knapp/vorbei. |
 | `wheel` | Glücksrad | Klassisches Glücksrad auf Ständer in Schrägprojektion (sichtbare Raddicke, Säule und Sockel mit Tiefe), schattierte Scheibe mit Chrom-Pins, Glanz, Chrom-Nabe und von den Pins ausgelenktem Zeiger; per Klick wird gezogen. |
-| `card` | Kartenspiel | Namenskarten fliegen auf den Stapel, mit Sonderkarten. |
+| `card` | Kartenspiel | Eine Hand legt Karten eines eigenen Decks auf den Tisch, mit Sonderkarten. |
 | `flap` | Abfahrtstafel | Fallblatt-Tafel wie am Bahnhof; die ganze Reihenfolge bleibt sichtbar. |
 | `line` | Linienplan | Bunter Stadtplan: die Linie schlängelt sich durch die Stadt, der Zug fährt während der Redezeit zur nächsten Station; Schild mit „Jetzt spricht“, darunter der nächste Halt, Uhr, Verspätung. |
 | `vacuum` | Saugroboter | Büro-Grundriss mit unterschiedlich großen, möblierten Räumen, ein Raum pro Person; der Roboter saugt Bahnen um die Möbel herum (Fortschritt = Redezeit), fährt durch die sich öffnende Tür zum nächsten Raum, am Ende zur Ladestation an der Wand. Live-Zähler für gesaugte m². |
 | `pixel` | Pixel-Labyrinth | Klötzchen-Pixelwelt auf einem Canvas (`image-rendering: pixelated`): ein Level pro Person, Labyrinth per Backtracker, Route = Tiefensuche über den Spannbaum, die auf der Treppe endet (Fortschritt = Redezeit). Würfel-Mampfer in Themenfarbe frisst Kristalle, Schleimlinge weichen aus bzw. jagen bei Überziehung. Level-Kette und Liste mit Wartezeit rechts (schmale Fenster: ober- und unterhalb). Überlappende Namensschilder werden gestapelt. |
 | `xmas` | Weihnachten (Bescherung) | Nachthimmel als SVG: Der Schlitten fliegt während der Redezeit eine feste Route (Fortschritt = Redezeit, die Route füllt sich golden) und trägt das Geschenk der nächsten Person. Schlitten und Rentiere folgen dem Pfad einzeln (`xmPlaceTeam`), bei Überziehung schweben sie über der Bühne. Die globale Timer-Pille ist hier ausgeblendet (`body.view-xmas`), die Uhr steht groß im Kopf. Beim Wechsel fällt es auf die Bühne, der Deckel fliegt, das Namensschild springt heraus; ausgepackte Geschenke wandern unter den Baum. Papier pro Name fest (Hash). Geschenkliste mit Countdown rechts (schmale Fenster: unten). |
-| `focus` | Fokus | Ruhig: großer Name plus ablaufende Sanduhr. |
+| `focus` | Fokus | Ruhig: großer Name plus gerenderte Sanduhr, nächste Person auf dem Messingschild. |
 
 Zwei Ablauf-Familien:
 
